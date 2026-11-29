@@ -4229,7 +4229,7 @@ var Initialize = function (props) {
         props.state.propagated.num_decks !== null &&
         props.state.propagated.num_decks > 0
         ? props.state.propagated.num_decks
-        : Math.max(Math.floor(props.state.propagated.players.length / 2), 1);
+        : Math.max(Math.ceil(props.state.propagated.players.length / 2), 1);
     var decks = Initialize_spreadArray([], (props.state.propagated.special_decks || []), true);
     while (decks.length < decksEffective) {
         decks.push({
@@ -4596,7 +4596,7 @@ var Initialize = function (props) {
             roundsFinished + 1,
             " ",
             react.createElement("button", { type: "button", className: "normal", onClick: function () { return send({ Action: "EndMatch" }); } }, "End match"))),
-        props.state.propagated.players.length >= 4 ? (react.createElement(react.Fragment, null,
+        props.state.propagated.players.length >= 3 ? (react.createElement(react.Fragment, null,
             react.createElement("button", { className: "big", disabled: props.state.propagated.game_start_policy ===
                     "AllowLandlordOnly" &&
                     landlordIndex !== -1 &&
@@ -10772,4 +10772,4 @@ var Timeout = function (props) {
 /******/ 	
 /******/ })()
 ;
-//# sourceMappingURL=main.5fa845d3d0878d1cefe3.js.map
+//# sourceMappingURL=main.38b826961114643eb80c.js.map

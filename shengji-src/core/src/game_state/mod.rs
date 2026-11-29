@@ -833,6 +833,24 @@ mod tests {
     }
 
     #[test]
+    fn three_players_can_play_finding_friends_alone_against_two() {
+        let mut init = InitializePhase::new();
+        let p1 = init.add_player("p1".into()).unwrap().0;
+        init.add_player("p2".into()).unwrap();
+        init.add_player("p3".into()).unwrap();
+        // Tractor needs an even number of players.
+        assert!(init.start(p1).is_err());
+        init.set_game_mode(GameModeSettings::FindingFriends { num_friends: None })
+            .unwrap();
+        // The default is two decks and no friend: the landlord plays alone.
+        assert_eq!(init.propagated().num_decks(), 2);
+        let draw = init.start(p1).unwrap();
+        assert_eq!(draw.deck().len() % 3, 0);
+        let json = serde_json::to_value(&draw).unwrap();
+        assert_eq!(json["game_mode"]["FindingFriends"]["num_friends"], 0);
+    }
+
+    #[test]
     fn test_unusual_kitty_sizes() {
         let mut init = InitializePhase::new();
         let p1 = init.add_player("p1".into()).unwrap().0;

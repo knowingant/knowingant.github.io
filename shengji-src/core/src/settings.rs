@@ -475,7 +475,7 @@ impl PropagatedState {
     }
 
     pub fn num_decks(&self) -> usize {
-        self.num_decks.unwrap_or(self.players.len() / 2)
+        self.num_decks.unwrap_or(self.players.len().div_ceil(2))
     }
 
     pub fn game_visibility(&self) -> GameVisibility {

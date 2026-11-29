@@ -208,7 +208,7 @@ fn unrateable_reason(outcome: &MatchOutcome, users: &[UserStanding]) -> Option<S
         return Some("this room is unrated".to_string());
     }
     match outcome.player_mode {
-        PlayerMode::Standard if users.len() < 4 => Some("fewer than 4 players".to_string()),
+        PlayerMode::Standard if users.len() < 3 => Some("fewer than 3 players".to_string()),
         PlayerMode::OneVsOne if users.len() != 2 => {
             Some("1v1 matches need exactly 2 players".to_string())
         }
@@ -1367,7 +1367,7 @@ mod tests {
             }
             other => panic!("{:?}", other),
         }
-        // fewer than four players in a standard room -> recorded, not rated
+        // fewer than three players in a standard room -> recorded, not rated
         let small = MatchOutcome {
             player_mode: PlayerMode::Standard,
             standings: vec![standing(0, "a", R5, R5), standing(1, "b", R2, R5)],
@@ -1377,6 +1377,25 @@ mod tests {
             apply_match(&db, &cfg, &small).unwrap(),
             MatchResult::Recorded { .. }
         ));
+        // Three players can play Finding Friends, and it is rated.
+        make_users(&db, &["x", "y", "z"]);
+        let three = MatchOutcome {
+            player_mode: PlayerMode::Standard,
+            game_mode: GameModeSettings::FindingFriends { num_friends: None },
+            standings: vec![
+                standing(0, "x", R5, R5),
+                standing(1, "y", R4, R5),
+                standing(2, "z", R2, R5),
+            ],
+            ..outcome_1v1(true, "t2b")
+        };
+        match apply_match(&db, &cfg, &three).unwrap() {
+            MatchResult::Rated { mode, changes, .. } => {
+                assert_eq!(mode, RatingMode::Team);
+                assert!(changes[0].delta > 0 && changes[2].delta < 0);
+            }
+            other => panic!("{:?}", other),
+        }
         // Fresh accounts so everyone starts at 1500 again.
         make_users(&db, &["e", "f", "g", "h"]);
         let ff = MatchOutcome {

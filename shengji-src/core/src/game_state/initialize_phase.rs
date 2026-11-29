@@ -37,7 +37,7 @@ impl InitializePhase {
     }
 
     pub fn start(&self, id: PlayerID) -> Result<DrawPhase, Error> {
-        if self.propagated.players.len() < 4 {
+        if self.propagated.players.len() < 3 {
             bail!("not enough players")
         }
 

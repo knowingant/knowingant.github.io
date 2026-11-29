@@ -948,7 +948,7 @@ const Initialize = (props: IProps): JSX.Element => {
     props.state.propagated.num_decks !== null &&
     props.state.propagated.num_decks > 0
       ? props.state.propagated.num_decks
-      : Math.max(Math.floor(props.state.propagated.players.length / 2), 1);
+      : Math.max(Math.ceil(props.state.propagated.players.length / 2), 1);
   const decks = [...(props.state.propagated.special_decks || [])];
   while (decks.length < decksEffective) {
     decks.push({
@@ -1340,7 +1340,7 @@ const Initialize = (props: IProps): JSX.Element => {
           </button>
         </p>
       )}
-      {props.state.propagated.players.length >= 4 ? (
+      {props.state.propagated.players.length >= 3 ? (
         <>
           <button
             className="big"

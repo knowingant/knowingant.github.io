@@ -128,7 +128,10 @@ impl<S> Session<S> {
     }
 }
 
-pub async fn entrypoint<S: Storage<VersionedGame, E>, E: std::fmt::Debug + Send>(
+pub async fn entrypoint<
+    S: Storage<VersionedGame, E> + 'static,
+    E: std::fmt::Debug + Send + 'static,
+>(
     tx: mpsc::UnboundedSender<Vec<u8>>,
     rx: mpsc::UnboundedReceiver<Vec<u8>>,
     ws_id: usize,
@@ -363,7 +366,10 @@ pub fn register_seats(
 // Join
 // ---------------------------------------------------------------------------
 
-async fn handle_user_connected<S: Storage<VersionedGame, E>, E: std::fmt::Debug + Send>(
+async fn handle_user_connected<
+    S: Storage<VersionedGame, E> + 'static,
+    E: std::fmt::Debug + Send + 'static,
+>(
     tx: mpsc::UnboundedSender<Vec<u8>>,
     mut rx: mpsc::UnboundedReceiver<Vec<u8>>,
     ws_id: usize,
@@ -1969,13 +1975,68 @@ fn disconnect_notices(state: &GameState, mut gone: Vec<PlayerID>) -> Vec<GameMes
         .collect()
 }
 
-async fn user_disconnected<S: Storage<VersionedGame, E>, E: Send>(
+/// How long a disconnected user keeps their lobby seat before it is freed
+/// (long enough for a page reload or a flaky connection).
+const DISCONNECT_REMOVAL_DELAY: std::time::Duration = std::time::Duration::from_secs(30);
+
+/// After `DISCONNECT_REMOVAL_DELAY`: free the lobby seats of `username` if
+/// they are still not connected, the room is in the lobby and no match is in
+/// progress (leaving mid-match would void it; mid-round seats cannot go).
+fn remove_if_still_gone(
+    game: &mut InteractiveGame,
+    associated_websockets: &mut HashMap<PlayerID, Vec<usize>>,
+    username: &str,
+) -> Result<Vec<GameMessage>, anyhow::Error> {
+    let GameState::Initialize(init) = game.state() else {
+        return Ok(vec![]);
+    };
+    if init.match_in_progress() {
+        return Ok(vec![]);
+    }
+    let ids = seat_ids(game.state(), username);
+    let Some(first) = ids.first().copied() else {
+        return Ok(vec![]);
+    };
+    if ids
+        .iter()
+        .any(|id| associated_websockets.get(id).is_some_and(|w| !w.is_empty()))
+    {
+        return Ok(vec![]);
+    }
+    // Someone else has to be the actor: the leaver's own seat is gone by the
+    // time the departure is announced. With nobody else here the seat stays
+    // (the room is empty anyway).
+    let Some(other) = game
+        .state()
+        .players()
+        .iter()
+        .map(|p| p.name.as_str())
+        .chain(game.state().observers().iter().map(|o| o.name.as_str()))
+        .map(username_for_seat)
+        .find(|u| *u != username)
+        .map(str::to_owned)
+    else {
+        return Ok(vec![]);
+    };
+    let mut msgs = kick_user(game, &other, first)?;
+    for id in ids {
+        associated_websockets.remove(&id);
+    }
+    msgs.push(GameMessage::System {
+        message: format!("{username} was removed after disconnecting"),
+    });
+    Ok(msgs)
+}
+
+async fn user_disconnected<S: Storage<VersionedGame, E> + 'static, E: Send + 'static>(
     room: String,
     ws_id: usize,
     backend_storage: S,
     logger: slog::Logger,
     parent: u64,
 ) {
+    let gone_users = Arc::new(std::sync::Mutex::new(Vec::<String>::new()));
+    let gone_users_ = gone_users.clone();
     execute_operation(
         ws_id,
         &room,
@@ -1989,11 +2050,40 @@ async fn user_disconnected<S: Storage<VersionedGame, E>, E: Send>(
                     gone.push(*id);
                 }
             }
-            Ok(disconnect_notices(game.state(), gone))
+            let state = game.state();
+            let mut users: Vec<String> = gone
+                .iter()
+                .filter_map(|id| state.player_name(*id).ok())
+                .map(|n| username_for_seat(n).to_string())
+                .collect();
+            users.sort();
+            users.dedup();
+            *gone_users_.lock().unwrap() = users;
+            Ok(disconnect_notices(state, gone))
         },
         "disconnect player",
     )
     .await;
+    let users = std::mem::take(&mut *gone_users.lock().unwrap());
+    if !users.is_empty() {
+        let room_ = room.clone();
+        let storage = backend_storage.clone();
+        tokio::spawn(async move {
+            tokio::time::sleep(DISCONNECT_REMOVAL_DELAY).await;
+            for username in users {
+                execute_operation(
+                    ws_id,
+                    &room_,
+                    storage.clone(),
+                    move |game, _, associated_websockets, _| {
+                        remove_if_still_gone(game, associated_websockets, &username)
+                    },
+                    "remove disconnected player",
+                )
+                .await;
+            }
+        });
+    }
     backend_storage
         .unsubscribe(room.as_bytes().to_vec(), ws_id)
         .await;
@@ -3085,5 +3175,27 @@ mod tests {
             g.interact(Action::StartGame, id, &logger()).unwrap();
         }
         assert!(matches!(g.state(), GameState::Initialize(_)));
+    }
+
+    #[test]
+    fn a_disconnected_user_loses_their_lobby_seat_unless_they_came_back() {
+        let mut g = InteractiveGame::new();
+        let a = register_seats(&mut g, "a").unwrap().0[0];
+        let b = register_seats(&mut g, "b").unwrap().0[0];
+        let mut ws: HashMap<PlayerID, Vec<usize>> = HashMap::new();
+        // b reconnected in time; a did not.
+        ws.insert(b, vec![7]);
+        assert!(remove_if_still_gone(&mut g, &mut ws, "b")
+            .unwrap()
+            .is_empty());
+        assert_eq!(names(g.state()), ["a", "b"]);
+        let msgs = remove_if_still_gone(&mut g, &mut ws, "a").unwrap();
+        assert!(!msgs.is_empty());
+        assert_eq!(names(g.state()), ["b"]);
+        assert!(!ws.contains_key(&a));
+        // Nothing to do once they are gone.
+        assert!(remove_if_still_gone(&mut g, &mut ws, "a")
+            .unwrap()
+            .is_empty());
     }
 }
