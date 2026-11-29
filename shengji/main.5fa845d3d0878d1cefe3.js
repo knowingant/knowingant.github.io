@@ -4205,7 +4205,11 @@ var Initialize = function (props) {
     var startVotes = (_a = props.state.propagated.start_votes) !== null && _a !== void 0 ? _a : [];
     var startGame = function (evt) {
         evt.preventDefault();
-        send({ Action: "StartGame" });
+        // Clicking "ready" again takes the click back (the first round of a
+        // match waits for everyone; later rounds start at once).
+        send({
+            Action: alreadyVotedToStart && !matchInProgress ? "UnreadyGame" : "StartGame",
+        });
     };
     var setEmoji = function (emoji) {
         send({
@@ -4256,7 +4260,7 @@ var Initialize = function (props) {
     var startLabel = matchInProgress
         ? "Start next round"
         : alreadyVotedToStart
-            ? "You're ready \u2014 waiting for the others (".concat(startProgress, ")")
+            ? "You're ready (".concat(startProgress, ") \u2014 click to cancel")
             : "Start match (".concat(startProgress, " ready)");
     var saveGameSettings = function (evt) {
         evt.preventDefault();
@@ -10768,4 +10772,4 @@ var Timeout = function (props) {
 /******/ 	
 /******/ })()
 ;
-//# sourceMappingURL=main.96d70ae88fe5e37174b0.js.map
+//# sourceMappingURL=main.5fa845d3d0878d1cefe3.js.map

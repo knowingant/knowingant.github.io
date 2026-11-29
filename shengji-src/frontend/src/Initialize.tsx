@@ -918,7 +918,12 @@ const Initialize = (props: IProps): JSX.Element => {
 
   const startGame = (evt: React.SyntheticEvent): void => {
     evt.preventDefault();
-    send({ Action: "StartGame" });
+    // Clicking "ready" again takes the click back (the first round of a
+    // match waits for everyone; later rounds start at once).
+    send({
+      Action:
+        alreadyVotedToStart && !matchInProgress ? "UnreadyGame" : "StartGame",
+    });
   };
 
   const setEmoji = (emoji: string): void => {
@@ -984,7 +989,7 @@ const Initialize = (props: IProps): JSX.Element => {
   const startLabel = matchInProgress
     ? "Start next round"
     : alreadyVotedToStart
-      ? `You're ready — waiting for the others (${startProgress})`
+      ? `You're ready (${startProgress}) — click to cancel`
       : `Start match (${startProgress} ready)`;
   const saveGameSettings = (evt: React.SyntheticEvent): void => {
     evt.preventDefault();

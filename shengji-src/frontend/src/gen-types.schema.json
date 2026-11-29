@@ -583,6 +583,11 @@
           "additionalProperties": false
         },
         {
+          "description": "Take back a \"start\" vote.",
+          "type": "string",
+          "enum": ["UnreadyGame"]
+        },
+        {
           "type": "object",
           "required": ["Bid"],
           "properties": {
@@ -3426,6 +3431,32 @@
             "type": {
               "type": "string",
               "enum": ["StartVote"]
+            },
+            "votes": {
+              "type": "integer",
+              "format": "uint",
+              "minimum": 0.0
+            }
+          }
+        },
+        {
+          "description": "A player took back their \"start\" click.",
+          "type": "object",
+          "required": ["needed", "player", "type", "votes"],
+          "properties": {
+            "needed": {
+              "type": "integer",
+              "format": "uint",
+              "minimum": 0.0
+            },
+            "player": {
+              "type": "integer",
+              "format": "uint",
+              "minimum": 0.0
+            },
+            "type": {
+              "type": "string",
+              "enum": ["StartVoteWithdrawn"]
             },
             "votes": {
               "type": "integer",

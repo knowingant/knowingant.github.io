@@ -110,7 +110,7 @@ impl InteractiveGame {
         // Any change in the lobby invalidates the "everyone clicked start"
         // consensus for the first round of a match.
         if let GameState::Initialize(ref mut state) = self.state {
-            if !matches!(msg, Action::StartGame) {
+            if !matches!(msg, Action::StartGame | Action::UnreadyGame) {
                 state.clear_start_votes();
             }
         }
@@ -175,6 +175,15 @@ impl InteractiveGame {
                 }
                 msgs
             }
+            (Action::UnreadyGame, GameState::Initialize(ref mut state)) => {
+                let (votes, needed) = state.withdraw_start_vote(id)?;
+                vec![MessageVariant::StartVoteWithdrawn {
+                    player: id,
+                    votes,
+                    needed,
+                }]
+            }
+            (Action::UnreadyGame, _) => bail!("the game has already started"),
             (Action::StartGame, GameState::Initialize(ref mut state)) => {
                 let mut msgs = vec![];
                 let new_match = state.awaiting_start_votes();
@@ -611,6 +620,8 @@ pub enum Action {
     /// "First to rank N": the match ends when a player reaches this rank.
     SetFirstToRank(Rank),
     StartGame,
+    /// Take back a "start" vote.
+    UnreadyGame,
     DrawCard,
     RevealCard,
     Bid(Card, usize),

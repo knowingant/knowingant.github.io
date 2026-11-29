@@ -582,6 +582,15 @@ impl PropagatedState {
         Ok((self.start_votes.len(), self.players.len()))
     }
 
+    /// Take back a "start" vote. Returns `(votes, needed)`.
+    pub fn withdraw_start_vote(&mut self, id: PlayerID) -> Result<(usize, usize), Error> {
+        if !self.players.iter().any(|p| p.id == id) {
+            bail!("only players can start the game");
+        }
+        self.start_votes.retain(|v| *v != id);
+        Ok((self.start_votes.len(), self.players.len()))
+    }
+
     pub fn all_players_voted_to_start(&self) -> bool {
         !self.players.is_empty()
             && self

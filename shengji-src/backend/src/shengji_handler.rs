@@ -1329,7 +1329,7 @@ pub fn guard_action(
         Action::MakePlayer(_) if ddz && state.players().len() >= shengji_ddz::SEATS => {
             bail!("Fight the Landlord seats three players");
         }
-        Action::StartGame => {
+        Action::StartGame | Action::UnreadyGame => {
             if !state.is_player(caller) {
                 bail!("only players can start the game");
             }
@@ -1500,6 +1500,16 @@ fn apply_action(
                 }
             }
             Ok((msgs, joined))
+        }
+        Action::UnreadyGame => {
+            // A user owns two seats in 1v1; taking back the click is for both.
+            let mut msgs = game.interact(Action::UnreadyGame, caller, logger)?;
+            for id in sibling_seats(game.state(), caller) {
+                if game.state().is_player(id) {
+                    msgs.extend(game.interact(Action::UnreadyGame, id, logger)?);
+                }
+            }
+            Ok((msgs, vec![]))
         }
         other => Ok((game.interact(other, caller, logger)?, vec![])),
     }
@@ -1945,6 +1955,20 @@ async fn handle_match_outcome<S: Storage<VersionedGame, E>, E: Send>(
     Ok(())
 }
 
+/// Chat lines for the users who just lost their last connection (`gone`
+/// are their seats; a 1v1 user's second seat is not announced again).
+fn disconnect_notices(state: &GameState, mut gone: Vec<PlayerID>) -> Vec<GameMessage> {
+    gone.sort_by_key(|id| id.0);
+    let one_vs_one = state.player_mode() == PlayerMode::OneVsOne;
+    gone.iter()
+        .filter_map(|id| state.player_name(*id).ok())
+        .filter(|name| !(one_vs_one && name.ends_with(SEAT2_SUFFIX)))
+        .map(|name| GameMessage::System {
+            message: format!("{name} disconnected"),
+        })
+        .collect()
+}
+
 async fn user_disconnected<S: Storage<VersionedGame, E>, E: Send>(
     room: String,
     ws_id: usize,
@@ -1956,11 +1980,16 @@ async fn user_disconnected<S: Storage<VersionedGame, E>, E: Send>(
         ws_id,
         &room,
         backend_storage.clone(),
-        move |_, _, associated_websockets, _| {
-            for ws in associated_websockets.values_mut() {
+        move |game, _, associated_websockets, _| {
+            let mut gone = vec![];
+            for (id, ws) in associated_websockets.iter_mut() {
+                let before = ws.len();
                 ws.retain(|w| *w != ws_id);
+                if before > ws.len() && ws.is_empty() {
+                    gone.push(*id);
+                }
             }
-            Ok(vec![])
+            Ok(disconnect_notices(game.state(), gone))
         },
         "disconnect player",
     )
@@ -3014,5 +3043,47 @@ mod tests {
             watched_seats(&g, "eve", Watch::Everyone).map(|v| v.len()),
             Some(4)
         );
+    }
+
+    #[test]
+    fn a_disconnect_is_announced_once_per_user() {
+        let mut g = one_vs_one_room();
+        register_seats(&mut g, "alice").unwrap();
+        register_seats(&mut g, "bob").unwrap();
+        let ids = seat_ids(g.state(), "alice");
+        assert_eq!(ids.len(), 2);
+        let notices = disconnect_notices(g.state(), ids);
+        assert_eq!(notices.len(), 1);
+        assert!(matches!(
+            &notices[0],
+            GameMessage::System { message } if message == "alice disconnected"
+        ));
+    }
+
+    #[test]
+    fn a_start_click_can_be_taken_back() {
+        let mut g = InteractiveGame::new();
+        let mut ids = vec![];
+        for name in ["a", "b", "c", "d"] {
+            ids.push(register_seats(&mut g, name).unwrap().0[0]);
+        }
+        g.interact(Action::StartGame, ids[0], &logger()).unwrap();
+        g.interact(Action::StartGame, ids[1], &logger()).unwrap();
+        assert_eq!(g.state().propagated().start_votes().len(), 2);
+        let msgs = g.interact(Action::UnreadyGame, ids[1], &logger()).unwrap();
+        assert!(matches!(
+            msgs[0].0.variant(),
+            MessageVariant::StartVoteWithdrawn {
+                votes: 1,
+                needed: 4,
+                ..
+            }
+        ));
+        assert_eq!(g.state().propagated().start_votes(), &[ids[0]]);
+        // Everyone else can still start; the withdrawn click does not count.
+        for id in [ids[2], ids[3]] {
+            g.interact(Action::StartGame, id, &logger()).unwrap();
+        }
+        assert!(matches!(g.state(), GameState::Initialize(_)));
     }
 }

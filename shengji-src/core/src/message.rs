@@ -206,6 +206,12 @@ pub enum MessageVariant {
         votes: usize,
         needed: usize,
     },
+    /// A player took back their "start" click.
+    StartVoteWithdrawn {
+        player: PlayerID,
+        votes: usize,
+        needed: usize,
+    },
     MatchStarted {
         first_to_rank: Rank,
     },
@@ -350,9 +356,9 @@ impl MessageVariant {
             JoinedGame { player } =>
                 format!("{} has joined the game", player_name(*player)?),
             JoinedGameAgain { player, game_shadowing_policy: GameShadowingPolicy::SingleSessionOnly } =>
-                format!("{} has joined the game again, prior connection removed", player_name(*player)?),
+                format!("{} reconnected, prior connection removed", player_name(*player)?),
             JoinedGameAgain { player, game_shadowing_policy: GameShadowingPolicy::AllowMultipleSessions } =>
-                format!("{} is being shadowed", player_name(*player)?),
+                format!("{} reconnected", player_name(*player)?),
             JoinedTeam { player, already_joined: false } =>
                 format!("{} has joined the team", player_name(*player)?),
             JoinedTeam { player, already_joined: true } =>
@@ -511,6 +517,8 @@ impl MessageVariant {
             FirstToRankSet { rank } => format!("{} set the match to first to rank {}", n?, rank.as_str()),
             StartVote { player, votes, needed } =>
                 format!("{} is ready to start ({votes}/{needed})", player_name(*player)?),
+            StartVoteWithdrawn { player, votes, needed } =>
+                format!("{} is no longer ready ({votes}/{needed})", player_name(*player)?),
             MatchStarted { first_to_rank } => format!("The match has started: first to rank {}", first_to_rank.as_str()),
             MatchFinished { standings, first_to_rank, .. } => {
                 let winners = standings.iter().filter(|s| s.winner).map(|s| s.name.as_str()).collect::<Vec<_>>();
