@@ -13,7 +13,7 @@ const truncate =
       return array;
     }
   };
-const truncateMessages = truncate(300);
+const truncateMessages = truncate(1000);
 
 const formatMatchRated = (mode: RatingMode, changes: RatingChange[]): string =>
   `Match rated (${ladderName(mode)}): ` +

@@ -767,7 +767,7 @@ var truncate = function (length) {
         }
     };
 };
-var truncateMessages = truncate(300);
+var truncateMessages = truncate(1000);
 var formatMatchRated = function (mode, changes) {
     return "Match rated (".concat((0,api/* ladderName */.UC)(mode), "): ") +
         changes
@@ -6689,7 +6689,7 @@ var ChatInput_templateObject_1, ChatInput_templateObject_2;
 
 
 var renderMessage = function (message) {
-    var _a, _b, _c, _d, _e;
+    var _a, _b, _c, _d, _e, _f;
     var variant = (_a = message.data) === null || _a === void 0 ? void 0 : _a.variant;
     switch (variant === null || variant === void 0 ? void 0 : variant.type) {
         case "StartVote":
@@ -6735,6 +6735,31 @@ var renderMessage = function (message) {
                 "Bottom:",
                 " ",
                 variant.cards.map(function (card, i) { return (react.createElement(src_InlineCard, { card: card, key: i })); })));
+        case "DdzRoundFinished": {
+            var signed_1 = function (n) { return (n > 0 ? "+".concat(n) : String(n)); };
+            var landlord = variant.results.find(function (r) { return r.player === variant.landlord; });
+            var left = variant.results.filter(function (r) { var _a; return ((_a = r.remaining) !== null && _a !== void 0 ? _a : []).length > 0; });
+            return (react.createElement("span", null,
+                "Round ",
+                variant.round,
+                ": ", (_f = landlord === null || landlord === void 0 ? void 0 : landlord.name) !== null && _f !== void 0 ? _f : "",
+                " ",
+                variant.landlord_won ? "won" : "lost",
+                ".",
+                " ",
+                variant.results
+                    .map(function (r) { return "".concat(r.name, " ").concat(signed_1(r.delta)); })
+                    .join(", "),
+                left.length > 0 ? ". Left: " : null,
+                left.map(function (r, ri) {
+                    var _a;
+                    return (react.createElement(react.Fragment, { key: r.player },
+                        ri > 0 ? ", " : null,
+                        r.name,
+                        " ",
+                        ((_a = r.remaining) !== null && _a !== void 0 ? _a : []).map(function (card, i) { return (react.createElement(src_InlineCard, { card: card, key: i })); })));
+                })));
+        }
         case "EndOfGameKittyReveal":
             return (react.createElement("span", null,
                 variant.cards.map(function (card, i) { return (react.createElement(src_InlineCard, { card: card, key: i })); }),
@@ -6887,10 +6912,42 @@ var ChatMessage = function (props) {
 
 
 
+var ROUND_STARTS = ["StartingGame", "DdzMatchStarted", "DdzNextRound"];
+/// The chat of the round that just ended: from its first line to the end,
+/// or null when no round has ended yet.
+var lastRound = function (messages) {
+    var start = -1;
+    messages.forEach(function (m, i) {
+        var _a;
+        var type = (_a = m.data) === null || _a === void 0 ? void 0 : _a.variant.type;
+        if (type !== undefined && ROUND_STARTS.includes(type)) {
+            start = i;
+        }
+    });
+    return start < 0 ? null : messages.slice(start);
+};
+var exportRound = function (messages) {
+    var text = messages
+        .map(function (m) { return "".concat(m.from_game ? "GAME" : m.from, ": ").concat(m.message); })
+        .join("\n");
+    var url = URL.createObjectURL(new Blob([text + "\n"], { type: "text/plain" }));
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "round-chat.txt";
+    a.click();
+    URL.revokeObjectURL(url);
+};
 var Chat = function (props) {
     var anchor = react.useRef(null);
     var send = react.useContext(WebsocketProvider_WebsocketContext).send;
     var settings = react.useContext(SettingsContext);
+    var state = react.useContext(AppStateContext).state;
+    var gameState = state.gameState;
+    // Between rounds: the lobby, or a Fight the Landlord round that is over.
+    var roundOver = gameState !== null &&
+        ("Initialize" in gameState ||
+            ("Ddz" in gameState && gameState.Ddz.game.round.stage === "Finished"));
+    var finished = roundOver ? lastRound(props.messages) : null;
     react.useEffect(function () {
         var _a;
         if (anchor.current !== null) {
@@ -6910,6 +6967,7 @@ var Chat = function (props) {
         react.createElement("div", { className: "messages" },
             props.messages.map(function (m, idx) { return (react.createElement(src_ChatMessage, { message: m, key: idx })); }),
             react.createElement("div", { className: "chat-anchor", ref: anchor })),
+        finished !== null ? (react.createElement("button", { type: "button", className: "normal", onClick: function () { return exportRound(finished); } }, "Export round")) : null,
         react.createElement(src_ChatInput, { onSubmit: handleSubmit })))));
 };
 /* harmony default export */ const src_Chat = (Chat);
@@ -8295,11 +8353,7 @@ var WatchHand = function (props) {
         react.createElement("label", null,
             "Watch:",
             " ",
-            react.createElement("select", { value: watching === null
-                    ? ""
-                    : ddz !== null && !onlyOne
-                        ? "all"
-                        : String(watching), onChange: function (evt) {
+            react.createElement("select", { value: watching === null ? "" : !onlyOne ? "all" : String(watching), onChange: function (evt) {
                     var _a, _b;
                     var raw = evt.target.value;
                     var v = raw === ""
@@ -8309,13 +8363,16 @@ var WatchHand = function (props) {
                             : parseInt(raw, 10);
                     setOnlyOne(raw !== "" && raw !== "all");
                     setTarget(v);
-                    send({ Shadow: v });
+                    send(raw === "all" ? "ShadowAll" : { Shadow: v });
                 } },
                 react.createElement("option", { value: "" }, "nobody"),
-                ddz !== null ? react.createElement("option", { value: "all" }, "everyone") : null,
+                react.createElement("option", { value: "all" }, "everyone"),
                 players.map(function (p) { return (react.createElement("option", { key: p.id, value: String(p.id) }, p.name)); }))),
-        watching !== null && phase !== null ? (react.createElement("div", { className: "watch-hand-cards" },
-            react.createElement(src_Cards, { hands: phase.hands, playerId: watching, trump: phase.trump }))) : null,
+        watching !== null && phase !== null
+            ? (onlyOne ? players.filter(function (p) { return p.id === watching; }) : players).map(function (p) { return (react.createElement("div", { className: "watch-hand-cards", key: p.id },
+                onlyOne ? null : react.createElement("div", null, p.name),
+                react.createElement(src_Cards, { hands: phase.hands, playerId: p.id, trump: phase.trump }))); })
+            : null,
         watchedDdz !== null ? (react.createElement("div", { className: "watch-hand-cards" }, watchedDdz.seats.map(function (id, seat) {
             var _a, _b, _c;
             if (onlyOne && id !== watching) {
@@ -10711,4 +10768,4 @@ var Timeout = function (props) {
 /******/ 	
 /******/ })()
 ;
-//# sourceMappingURL=main.b2857c8056b63b0fe250.js.map
+//# sourceMappingURL=main.96d70ae88fe5e37174b0.js.map

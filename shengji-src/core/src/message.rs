@@ -275,6 +275,11 @@ pub enum MessageVariant {
     DdzNextRound {
         round: usize,
     },
+    /// Where everyone stands, posted at the start of each game: ranks in
+    /// Tractor, match points in Fight the Landlord.
+    ScoreSituation {
+        summary: String,
+    },
     DdzMatchFinished {
         match_key: String,
         rounds: usize,
@@ -561,6 +566,7 @@ impl MessageVariant {
                 )
             }
             DdzNextRound { round } => format!("Round {round}"),
+            ScoreSituation { summary } => summary.clone(),
             DdzMatchFinished { standings, .. } => format!(
                 "Match over: {}",
                 standings.iter().map(|s| format!("{} {}", s.name, signed(s.points))).collect::<Vec<_>>().join(", ")

@@ -3769,6 +3769,20 @@
           }
         },
         {
+          "description": "Where everyone stands, posted at the start of each game: ranks in Tractor, match points in Fight the Landlord.",
+          "type": "object",
+          "required": ["summary", "type"],
+          "properties": {
+            "summary": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "enum": ["ScoreSituation"]
+            }
+          }
+        },
+        {
           "type": "object",
           "required": ["match_key", "rounds", "standings", "type"],
           "properties": {

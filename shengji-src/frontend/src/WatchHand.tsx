@@ -68,13 +68,7 @@ const WatchHand = (props: { gameState: GameState }): JSX.Element | null => {
       <label>
         Watch:{" "}
         <select
-          value={
-            watching === null
-              ? ""
-              : ddz !== null && !onlyOne
-                ? "all"
-                : String(watching)
-          }
+          value={watching === null ? "" : !onlyOne ? "all" : String(watching)}
           onChange={(evt) => {
             const raw = evt.target.value;
             const v =
@@ -85,11 +79,11 @@ const WatchHand = (props: { gameState: GameState }): JSX.Element | null => {
                   : parseInt(raw, 10);
             setOnlyOne(raw !== "" && raw !== "all");
             setTarget(v);
-            send({ Shadow: v });
+            send(raw === "all" ? "ShadowAll" : { Shadow: v });
           }}
         >
           <option value="">nobody</option>
-          {ddz !== null ? <option value="all">everyone</option> : null}
+          <option value="all">everyone</option>
           {players.map((p) => (
             <option key={p.id} value={String(p.id)}>
               {p.name}
@@ -97,11 +91,20 @@ const WatchHand = (props: { gameState: GameState }): JSX.Element | null => {
           ))}
         </select>
       </label>
-      {watching !== null && phase !== null ? (
-        <div className="watch-hand-cards">
-          <Cards hands={phase.hands} playerId={watching} trump={phase.trump} />
-        </div>
-      ) : null}
+      {watching !== null && phase !== null
+        ? (onlyOne ? players.filter((p) => p.id === watching) : players).map(
+            (p) => (
+              <div className="watch-hand-cards" key={p.id}>
+                {onlyOne ? null : <div>{p.name}</div>}
+                <Cards
+                  hands={phase.hands}
+                  playerId={p.id}
+                  trump={phase.trump}
+                />
+              </div>
+            ),
+          )
+        : null}
       {watchedDdz !== null ? (
         <div className="watch-hand-cards">
           {watchedDdz.seats.map((id, seat) => {

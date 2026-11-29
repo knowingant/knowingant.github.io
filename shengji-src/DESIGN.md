@@ -347,11 +347,17 @@ through the existing reset, which already needs a second player. Once the
 match is over the room type can be changed again.
 
 Chat history: `chat_log` table (`room`, `at`, `payload` = a serialized
-`GameMessage`), the newest 200 lines per room for 7 days. `Message`,
+`GameMessage`), the newest 1000 lines per room for 7 days. `Message`,
 `Broadcast`, `System` and `MatchRated` messages are recorded when they are
 published (`chat_log::record`, in `execute_operation` and `publish_chat`),
 and a joining connection gets `GameMessage::ChatHistory { messages }`
-(oldest first) right after `Joined`, which replaces the client's chat.
+(oldest first) right after `Joined`, which replaces the client's chat. Only
+the previous round and the current one are sent (`chat_log::recent_rounds`;
+a round starts at `StartingGame`, `DdzMatchStarted` or `DdzNextRound`). Between
+rounds the chat shows "Export round", which downloads the round's lines as text.
+A `ScoreSituation` line (ranks in Tractor, match points in Fight the Landlord)
+is posted when a game starts. `UserMessage::ShadowAll` lets a spectator watch
+every player's hand in any room type.
 
 ## 1v1 rooms (backend)
 

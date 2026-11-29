@@ -111,7 +111,16 @@ struct Session<S> {
 }
 
 /// See `Session::shadow`.
-type ShadowTarget = Arc<std::sync::Mutex<Option<PlayerID>>>;
+type ShadowTarget = Arc<std::sync::Mutex<Option<Watch>>>;
+
+/// What a spectator asked to watch.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Watch {
+    /// One player's hand (every hand in a Dou Di Zhu room).
+    Player(PlayerID),
+    /// Every player's hand.
+    Everyone,
+}
 
 impl<S> Session<S> {
     fn key(&self) -> Vec<u8> {
@@ -816,7 +825,10 @@ async fn handle_user_action<S: Storage<VersionedGame, E>, E: Send>(
             perform_action(session, Some(id), action).await?;
         }
         UserMessage::Shadow(target) => {
-            shadow_player(session, target).await;
+            shadow_player(session, target.map(Watch::Player)).await;
+        }
+        UserMessage::ShadowAll => {
+            shadow_player(session, Some(Watch::Everyone)).await;
         }
         UserMessage::SetPlayerMode(mode) => {
             change_player_mode(session, mode).await;
@@ -828,10 +840,13 @@ async fn handle_user_action<S: Storage<VersionedGame, E>, E: Send>(
 /// Spectator hand-watching (`UserMessage::Shadow`): `username` may receive
 /// the state as `target` sees it only while they hold no player seat, the
 /// target is a player, and the room's shadowing policy allows it.
-pub fn shadow_view_allowed(game: &InteractiveGame, username: &str, target: PlayerID) -> bool {
+pub fn shadow_view_allowed(game: &InteractiveGame, username: &str, target: Watch) -> bool {
     let state = game.state();
     game.allows_multiple_sessions_per_user()
-        && state.is_player(target)
+        && match target {
+            Watch::Player(id) => state.is_player(id),
+            Watch::Everyone => true,
+        }
         && !seat_ids(state, username)
             .iter()
             .any(|id| state.is_player(*id))
@@ -843,16 +858,15 @@ pub fn shadow_view_allowed(game: &InteractiveGame, username: &str, target: Playe
 pub fn watched_seats(
     game: &InteractiveGame,
     username: &str,
-    target: PlayerID,
+    target: Watch,
 ) -> Option<Vec<PlayerID>> {
     if !shadow_view_allowed(game, username, target) {
         return None;
     }
     let state = game.state();
-    Some(if state.player_mode() == PlayerMode::DouDiZhu {
-        state.players().iter().map(|p| p.id).collect()
-    } else {
-        vec![target]
+    Some(match target {
+        Watch::Player(id) if state.player_mode() != PlayerMode::DouDiZhu => vec![id],
+        _ => state.players().iter().map(|p| p.id).collect(),
     })
 }
 
@@ -860,7 +874,7 @@ pub fn watched_seats(
 /// for this connection and resend the state, redacted for that player.
 async fn shadow_player<S: Storage<VersionedGame, E>, E: Send>(
     session: &Session<S>,
-    target: Option<PlayerID>,
+    target: Option<Watch>,
 ) {
     let username = session.username.clone();
     let snapshot: Arc<std::sync::Mutex<Option<GameState>>> = Arc::new(std::sync::Mutex::new(None));
@@ -2442,17 +2456,17 @@ mod tests {
         };
         let alice = g.state().player_id("alice").unwrap();
         let bob = g.state().player_id("bob").unwrap();
-        assert!(shadow_view_allowed(&g, "eve", alice));
+        assert!(shadow_view_allowed(&g, "eve", Watch::Player(alice)));
         // players never see other hands, and observers are not watchable
-        assert!(!shadow_view_allowed(&g, "alice", bob));
-        assert!(!shadow_view_allowed(&g, "eve", eve));
+        assert!(!shadow_view_allowed(&g, "alice", Watch::Player(bob)));
+        assert!(!shadow_view_allowed(&g, "eve", Watch::Player(eve)));
         g.interact(
             Action::SetGameShadowingPolicy(GameShadowingPolicy::SingleSessionOnly),
             alice,
             &logger(),
         )
         .unwrap();
-        assert!(!shadow_view_allowed(&g, "eve", alice));
+        assert!(!shadow_view_allowed(&g, "eve", Watch::Player(alice)));
     }
 
     #[test]
@@ -2962,11 +2976,14 @@ mod tests {
         }
         let watcher = register_seats(&mut g, "eve").unwrap().0[0];
         assert!(!g.state().is_player(watcher));
-        assert_eq!(watched_seats(&g, "eve", ids[1]), Some(ids.clone()));
+        assert_eq!(
+            watched_seats(&g, "eve", Watch::Player(ids[1])),
+            Some(ids.clone())
+        );
         // Players never get the others' hands this way.
-        assert_eq!(watched_seats(&g, "a", ids[1]), None);
+        assert_eq!(watched_seats(&g, "a", Watch::Player(ids[1])), None);
         let seen = g
-            .dump_state_for_players(&watched_seats(&g, "eve", ids[0]).unwrap())
+            .dump_state_for_players(&watched_seats(&g, "eve", Watch::Player(ids[0])).unwrap())
             .unwrap();
         match seen {
             GameState::Ddz(p) => {
@@ -2988,6 +3005,14 @@ mod tests {
             g.interact(Action::StartGame, id, &l).unwrap();
         }
         register_seats(&mut g, "eve").unwrap();
-        assert_eq!(watched_seats(&g, "eve", alice), Some(vec![alice]));
+        assert_eq!(
+            watched_seats(&g, "eve", Watch::Player(alice)),
+            Some(vec![alice])
+        );
+        // Everyone: all four hands.
+        assert_eq!(
+            watched_seats(&g, "eve", Watch::Everyone).map(|v| v.len()),
+            Some(4)
+        );
     }
 }

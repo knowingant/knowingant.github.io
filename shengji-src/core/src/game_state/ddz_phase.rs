@@ -148,6 +148,16 @@ impl DdzPhase {
                     self.propagated.round_key = PropagatedState::new_key();
                     self.player_requested_reset = None;
                     msgs.push(MessageVariant::DdzNextRound { round });
+                    msgs.push(MessageVariant::ScoreSituation {
+                        summary: format!(
+                            "Points: {}",
+                            self.standings()
+                                .iter()
+                                .map(|s| format!("{} {:+}", s.name, s.points))
+                                .collect::<Vec<_>>()
+                                .join(", ")
+                        ),
+                    });
                 }
                 Event::MatchFinished => {
                     msgs.push(MessageVariant::DdzMatchFinished {

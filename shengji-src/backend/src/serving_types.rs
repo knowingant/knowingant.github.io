@@ -92,6 +92,8 @@ pub enum UserMessage {
     /// hand), or `None` to stop. Allowed while the room's shadowing policy
     /// permits it.
     Shadow(Option<PlayerID>),
+    /// Spectators only: receive every player's hand (Shadow, for everyone).
+    ShadowAll,
     /// Switch the room between Standard and 1v1 from the lobby, between
     /// matches. The server adds or removes everyone's second seats.
     SetPlayerMode(PlayerMode),

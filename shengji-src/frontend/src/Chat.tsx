@@ -2,7 +2,7 @@ import * as React from "react";
 import ChatInput from "./ChatInput";
 import ChatMessage, { Message } from "./ChatMessage";
 import { WebsocketContext } from "./WebsocketProvider";
-import { SettingsContext } from "./AppStateProvider";
+import { AppStateContext, SettingsContext } from "./AppStateProvider";
 
 import type { JSX } from "react";
 
@@ -10,10 +10,47 @@ interface IProps {
   messages: Message[];
 }
 
+const ROUND_STARTS = ["StartingGame", "DdzMatchStarted", "DdzNextRound"];
+
+/// The chat of the round that just ended: from its first line to the end,
+/// or null when no round has ended yet.
+const lastRound = (messages: Message[]): Message[] | null => {
+  let start = -1;
+  messages.forEach((m, i) => {
+    const type = m.data?.variant.type;
+    if (type !== undefined && ROUND_STARTS.includes(type)) {
+      start = i;
+    }
+  });
+  return start < 0 ? null : messages.slice(start);
+};
+
+const exportRound = (messages: Message[]): void => {
+  const text = messages
+    .map((m) => `${m.from_game ? "GAME" : m.from}: ${m.message}`)
+    .join("\n");
+  const url = URL.createObjectURL(
+    new Blob([text + "\n"], { type: "text/plain" }),
+  );
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "round-chat.txt";
+  a.click();
+  URL.revokeObjectURL(url);
+};
+
 const Chat = (props: IProps): JSX.Element => {
   const anchor = React.useRef<HTMLDivElement | null>(null);
   const { send } = React.useContext(WebsocketContext);
   const settings = React.useContext(SettingsContext);
+  const { state } = React.useContext(AppStateContext);
+  const gameState = state.gameState;
+  // Between rounds: the lobby, or a Fight the Landlord round that is over.
+  const roundOver =
+    gameState !== null &&
+    ("Initialize" in gameState ||
+      ("Ddz" in gameState && gameState.Ddz.game.round.stage === "Finished"));
+  const finished = roundOver ? lastRound(props.messages) : null;
 
   React.useEffect(() => {
     if (anchor.current !== null) {
@@ -42,6 +79,15 @@ const Chat = (props: IProps): JSX.Element => {
             ))}
             <div className="chat-anchor" ref={anchor} />
           </div>
+          {finished !== null ? (
+            <button
+              type="button"
+              className="normal"
+              onClick={() => exportRound(finished)}
+            >
+              Export round
+            </button>
+          ) : null}
           <ChatInput onSubmit={handleSubmit} />
         </div>
       )}

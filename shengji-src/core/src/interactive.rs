@@ -211,8 +211,17 @@ impl InteractiveGame {
                 let mut draw = draw;
                 draw.propagated_mut()
                     .begin_match(state.match_key().to_string());
+                let ranks = state
+                    .players()
+                    .iter()
+                    .map(|p| format!("{} {}", p.name, p.level.as_str()))
+                    .collect::<Vec<_>>()
+                    .join(", ");
                 self.state = GameState::Draw(draw);
                 msgs.push(MessageVariant::StartingGame);
+                msgs.push(MessageVariant::ScoreSituation {
+                    summary: format!("Ranks: {ranks}"),
+                });
                 msgs
             }
             (Action::ReorderPlayers(ref players), GameState::Initialize(ref mut state)) => {

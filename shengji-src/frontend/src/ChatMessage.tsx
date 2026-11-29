@@ -91,6 +91,34 @@ const renderMessage = (message: Message): JSX.Element => {
           ))}
         </span>
       );
+    case "DdzRoundFinished": {
+      const signed = (n: number): string => (n > 0 ? `+${n}` : String(n));
+      const landlord = variant.results.find(
+        (r) => r.player === variant.landlord,
+      );
+      const left = variant.results.filter(
+        (r) => (r.remaining ?? []).length > 0,
+      );
+      return (
+        <span>
+          Round {variant.round}: {landlord?.name ?? ""}{" "}
+          {variant.landlord_won ? "won" : "lost"}.{" "}
+          {variant.results
+            .map((r) => `${r.name} ${signed(r.delta)}`)
+            .join(", ")}
+          {left.length > 0 ? ". Left: " : null}
+          {left.map((r, ri) => (
+            <React.Fragment key={r.player}>
+              {ri > 0 ? ", " : null}
+              {r.name}{" "}
+              {(r.remaining ?? []).map((card, i) => (
+                <InlineCard card={card} key={i} />
+              ))}
+            </React.Fragment>
+          ))}
+        </span>
+      );
+    }
     case "EndOfGameKittyReveal":
       return (
         <span>
