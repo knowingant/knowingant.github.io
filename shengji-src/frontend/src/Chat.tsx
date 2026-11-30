@@ -1,7 +1,7 @@
 import * as React from "react";
 import ChatInput from "./ChatInput";
 import ChatMessage, { Message } from "./ChatMessage";
-import { chatFilterRegex, passesChatFilter } from "./chatFilter";
+import { chatFilterRegex, visibleChat } from "./chatFilter";
 import { WebsocketContext } from "./WebsocketProvider";
 import { AppStateContext, SettingsContext } from "./AppStateProvider";
 
@@ -79,10 +79,20 @@ const Chat = (props: IProps): JSX.Element => {
       {!settings.hideChatBox && (
         <div className="chat">
           <div className="messages">
-            {props.messages.map((m, idx) =>
-              passesChatFilter(filter, m) ? (
-                <ChatMessage message={m} key={idx} />
-              ) : null,
+            {visibleChat(
+              props.messages,
+              filter,
+              settings.showBlockedNotice,
+            ).map((item) =>
+              "blocked" in item ? (
+                <p className="message game-message" key={item.index}>
+                  <span>GAME: </span>
+                  {item.blocked} blocked message
+                  {item.blocked === 1 ? "" : "s"}
+                </p>
+              ) : (
+                <ChatMessage message={item.message} key={item.index} />
+              ),
             )}
             <div className="chat-anchor" ref={anchor} />
           </div>

@@ -590,6 +590,7 @@ var showDebugInfo = booleanLocalStorageState("show_debug_info");
 var showPlayerName = booleanLocalStorageState("show_player_name_in_title");
 var hideChatBox = booleanLocalStorageState("hide_chat_box");
 var chatFilter = stringLocalStorageState("chat_filter");
+var showBlockedNotice = booleanLocalStorageState("show_blocked_notice");
 var showPointsAboveGame = booleanLocalStorageState("points_above_game");
 var DEFAULT_POINT_CARD_ICON = "💰";
 var pointCardIcon = stringLocalStorageState("point_card_icon", DEFAULT_POINT_CARD_ICON);
@@ -616,6 +617,7 @@ var settings = combineState({
     showPlayerName: showPlayerName,
     hideChatBox: hideChatBox,
     chatFilter: chatFilter,
+    showBlockedNotice: showBlockedNotice,
     showPointsAboveGame: showPointsAboveGame,
     pointCardIcon: pointCardIcon,
     trumpCardIcon: trumpCardIcon,
@@ -2648,6 +2650,28 @@ var chatLine = function (m) {
 var passesChatFilter = function (filter, m) {
     return filter === null || filter === "invalid" || !filter.test(chatLine(m));
 };
+/// The lines the chat shows. With `notice`, each run of hidden lines becomes
+/// one `blocked` item ("GAME: 2 blocked messages"); otherwise they vanish.
+var visibleChat = function (messages, filter, notice) {
+    var items = [];
+    messages.forEach(function (message, index) {
+        if (passesChatFilter(filter, message)) {
+            items.push({ message: message, index: index });
+            return;
+        }
+        var last = items[items.length - 1];
+        if (!notice) {
+            return;
+        }
+        if (last !== undefined && "blocked" in last) {
+            last.blocked += 1;
+        }
+        else {
+            items.push({ blocked: 1, index: index });
+        }
+    });
+    return items;
+};
 
 // EXTERNAL MODULE: ./node_modules/react-color/es/index.js + 218 modules
 var es = __webpack_require__(5189);
@@ -2858,6 +2882,12 @@ var SettingsPane = function (props) {
                             return props.onChangeSettings(SettingsPane_assign(SettingsPane_assign({}, props.settings), { chatFilter: evt.target.value }));
                         } }),
                     chatFilterRegex(settings.chatFilter) === "invalid" ? (react.createElement("div", null, "not a valid regular expression")) : null)),
+            react.createElement(SettingsPane_Row, null,
+                react.createElement(SettingsPane_LabelCell, null, "show \"N blocked messages\" for hidden lines"),
+                react.createElement(SettingsPane_Cell, null,
+                    react.createElement("input", { name: "show-blocked-notice", type: "checkbox", checked: settings.showBlockedNotice, onChange: makeChangeHandler({
+                            showBlockedNotice: !settings.showBlockedNotice,
+                        }) }))),
             react.createElement(SettingsPane_Row, null,
                 react.createElement(SettingsPane_LabelCell, null, "show points bar above the game (rather than below)"),
                 react.createElement(SettingsPane_Cell, null,
@@ -7006,8 +7036,12 @@ var Chat = function (props) {
     var handleSubmit = function (message) { return send({ Message: message }); };
     return (react.createElement(react.Fragment, null, !settings.hideChatBox && (react.createElement("div", { className: "chat" },
         react.createElement("div", { className: "messages" },
-            props.messages.map(function (m, idx) {
-                return passesChatFilter(filter, m) ? (react.createElement(src_ChatMessage, { message: m, key: idx })) : null;
+            visibleChat(props.messages, filter, settings.showBlockedNotice).map(function (item) {
+                return "blocked" in item ? (react.createElement("p", { className: "message game-message", key: item.index },
+                    react.createElement("span", null, "GAME: "),
+                    item.blocked,
+                    " blocked message",
+                    item.blocked === 1 ? "" : "s")) : (react.createElement(src_ChatMessage, { message: item.message, key: item.index }));
             }),
             react.createElement("div", { className: "chat-anchor", ref: anchor })),
         finished !== null ? (react.createElement("button", { type: "button", className: "normal", onClick: function () { return exportRound(finished); } }, "Export round")) : null,
@@ -10811,4 +10845,4 @@ var Timeout = function (props) {
 /******/ 	
 /******/ })()
 ;
-//# sourceMappingURL=main.516a31cc7812899cfd8e.js.map
+//# sourceMappingURL=main.63f992c0d7bc0eadeb32.js.map

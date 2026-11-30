@@ -25,3 +25,34 @@ export const passesChatFilter = (
   m: Message,
 ): boolean =>
   filter === null || filter === "invalid" || !filter.test(chatLine(m));
+
+/// A chat line to show, or a run of `blocked` lines the filter hid.
+export type ChatItem =
+  | { message: Message; index: number }
+  | { blocked: number; index: number };
+
+/// The lines the chat shows. With `notice`, each run of hidden lines becomes
+/// one `blocked` item ("GAME: 2 blocked messages"); otherwise they vanish.
+export const visibleChat = (
+  messages: Message[],
+  filter: RegExp | null | "invalid",
+  notice: boolean,
+): ChatItem[] => {
+  const items: ChatItem[] = [];
+  messages.forEach((message, index) => {
+    if (passesChatFilter(filter, message)) {
+      items.push({ message, index });
+      return;
+    }
+    const last = items[items.length - 1];
+    if (!notice) {
+      return;
+    }
+    if (last !== undefined && "blocked" in last) {
+      last.blocked += 1;
+    } else {
+      items.push({ blocked: 1, index });
+    }
+  });
+  return items;
+};

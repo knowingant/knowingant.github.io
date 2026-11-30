@@ -1,4 +1,4 @@
-import { chatFilterRegex, passesChatFilter } from "./chatFilter";
+import { chatFilterRegex, passesChatFilter, visibleChat } from "./chatFilter";
 
 const msg = (from: string, message: string, from_game = false) => ({
   from,
@@ -26,4 +26,21 @@ test("each line of the filter is a pattern of its own", () => {
   expect(passesChatFilter(f, msg("GAME", "bob is ready", true))).toBe(false);
   expect(passesChatFilter(f, msg("bob", "ready"))).toBe(true);
   expect(chatFilterRegex("\n \n")).toBeNull();
+});
+
+test("hidden runs collapse into one blocked item when asked for", () => {
+  const f = chatFilterRegex("^alice:");
+  const messages = [
+    msg("bob", "1"),
+    msg("alice", "2"),
+    msg("alice", "3"),
+    msg("bob", "4"),
+    msg("alice", "5"),
+  ];
+  expect(
+    visibleChat(messages, f, true).map((i) =>
+      "blocked" in i ? i.blocked : "msg",
+    ),
+  ).toEqual(["msg", 2, "msg", 1]);
+  expect(visibleChat(messages, f, false)).toHaveLength(2);
 });

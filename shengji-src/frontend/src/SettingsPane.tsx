@@ -331,6 +331,21 @@ const SettingsPane = (props: IProps): JSX.Element => {
         </Row>
         <Row>
           <LabelCell>
+            show &quot;N blocked messages&quot; for hidden lines
+          </LabelCell>
+          <Cell>
+            <input
+              name="show-blocked-notice"
+              type="checkbox"
+              checked={settings.showBlockedNotice}
+              onChange={makeChangeHandler({
+                showBlockedNotice: !settings.showBlockedNotice,
+              })}
+            />
+          </Cell>
+        </Row>
+        <Row>
+          <LabelCell>
             show points bar above the game (rather than below)
           </LabelCell>
           <Cell>

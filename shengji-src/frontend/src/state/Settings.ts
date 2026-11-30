@@ -26,6 +26,8 @@ export interface Settings {
   /// Chat lines matching this regular expression are hidden. A line is
   /// `player: message`, so it can match the sender's name too.
   chatFilter: string;
+  /// Show "GAME: N blocked messages" where the filter hid lines.
+  showBlockedNotice: boolean;
   showPointsAboveGame: boolean;
   pointCardIcon: string;
   trumpCardIcon: string;
@@ -79,6 +81,9 @@ const showPlayerName: State<boolean> = booleanLocalStorageState(
 );
 const hideChatBox: State<boolean> = booleanLocalStorageState("hide_chat_box");
 const chatFilter: State<string> = stringLocalStorageState("chat_filter");
+const showBlockedNotice: State<boolean> = booleanLocalStorageState(
+  "show_blocked_notice",
+);
 const showPointsAboveGame: State<boolean> =
   booleanLocalStorageState("points_above_game");
 export const DEFAULT_POINT_CARD_ICON: string = "💰";
@@ -115,6 +120,7 @@ const settings: State<Settings> = combineState({
   showPlayerName,
   hideChatBox,
   chatFilter,
+  showBlockedNotice,
   showPointsAboveGame,
   pointCardIcon,
   trumpCardIcon,
