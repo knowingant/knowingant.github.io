@@ -19,3 +19,11 @@ test("no filter and a bad filter hide nothing", () => {
   expect(chatFilterRegex("(")).toBe("invalid");
   expect(passesChatFilter(chatFilterRegex("("), msg("a", "b"))).toBe(true);
 });
+
+test("each line of the filter is a pattern of its own", () => {
+  const f = chatFilterRegex("^alice:\n\n  \n^GAME: .*ready");
+  expect(passesChatFilter(f, msg("alice", "hi"))).toBe(false);
+  expect(passesChatFilter(f, msg("GAME", "bob is ready", true))).toBe(false);
+  expect(passesChatFilter(f, msg("bob", "ready"))).toBe(true);
+  expect(chatFilterRegex("\n \n")).toBeNull();
+});

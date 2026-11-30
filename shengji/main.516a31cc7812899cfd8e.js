@@ -2626,13 +2626,15 @@ var Gear = function (_a) {
 
 ;// ./src/chatFilter.ts
 /// The compiled filter, null for none, or "invalid" for a bad expression.
-/// Matching ignores case.
+/// Every non-empty line of `filter` is a pattern of its own; a chat line is
+/// hidden when it matches any of them. Matching ignores case.
 var chatFilterRegex = function (filter) {
-    if (filter === "") {
+    var patterns = filter.split("\n").filter(function (p) { return p.trim() !== ""; });
+    if (patterns.length === 0) {
         return null;
     }
     try {
-        return new RegExp(filter, "i");
+        return new RegExp(patterns.map(function (p) { return "(?:".concat(p, ")"); }).join("|"), "i");
     }
     catch (_a) {
         return "invalid";
@@ -2850,9 +2852,9 @@ var SettingsPane = function (props) {
                             hideChatBox: !settings.hideChatBox,
                         }) }))),
             react.createElement(SettingsPane_Row, null,
-                react.createElement(SettingsPane_LabelCell, null, "hide chat lines matching (regex)"),
+                react.createElement(SettingsPane_LabelCell, null, "hide chat lines matching (regex, one per line)"),
                 react.createElement(SettingsPane_Cell, null,
-                    react.createElement("input", { name: "chat-filter", type: "text", placeholder: "e.g. ^alice: |lol", value: settings.chatFilter, onChange: function (evt) {
+                    react.createElement("textarea", { name: "chat-filter", rows: 5, style: { width: "24em", maxWidth: "100%" }, placeholder: "one regex per line, e.g.\n^alice:\nlol", value: settings.chatFilter, onChange: function (evt) {
                             return props.onChangeSettings(SettingsPane_assign(SettingsPane_assign({}, props.settings), { chatFilter: evt.target.value }));
                         } }),
                     chatFilterRegex(settings.chatFilter) === "invalid" ? (react.createElement("div", null, "not a valid regular expression")) : null)),
@@ -10809,4 +10811,4 @@ var Timeout = function (props) {
 /******/ 	
 /******/ })()
 ;
-//# sourceMappingURL=main.bc4378d63cf3662b1047.js.map
+//# sourceMappingURL=main.516a31cc7812899cfd8e.js.map

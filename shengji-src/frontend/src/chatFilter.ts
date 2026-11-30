@@ -1,13 +1,15 @@
 import type { Message } from "./ChatMessage";
 
 /// The compiled filter, null for none, or "invalid" for a bad expression.
-/// Matching ignores case.
+/// Every non-empty line of `filter` is a pattern of its own; a chat line is
+/// hidden when it matches any of them. Matching ignores case.
 export const chatFilterRegex = (filter: string): RegExp | null | "invalid" => {
-  if (filter === "") {
+  const patterns = filter.split("\n").filter((p) => p.trim() !== "");
+  if (patterns.length === 0) {
     return null;
   }
   try {
-    return new RegExp(filter, "i");
+    return new RegExp(patterns.map((p) => `(?:${p})`).join("|"), "i");
   } catch {
     return "invalid";
   }

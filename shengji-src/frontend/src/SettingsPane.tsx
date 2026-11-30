@@ -309,12 +309,13 @@ const SettingsPane = (props: IProps): JSX.Element => {
           </Cell>
         </Row>
         <Row>
-          <LabelCell>hide chat lines matching (regex)</LabelCell>
+          <LabelCell>hide chat lines matching (regex, one per line)</LabelCell>
           <Cell>
-            <input
+            <textarea
               name="chat-filter"
-              type="text"
-              placeholder="e.g. ^alice: |lol"
+              rows={5}
+              style={{ width: "24em", maxWidth: "100%" }}
+              placeholder={"one regex per line, e.g.\n^alice:\nlol"}
               value={settings.chatFilter}
               onChange={(evt) =>
                 props.onChangeSettings({
