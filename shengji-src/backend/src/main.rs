@@ -148,6 +148,9 @@ async fn main() -> Result<(), anyhow::Error> {
 
     let (backend_storage, stats) = state_dump::load_state().await?;
 
+    tokio::task::spawn(shengji_handler::remove_disconnected_forever(
+        backend_storage.clone(),
+    ));
     tokio::task::spawn(periodically_dump_state(
         backend_storage.clone(),
         stats.clone(),

@@ -590,6 +590,7 @@ var showDebugInfo = booleanLocalStorageState("show_debug_info");
 var showPlayerName = booleanLocalStorageState("show_player_name_in_title");
 var hideChatBox = booleanLocalStorageState("hide_chat_box");
 var chatFilter = stringLocalStorageState("chat_filter");
+var chatFilterEnabled = booleanLocalStorageState("chat_filter_enabled", true);
 var showBlockedNotice = booleanLocalStorageState("show_blocked_notice");
 var showPointsAboveGame = booleanLocalStorageState("points_above_game");
 var DEFAULT_POINT_CARD_ICON = "💰";
@@ -617,6 +618,7 @@ var settings = combineState({
     showPlayerName: showPlayerName,
     hideChatBox: hideChatBox,
     chatFilter: chatFilter,
+    chatFilterEnabled: chatFilterEnabled,
     showBlockedNotice: showBlockedNotice,
     showPointsAboveGame: showPointsAboveGame,
     pointCardIcon: pointCardIcon,
@@ -2876,9 +2878,15 @@ var SettingsPane = function (props) {
                             hideChatBox: !settings.hideChatBox,
                         }) }))),
             react.createElement(SettingsPane_Row, null,
+                react.createElement(SettingsPane_LabelCell, null, "block chat lines matching the filter below"),
+                react.createElement(SettingsPane_Cell, null,
+                    react.createElement("input", { name: "chat-filter-enabled", type: "checkbox", checked: settings.chatFilterEnabled, onChange: makeChangeHandler({
+                            chatFilterEnabled: !settings.chatFilterEnabled,
+                        }) }))),
+            react.createElement(SettingsPane_Row, null,
                 react.createElement(SettingsPane_LabelCell, null, "hide chat lines matching (regex, one per line)"),
                 react.createElement(SettingsPane_Cell, null,
-                    react.createElement("textarea", { name: "chat-filter", rows: 5, style: { width: "24em", maxWidth: "100%" }, placeholder: "one regex per line, e.g.\n^alice:\nlol", value: settings.chatFilter, onChange: function (evt) {
+                    react.createElement("textarea", { name: "chat-filter", rows: 5, style: { width: "60em", maxWidth: "100%" }, placeholder: "one regex per line, e.g.\n^alice:\nlol", value: settings.chatFilter, onChange: function (evt) {
                             return props.onChangeSettings(SettingsPane_assign(SettingsPane_assign({}, props.settings), { chatFilter: evt.target.value }));
                         } }),
                     chatFilterRegex(settings.chatFilter) === "invalid" ? (react.createElement("div", null, "not a valid regular expression")) : null)),
@@ -7012,7 +7020,9 @@ var Chat = function (props) {
     var send = react.useContext(WebsocketProvider_WebsocketContext).send;
     var settings = react.useContext(SettingsContext);
     var state = react.useContext(AppStateContext).state;
-    var filter = react.useMemo(function () { return chatFilterRegex(settings.chatFilter); }, [settings.chatFilter]);
+    var filter = react.useMemo(function () {
+        return settings.chatFilterEnabled ? chatFilterRegex(settings.chatFilter) : null;
+    }, [settings.chatFilter, settings.chatFilterEnabled]);
     var gameState = state.gameState;
     // Between rounds: the lobby, or a Fight the Landlord round that is over.
     var roundOver = gameState !== null &&
@@ -10845,4 +10855,4 @@ var Timeout = function (props) {
 /******/ 	
 /******/ })()
 ;
-//# sourceMappingURL=main.63f992c0d7bc0eadeb32.js.map
+//# sourceMappingURL=main.78986e2350624837bca4.js.map

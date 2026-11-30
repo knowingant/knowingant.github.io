@@ -346,8 +346,10 @@ match is in progress) resets the match (everyone back at rank 2, unrated, a
 through the existing reset, which already needs a second player. Once the
 match is over the room type can be changed again.
 
-Disconnects: losing a user's last connection posts "X disconnected"; if the
-they have not reconnected 30 seconds later, their seats are removed ("X was
+Disconnects: losing a user's last connection posts "X disconnected". A sweep
+(every 10 s, over every room, so it also covers users loaded from a state dump
+after a restart and users whose seat changed after they left) removes anyone
+still offline 30 seconds later ("X was
 removed after disconnecting"): a spectator in any phase, a player only in the
 lobby with no match in progress (mid-match and mid-round player seats stay).
 

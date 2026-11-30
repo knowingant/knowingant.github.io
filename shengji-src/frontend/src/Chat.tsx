@@ -46,8 +46,9 @@ const Chat = (props: IProps): JSX.Element => {
   const settings = React.useContext(SettingsContext);
   const { state } = React.useContext(AppStateContext);
   const filter = React.useMemo(
-    () => chatFilterRegex(settings.chatFilter),
-    [settings.chatFilter],
+    () =>
+      settings.chatFilterEnabled ? chatFilterRegex(settings.chatFilter) : null,
+    [settings.chatFilter, settings.chatFilterEnabled],
   );
   const gameState = state.gameState;
   // Between rounds: the lobby, or a Fight the Landlord round that is over.
