@@ -8,8 +8,7 @@ kramdown:
 
 header_pages:
   - index.md
-  - citizenship.md
-  - blfgsa.md
+  - awards.md
   - handouts.md
 
 # Source of the shengji game is excluded from the Jekyll build; the built

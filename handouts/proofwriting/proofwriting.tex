@@ -1,0 +1,165 @@
+\documentclass[11pt]{scrartcl}
+\usepackage[secthm]{evan}
+\usepackage{mathteam}
+
+\author{Michael Luo}
+\title{Proofwriting}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+    Proof-writing practice. Written for my little brother. These are not meant to be interesting problems.
+
+\end{abstract}
+
+\section{Algebra}
+
+\begin{problem}[Jacobi identity]
+    Let $x,y,z \in \RR^3$ and $\times$ be the cross product. Show that
+    \[x \times (y \times z) + y \times (z \times x)  + z \times (x \times y)\]
+    is the zero vector.
+\end{problem}
+
+\begin{problem}[Factor lemma]
+    Let $P \in \CC[x]$. Show that if $P(a) = 0$, then $P(x) = (x - a)Q(x)$ for some polynomial $Q \in \CC[x]$.
+\end{problem}
+
+\begin{problem}[Rearrangement inequality]
+    Let $x_1 \le \dots \le x_n$ and $y_1 \le \dots \le y_n$ be real numbers. Show that for any permutation $\sigma: \{1,\dots,n\} \to \{1,\dots,n\}$,
+    \[x_1y_n + \dots + x_ny_1 \le x_1y_{\sigma(1)} + \dots + x_ny_{\sigma(n)} \le x_1y_1 + \dots + x_ny_n.\]
+\end{problem}
+
+\begin{problem}[Schur's inequality]
+    Show that for all nonnegative $x,y,z,t$, we have
+    \[x^t(x - y)(x - z) + y^t(y - z)(y - x) + z^t(z - x)(z - y) \ge 0.\]
+\end{problem}
+
+\begin{problem}[AM-GM]
+    Let $a_1,\dots,a_n$ be positive real numbers. Show that
+    \[\sqrt[n]{a_1 \dots a_n} \le \frac{a_1 + \dots + a_n}n.\]
+    \emph{Hint: show that the inequality holds when $n$ is a power of $2$ by induction, then show that if it holds when $n = N$, it holds when $n = m$ for all $m \le N$.}
+\end{problem}
+
+\begin{problem}[USAJMO 2025/4]
+    Let $n$ be a positive integer, and let $a_0,\dots,a_n$ be nonnegative integers such that $a_0 \ge a_1 \ge \dots \ge a_n$. Prove that
+    \[\sum_{i = 0}^ni\binom{a_i}2 \le \frac12\binom{a_0 + \dots + a_n}2.\]
+\end{problem}
+
+\begin{problem}[USAJMO 2025/1]
+    Prove that if $f: \ZZ \to \ZZ$ is any function, there are infinitely many integers $c$ such that the function $g(x) = f(x) + cx$ is not a bijection.
+\end{problem}
+
+\section{Combinatorics}
+
+\begin{problem}[Handshake lemma]
+    Show that the sum of the degrees of the vertices of a finite graph is even.
+\end{problem}
+
+\begin{problem}
+    Let $G$ be a tree with $n$ vertices, i.e., $G$ is a connected graph with no cycles. Show that $G$ has $n - 1$ edges.
+\end{problem}
+
+\begin{problem}
+    Let $\pi: \{1,\dots,n\} \to \{1,\dots,n\}$ be a permutation.
+    \begin{enumerate}
+        \ii Show that for all $i \in \{1,\dots,n\}$, there some positive integer $k$ such that $\pi^k(i) = i$.
+        \ii Show that there is some positive integer $k$ such that $\pi^k(i) = i$ for all $i$.
+    \end{enumerate}
+\end{problem}
+
+\begin{problem}[Vandermonde's identity]
+    Let $m$, $n$, and $k$ be nonnegative integers. Show that
+    \[\binom{m + n}k = \sum_{i + j = k}\binom mi\binom nj.\]
+    Conclude that $\binom{2n}n = \sum_i\binom ni^2$.
+\end{problem}
+
+\begin{problem}[Catalan properties]
+    Let $C_n = \frac1{n + 1}\binom{2n}n$ be the Catalan numbers.
+    \begin{enumerate}[(a)]
+        \ii Show that $C_n$ is an integer by writing it as the difference of two binomial coefficients.
+        \ii Show that $C_n$ is the number of lattice paths from $(0,0)$ to $(n,n)$ only going up and right and staying below the line $y = x$.
+        \ii Show that
+        \[C_n = \sum_{i + j = n - 1}C_iC_j\]
+        \ii Show that
+        \[C(x) := \sum_{n \ge 0}C_nx^n = \frac{1 - \sqrt{1 - 4x}}{2x}.\]
+    \end{enumerate}
+\end{problem}
+
+\begin{problem}
+    Define the \emph{expected value} of a random variable $X$ to be the sum
+    \[\EE(X) = \sum_xx\PP(X = x).\]
+    Let $\Var(X) = \EE(X^2) - \EE(X)^2$. Two random variables $X$ and $Y$ are said to be \emph{independent} if $\mathbb P(X = x,Y = y) = \mathbb P(X = x)\mathbb P(Y = y)$.
+    \begin{enumerate}[(a)]
+        \ii Show that $\EE(X + Y) = \EE(X) + \EE(Y)$.
+        \ii Suppose $X$ and $Y$ are independent. Show that $\EE(XY) = \EE(X)\EE(Y)$.
+        \ii Suppose $X$ and $Y$ are independent. Show that $\Var(X + Y) = \Var(X) + \Var(Y)$.
+    \end{enumerate}
+\end{problem}
+
+\begin{problem}[TSTST 2026/7]
+    Determine all ordered pairs of positive integers $(a,b)$ such that $n + 1$ divides $\binom{an + b}n$ for all positive integers $n$.
+\end{problem}
+
+\begin{problem}[USAJMO 2025/3]
+    Let $m$ and $n$ be positive integers, and let $\mathcal R$ be a $2m \times 2n$ grid of unit squares.
+
+    Compute the number of up-right paths that divide $\mathcal R$ into two subsets (posisbly empty), each of which can be tiled with dominoes.
+\end{problem}
+
+\section{Geometry}
+
+\begin{problem}
+    Show that the distance from $(x_0,y_0)$ to the line $ax + by + c = 0$ is
+    \[\frac{\lvert ax_0 + by_0 + c\rvert}{\sqrt{a^2 + b^2}}.\]
+\end{problem}
+
+\begin{problem}
+    Let $\mathcal P$ be a parabola with focus $F$ and directrix $\ell$. Let $A$ lie on $\mathcal P$ and $B$ be the foot of the perpendicular from $A$ to $\ell$. Show that the perpendicular bisector of segment $\ol{BF}$ is tangent to $\mathcal P$ at $A$.
+\end{problem}
+
+\begin{problem}
+    Let $\mathcal P$ be a convex polygon in the plane. Show that there exists a rectangle containing $\mathcal P$ with area at most twice $[\mathcal P]$.
+\end{problem}
+
+\begin{problem}[Pick's theorem]
+    Show that a lattice polygon has area $a = i + \frac b2 - 1$, where $i$ is the number of lattice points in the interior of the polygon and $b$ is the number of lattice points on the boundary of the polygon.
+\end{problem}
+
+\section{Number theory}
+
+\begin{problem}
+    Let $p$ and $q$ be consecutive primes with $p,q > 3$. Show that $p + q$ has at least $6$ factors.
+\end{problem}
+
+\begin{problem}
+    A sequence of integers $(s_i)_{i \in \ZZ}$ is \emph{supercalifragilisticexpialidocious} if $i - j \mid s_i - s_j$ for all $i,j$.
+    \begin{enumerate}
+        \ii Show that for all $P \in \ZZ[x]$, $(P(i))_{i \in \ZZ}$ is supercalifragilisticexpialidocious.
+        \ii Suppose $s$ is a nonconstant supercalifragilisticexpialidocious sequence. Show that for all $n$, that there are only finitely $i$ such that $s_i = n$.
+        \ii Show that there exists a supercalifragilisticexpialidocious sequence such that $P()
+    \end{enumerate}
+\end{problem}
+
+\begin{problem}[Schur's lemma]
+    Let $P \in \ZZ[x]$ be nonconstant. Show that there are infinitely many primes $p$ such that $p$ divides some nonzero element of the image of $P$.
+\end{problem}
+
+\begin{problem}
+    Prove that $x^2 + 1$ has a root modulo $p$ if and only if $p = 2$ or $p \equiv 1 \pmod 4$. \emph{Hint: when $p \equiv 1 \pmod 4$, consider the roots of the polynomial $x^{p - 1} - 1$ modulo $p$.}
+\end{problem}
+
+\section{Miscellaneous}
+
+\begin{problem}
+    AIME I 2026 problem 7 asks you to find the number of functions $\pi$ mapping the set $A =\{1,2,3,4,5,6\}$ onto $A$ such that for every $a \in A$,
+    \[\pi(\pi(\pi(\pi(\pi(\pi(a)))))) = a.\]
+    Let $f(x) = e^{x + x^2/2 + x^3/3 + x^6/6}$. Why is the answer $f''''''(0)$?
+\end{problem}
+
+\begin{problem}
+    Consider a four-player $2n$-deck game of Tractor with an $8$-card kitty. Show that as $n$ goes to infinity, the probability there exists a strategy for the host team to defend $\frac25$ of the points converges to $1$.
+\end{problem}
+
+\end{document}

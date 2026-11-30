@@ -18,7 +18,7 @@
 \begin{quote}
 	\sffamily\small
 
-	[Complex bashing] will keep you alive, even if you are an inch from death, but at a terrible price. You have slain something pure and defenseless [a geometry problem] to save yourself, and you will have but a half-life, a cursed life, from the moment [you write ``let $(ABC)$ be the unit circle.'']
+	[Complex bashing] will keep you alive, even if you are an inch from death, but at a terrible price. You have slain something pure and defenseless to save yourself, and you will have but a half-life, a cursed life, from the moment [you write ``let $(ABC)$ be the unit circle.'']
 
 	\medskip
 
@@ -35,12 +35,12 @@ My style of geometry is to complex bash. Let me show you how. First, here is som
 	\ii Keep everything factored for as long as possible. When checking if something is real or complex, factor it first.
 	\ii Troubleshoot often.
 	\begin{itemize}
-		\ii Expressions must always be homogeneous (i.e., of the same degree). For example, $bc(a^2\ol z + b + c)$ is homogeneous of degree $3$, since each term has degree $3$. If you ever see something like $bc(a^2\ol z + 1)$, something has gone horribly wrong.
-		\ii Plug in $b = c$ or all ones to make sure your expression stays the same from step to step.
-		\ii Any points you construct that are symmetric in $B$ and $C$ better have coordinates that are symmetric in $b$ and $c$.
+		\ii Expressions must always be homogeneous (i.e., of the same degree) unless you do something dumb like WLOG setting $a = 1$. For example, $bc(a^2\ol z + b + c)$ is homogeneous of degree $3$, since each term has degree $3$. If you ever see something like $bc(a^2\ol z + 1)$, something has gone horribly wrong.
+		\ii Plug in things like $b = c$ or all $1$s to make sure your expression stays the same from step to step.
+		\ii Any points you construct that are symmetric in $B$ and $C$ should have expressions that are symmetric in $b$ and $c$.
 	\end{itemize}
 	\ii Multiplication with a complex number is a dilation and a rotation, while addition with a complex number is a translation. So you can spam linear functions (compositions of multiplications and additions) to simplify computations.
-	\ii Your scratch paper should be in landscape mode.
+	\ii Your scratch paper should be in landscape mode, which allows you to write down longer expressions. You may also want extra-large paper. I have a $18 \times 24$ inch sketchbook for this purpose.
 	\ii Let $f(z) = \frac z{\ol z}$. Then $f(z) = 1$ if and only if $z$ is real and $f(z) = -1$ if and only if $z$ is pure imaginary. A lot of the time, $f$ is pretty easy to compute, since if $a$ and $b$ are on the unit circle, then $f(a + b) = ab$ and $f(a - b) = -ab$. Also, $f(zw) = f(z)f(w)$. So if $a$, $b$, and $c$ are on the unit circle, you can do things like
 	\[f\left( \frac{(a - b)(a - c)(b + c)}{(a^2 + bc)(b - c)} \right) = \frac{(-ab) \cdot (-ac) \cdot bc}{a^2bc \cdot (-bc)} = -1.\]
 \end{itemize}
@@ -124,7 +124,7 @@ The number of \emph{inversions} of a permutation $\sigma$ is the number of pairs
 We say $f \in \mathbb C(x_1,\dots,x_n)$ is symmetric (resp.\ antisymmetric) if $f = \sigma(f)$ (resp.\ $f = \sgn(\sigma)\sigma(f)$) for all $\sigma \in S_n$. Let $\Lambda_n$ and $A_n$ be the set of symmetric and antisymmetric polynomials in $\CC[x_1,\dots,x_n]$, respectively, and let $\Delta(x_1,\dots,x_n) = \prod_{i < j}(x_i - x_j)$.
 
 We present the following characterization of antisymmetric polynomials.
-\begin{lemma}[Antisymmetric polynomials are multiples of $\Delta$]
+\begin{lemma}[Antisymmetric polynomials are $\Delta$ times symmetric polynomials]
     $A_n = \Delta \Lambda_n$.
 \end{lemma}
 
@@ -148,7 +148,7 @@ If $\lambda$ and $\mu$ are two partitions of $n$, define the \emph{Kostka number
 We now define a few polynomials. For a partition $\lambda$, define the alternating sum
 \[a_\lambda = \sum_{\sigma \in S_n}\sgn(\sigma)\sigma(x_1^{\lambda_1}\dots x_n^{\lambda_n}) = \det(x_i^{\lambda_j})_{1 \le i,j \le n}.\]
 Now $a_\lambda$ is antisymmetric, so $\Delta$ divides it. Also, by matching degrees and any coefficient, we see $\Delta = a_{n - 1,\dots,1}$.
-
+=9
 Let $\lambda$ be a partition of length $n$ and let $m_i$ be the number of times $i$ appears in $\lambda$. Then define the \emph{monomial symmetric functions}
 \[m_\lambda(x_1,\dots,x_n) := \frac1{m_0!\dots m_n!}\sum_{\sigma \in S_n}\sigma(x_1^{\lambda_1} \dots x_n^{\lambda_n}).\]
 For example, $m_{211}(x_1,x_2,x_3) = x_1x_2x_3(x_1 + x_2 + x_3)$. The monomial symmetric functions include every monomial with exponents $\lambda_1$, \dots, $\lambda_n$ in some order exactly once.

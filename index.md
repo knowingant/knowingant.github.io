@@ -3,29 +3,30 @@ layout: page
 title: About
 ---
 
-<div style="float: right; margin-right: 15px;">
+<div style="float: right; margin-left: 15px; margin-right: 15px;">
     <img src="/assets/images/michael.jpg" style="max-height: 220px; width: auto; height: auto;">
 </div>
 
 Hi! I'm Michael Luo, a senior at [Minnetonka High School][mtka].
 I'm the current leader of [Math + Science Club][masc],
 Minnetonka Math Team, and [Minnesota Youth Math Outreach][mnymo].
-I enjoy bedwars, complex bashing, fight the landlord, poker,
-riichi mahjong, tractor, and telling dumb jokes.
+I enjoy complex bashing, [Tractor][tractor], [Fight the Landlord][ddz],
+poker, riichi mahjong, and telling dumb jokes.
 I attended [MOP][mop] in 2025 and [RSI][rsi] in 2026.
 
-I am proudly Minnesotan. My favorite riichi mahjong yaku is ryuuiisou (all greens) and my favorite Taylor Swift album is Speak Now.
+I am proudly Minnesotan. My favorite riichi mahjong yaku is ryuuiisou
+(all greens) and my favorite Taylor Swift album is Speak Now.
 
 [masc]: https://www.mathscienceclub.org/
 [mnymo]: https://www.mnyouthmathoutreach.org/
 [mtka]: https://www.minnetonkaschools.org
 [mop]: https://web.evanchen.cc/mop.html
 [rsi]: https://www.cee.org/programs/research-science-institute
+[tractor]: https://en.wikipedia.org/wiki/Sheng_ji
+[ddz]: https://en.wikipedia.org/wiki/Dou_dizhu
 
 ## Socials
 
-These are roughly sorted by decreasing order of importance.
-Here, importance is defined as how sad I would be if I lost it.
 - Email: [luomichaelcunhao@gmail.com](mailto:luomichaelcunhao@gmail.com)
 - Discord: knowingant
 - AoPS: [KnowingAnt](https://aops.com/community/user/knowingant)

@@ -33,7 +33,6 @@ Please let me know about any errors, if you have any questions, or if you want s
     meant for a general mathematical audience.
     Given at the 2026 Fall-Term PRIMES conference.
     Thanks to Timothy Chen for filming.
-    
 
 - **Penguins**
 [(pdf)](stack-sorting/stack-sorting.pdf) [(tex)](stack-sorting/stack-sorting.tex) [(youtube)](https://youtu.be/4Pg7ZQRtXYY)
@@ -153,6 +152,11 @@ Please let me know about any errors, if you have any questions, or if you want s
 
     A modular arithmetic problem set I prepared for Minnesota ARML.
     Divided into Level 1, Level 10, Level 100, and Level 1000 problems.
+
+- **Proofwriting** 🌶🌶–🌶🌶🌶
+[(pdf)](proofwriting/proofwriting.pdf) [(tex)](proofwriting/proofwriting.tex)
+
+    Proofwriting practice. Originally written for my little brother.
 
 - **Bounce** 🌶–🌶🌶
 [(pdf)](bounce/bounce.pdf) [(tex)](bounce/bounce.tex)
