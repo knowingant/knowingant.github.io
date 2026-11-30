@@ -13,7 +13,7 @@ Please do not share the passwords; I will slime you out.
 
 # List of characters
 
-Refer to the [list of characters][characters] for an incomplete list of characters.
+Refer to the [list of characters][characters].
 The list is a work in progress.
 
 [characters]: /assets/diaries/list-of-characters/list-of-characters.pdf

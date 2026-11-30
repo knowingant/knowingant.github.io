@@ -63,6 +63,24 @@ pub struct PlayPhase {
     player_requested_reset: Option<PlayerID>,
 }
 
+/// Blank every card the chat would show: the cards played, the units a throw
+/// was split into, and the cards of a throw that failed.
+fn hide_cards(msgs: &mut [PlayCardsMessage]) {
+    for msg in msgs {
+        match msg {
+            PlayCardsMessage::PlayedCards { cards, units } => {
+                cards.fill(Card::Unknown);
+                for unit in units.iter_mut() {
+                    unit.fill(Card::Unknown);
+                }
+            }
+            PlayCardsMessage::ThrowFailed { original_cards, .. } => {
+                original_cards.fill(Card::Unknown);
+            }
+        }
+    }
+}
+
 impl PlayPhase {
     #[allow(clippy::too_many_arguments)]
     pub fn new(
@@ -191,19 +209,7 @@ impl PlayPhase {
             compound_formats: self.propagated.compound_formats.clone(),
         })?;
         if self.propagated.hide_played_cards {
-            for msg in &mut msgs {
-                match msg {
-                    PlayCardsMessage::PlayedCards { ref mut cards, .. } => {
-                        cards.fill(Card::Unknown);
-                    }
-                    PlayCardsMessage::ThrowFailed {
-                        ref mut original_cards,
-                        ..
-                    } => {
-                        original_cards.fill(Card::Unknown);
-                    }
-                }
-            }
+            hide_cards(&mut msgs);
         }
         Ok(msgs
             .into_iter()
@@ -747,5 +753,37 @@ impl PlayPhase {
 
     pub fn reset_requester(&self) -> Option<PlayerID> {
         self.player_requested_reset
+    }
+}
+
+#[cfg(test)]
+mod hide_tests {
+    use super::*;
+    use shengji_mechanics::types::cards;
+
+    #[test]
+    fn hiding_played_cards_also_hides_throws() {
+        let mut msgs = vec![
+            PlayCardsMessage::ThrowFailed {
+                original_cards: vec![cards::S_A, cards::S_K],
+                better_player: None,
+            },
+            PlayCardsMessage::PlayedCards {
+                cards: vec![cards::S_A, cards::S_K],
+                units: vec![vec![cards::S_A], vec![cards::S_K]],
+            },
+        ];
+        hide_cards(&mut msgs);
+        for m in &msgs {
+            match m {
+                PlayCardsMessage::ThrowFailed { original_cards, .. } => {
+                    assert!(original_cards.iter().all(|c| *c == Card::Unknown));
+                }
+                PlayCardsMessage::PlayedCards { cards, units } => {
+                    assert!(cards.iter().all(|c| *c == Card::Unknown));
+                    assert!(units.iter().flatten().all(|c| *c == Card::Unknown));
+                }
+            }
+        }
     }
 }

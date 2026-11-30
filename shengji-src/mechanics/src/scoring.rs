@@ -458,6 +458,25 @@ pub fn next_threshold_reachable(
 }
 
 #[cfg(test)]
+mod penalty_tests {
+    use super::*;
+    use crate::deck::Deck;
+
+    #[test]
+    fn negative_scores_are_scored() {
+        let decks = [Deck::default(), Deck::default()];
+        let m = GameScoringParameters::default()
+            .materialize(&decks)
+            .unwrap();
+        assert!(m.score(-10).is_ok());
+        assert!(m.next_relevant_score(-10).is_ok());
+        assert!(
+            next_threshold_reachable(&GameScoringParameters::default(), &decks, -10, 0).is_ok()
+        );
+    }
+}
+
+#[cfg(test)]
 mod tests {
     use super::{compute_level_deltas, BonusLevelPolicy, GameScoreResult, GameScoringParameters};
 

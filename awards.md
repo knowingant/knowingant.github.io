@@ -18,13 +18,15 @@ events in the near future.
 
 ## knowingant diamond
 
-Earn 41 points out of 134 possible to earn the knowingant diamond.
+Earn 41 points out of 134 possible to obtain the knowingant diamond.
 See the rules as a [pdf](/diamond/diamond.pdf) or as [tex](/diamond/diamond.tex) source.
 
 List of victors:
-- Daniel Ge (81 points)
-- Xindi Luo (42 points)
-- Alexander Wang (41 points)
+- 81: Daniel Ge
+- 48: Alex Wang (limonene)
+- 48: Neal Yan
+- 42: Xindi Luo
+- 41: Alex Wang (dotted)
 
 To be added to this list, message me.
 
@@ -33,14 +35,12 @@ To be added to this list, message me.
 Applications for Minnetonka Math Team's Blue Lin Fish Gold Star Award
 are finally open to the public!
 
-This VERY SELECTIVE and PRESTIGIOUS award will have a nonnegative impact on
-your college application results. The application process is very simple:
-just fill out [the Google form](https://forms.gle/YPWiNBvqs2UBNogg7).
-If accepted, you will receive a certificate next time I see you (pictured).
+This award will have a nonnegative impact on your college application results
+The application process is very simple: just fill out
+[the Google form](https://forms.gle/YPWiNBvqs2UBNogg7).
+If accepted, you will receive a certificate (pictured) next time I see you.
 
 ![Blue Lin Fish Gold Star Award](/assets/images/BLFGSA.jpg)
-
-Pickup for the BLFGSA is offered in-person only.
 
 ## Minnesota citizenship
 
@@ -62,9 +62,9 @@ If you see me in-person and want Minnesota citizenship, you must do all of the f
 - Sing the [Minnesota state song](https://www.sos.mn.gov/about-minnesota/state-symbols/state-song-hail-minnesota/).
 You may use a copy of the lyrics.
 
-You may also use any resources to prepare, but you may not use the internet during the exam.
+You may use any resources to prepare, but you may not use the internet during the exam.
 
-Minnesotan citizenship grants the following benefits.
+Minnesota citizenship grants the following benefits.
 - +15% enjoyment of [hotdish](https://en.wikipedia.org/wiki/Hotdish).
 - +10% resistance to cold.
 - +3% hockey skill. +1% cross-country skiing skill.

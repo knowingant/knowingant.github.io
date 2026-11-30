@@ -8,14 +8,15 @@ title: About
 </div>
 
 Hi! I'm Michael Luo, a senior at [Minnetonka High School][mtka].
-I'm the current leader of [Math + Science Club][masc],
+I'm the leader of [Math + Science Club][masc],
 Minnetonka Math Team, and [Minnesota Youth Math Outreach][mnymo].
 I enjoy complex bashing, [Tractor][tractor], [Fight the Landlord][ddz],
 poker, riichi mahjong, and telling dumb jokes.
 I attended [MOP][mop] in 2025 and [RSI][rsi] in 2026.
 
-I am proudly Minnesotan. My favorite riichi mahjong yaku is ryuuiisou
+I am proudly Minnesotan. My favorite yaku is ryuuiisou
 (all greens) and my favorite Taylor Swift album is Speak Now.
+My favorite ice cream flavor is asparagus.
 
 [masc]: https://www.mathscienceclub.org/
 [mnymo]: https://www.mnyouthmathoutreach.org/

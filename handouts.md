@@ -4,13 +4,13 @@ title: Handouts
 permalink: /handouts/
 ---
 
-My handouts are of wildly varying quality. Here, they are sorted in order of
-decreasing quality. The worst ones (F tier) are not published.
+My handouts are of wildly varying quality; here, they're sorted
+from best to worst. The worst ones (F tier) are not published.
 The handouts also have a difficulty rating, measured in chili peppers 🌶.
 The target audiences for each rating are described below.
 - No peppers: anyone.
 - 🌶: MATHCOUNTS State qualifiers.
-- 🌶🌶: students that can comfortably score 5 on the AIME.
+- 🌶🌶: students who can comfortably score 5 on the AIME.
 - 🌶🌶🌶: students comfortable with proofs.
 
 Roughly speaking, 🌶 is the target difficulty for MNYMO,
@@ -24,7 +24,7 @@ Also, the dates are messed up because I overuse the `\today` command.
 
 Please let me know about any errors, if you have any questions, or if you want solutions.
 
-# Recorded presentations
+## Recorded presentations
 
 - **A tour of the generalized Catalan numbers**
 [(pdf)](primes-talk/primes-talk.pdf) [(youtube)](https://youtu.be/dsFPs1UOboo)
@@ -46,7 +46,7 @@ Please let me know about any errors, if you have any questions, or if you want s
 
     Slides on how to play the card game Tractor, originally made for RSI 2026.
 
-# Handouts
+## Handouts
 
 ### S tier
 
@@ -138,7 +138,7 @@ Please let me know about any errors, if you have any questions, or if you want s
     A binder on glaciers I wrote for Science Olympiad
     and later presented at Math + Science Club.
 
-# Problem sets
+## Problem sets
 
 - **Bijections** 🌶–🌶🌶
 [(pdf)](bijections/bijections.pdf) [(tex)](bijections/bijections.tex)
@@ -164,7 +164,7 @@ Please let me know about any errors, if you have any questions, or if you want s
     Objects bouncing from walls: a themed problem set prepared for Minnetonka
     Math Team in 2026.
 
-- **Trig from Complex** 🌶–🌶🌶
+- **Trig from complex** 🌶–🌶🌶
 [(pdf)](complex-trig/complex-trig.pdf) [(tex)](complex-trig/complex-trig.tex)
 
     Using complex numbers to solve trigonometry problems. Originally produced
