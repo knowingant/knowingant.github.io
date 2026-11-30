@@ -3,8 +3,6 @@ author: Michael Luo
 email: luomichaelcunhao@gmail.com
 theme: minima
 markdown: kramdown
-kramdown:
-  math_engine: mathjax
 
 header_pages:
   - index.md
@@ -15,6 +13,20 @@ header_pages:
 # frontend in shengji/ is published as-is (see scripts/build_shengji.sh).
 exclude:
   - .jekyll-cache
+  - README.md
+  - scripts
+  - private
+  # LaTeX build leftovers next to handout/diamond sources
+  - "*.aux"
+  - "*.log"
+  - "*.out"
+  - "*.pre"
+  - "*.nav"
+  - "*.snm"
+  - "*.toc"
+  - "*.fls"
+  - "*.fdb_latexmk"
+  - "*.synctex.gz"
   - Gemfile
   - Gemfile.lock
   - node_modules

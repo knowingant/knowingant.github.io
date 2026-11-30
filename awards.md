@@ -4,7 +4,7 @@ title: Awards
 permalink: /awards/
 ---
 
-I hand out some VERY PRESTIGIOUS awards in-person. These include the knowingant
+I produce some VERY PRESTIGIOUS awards. These include the knowingant
 diamond, Blue Lin Fish Gold Star Award, and Minnesota citizenship.
 
 Each award comes with a certificate; pickup for these certificates is in-person
@@ -36,9 +36,9 @@ are finally open to the public!
 This VERY SELECTIVE and PRESTIGIOUS award will have a nonnegative impact on
 your college application results. The application process is very simple:
 just fill out [the Google form](https://forms.gle/YPWiNBvqs2UBNogg7).
-If accepted, you will recieve a certificate next time I see you (pictured).
+If accepted, you will receive a certificate next time I see you (pictured).
 
-![Blue Lin Fish Gold Star Award](/assets/images/BLFGSA.png)
+![Blue Lin Fish Gold Star Award](/assets/images/BLFGSA.jpg)
 
 Pickup for the BLFGSA is offered in-person only.
 
@@ -51,7 +51,7 @@ and a certificate of citizenship.
 <div style="display: flex; justify-content: center; gap: 20px; align-items: center;">
   <img src="/assets/images/evan-citizenship.jpeg"
   alt="Evan Chen holding Minnesota state flag" width="45%">
-  <img src="/assets/images/minnesota-certificate.png"
+  <img src="/assets/images/minnesota-certificate.jpg"
   alt="Minnesota citizenship certificate" width="45%">
 </div>
 

@@ -39,7 +39,7 @@ if [[ ! -f "$src" ]]; then
   exit 1
 fi
 
-for cmd in latexmk qpdf pbcopy python3; do
+for cmd in latexmk gs qpdf pbcopy python3; do
   if ! command -v "$cmd" >/dev/null 2>&1; then
     echo "$cmd is required" >&2
     exit 1
@@ -58,6 +58,7 @@ if [[ -z "$slug" ]]; then
   exit 1
 fi
 plain_pdf="$build_dir/$base_name.pdf"
+compressed_pdf="$build_dir/$slug-compressed.pdf"
 encrypted_pdf="$build_dir/$slug-encrypted.pdf"
 dest_dir="$repo_root/assets/diaries/$slug"
 dest_pdf="$dest_dir/$slug.pdf"
@@ -70,7 +71,15 @@ if ! git -C "$repo_root" check-ignore -q "$password_file"; then
   exit 1
 fi
 
-password=$(python3 -c 'import secrets, string; print("".join(secrets.choice(string.ascii_letters + string.digits) for _ in range(16)))')
+# Re-publishing an existing diary keeps its password so the one already
+# shared on Discord still works.
+password=""
+if [[ -f "$password_file" ]]; then
+  password=$(grep "^$slug " "$password_file" | sed -E 's/^[^ ]+ `(.*)`$/\1/' || true)
+fi
+if [[ -z "$password" ]]; then
+  password=$(python3 -c 'import secrets, string; print("".join(secrets.choice(string.ascii_letters + string.digits) for _ in range(16)))')
+fi
 
 cleanup() {
   rm -rf "$build_dir"
@@ -87,8 +96,10 @@ if [[ ! -f "$plain_pdf" ]]; then
   exit 1
 fi
 
+"$repo_root/scripts/compress_pdf.sh" "$plain_pdf" "$compressed_pdf"
+
 qpdf --encrypt --user-password="$password" --owner-password="$password" --bits=256 -- \
-  "$plain_pdf" "$encrypted_pdf"
+  "$compressed_pdf" "$encrypted_pdf"
 
 if [[ ! -f "$encrypted_pdf" ]]; then
   echo "Encrypted PDF was not created: $encrypted_pdf" >&2
@@ -106,6 +117,6 @@ sort -V "$build_dir/passwords" > "$password_file"
 printf '@everyone\n%s\nPW (click to copy on mobile): `%s`\n' "$url" "$password" | pbcopy
 
 echo "Published encrypted diary:"
-echo "  PDF:       $dest_pdf"
+echo "  PDF:       $dest_pdf ($(du -h "$plain_pdf" | cut -f1) -> $(du -h "$dest_pdf" | cut -f1))"
 echo "  Password:  saved to $password_file"
 echo "Copied the Discord announcement to the clipboard."

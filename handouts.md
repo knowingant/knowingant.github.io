@@ -91,7 +91,7 @@ Please let me know about any errors, if you have any questions, or if you want s
     A heavily revised version of a handout I wrote for my freshman-year crush.
     Don't ask.
 
-- **erm what the** <script type="math/tex">\sigma</script> 🌶🌶
+- **erm what the** σ 🌶🌶
 [(pdf)](nt-sums/nt-sums.pdf) [(tex)](nt-sums/nt-sums.tex)
 
     An introduction to the Dirichlet convolution and multiplicative functions.
@@ -101,7 +101,7 @@ Please let me know about any errors, if you have any questions, or if you want s
 [(pdf)](quaternions/quaternions.pdf) [(tex)](quaternions/quaternions.tex)
 
     Number theory over the quaternions to prove Lagrange's four-square theorem.
-    As warmups, we prove the analagous facts in the integers and the Gaussian integers,
+    As warmups, we prove the analogous facts in the integers and the Gaussian integers,
     then finally move to the Hurwitz integers.
 
 - **The title of this handout** 🌶–🌶🌶
@@ -167,7 +167,7 @@ Please let me know about any errors, if you have any questions, or if you want s
 - **Trig from Complex** 🌶–🌶🌶
 [(pdf)](complex-trig/complex-trig.pdf) [(tex)](complex-trig/complex-trig.tex)
 
-    Using complex numbers to solve trigonomtery problems. Originally produced
+    Using complex numbers to solve trigonometry problems. Originally produced
     in 2026 for MN Youth Math Outreach.
 
 - **Vieta's formulas** 🌶–🌶🌶

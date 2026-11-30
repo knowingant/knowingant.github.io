@@ -4,7 +4,7 @@ title: About
 ---
 
 <div style="float: right; margin-left: 15px; margin-right: 15px;">
-    <img src="/assets/images/michael.jpg" style="max-height: 220px; width: auto; height: auto;">
+    <img src="/assets/images/michael.jpg" alt="Michael Luo" style="max-height: 220px; width: auto; height: auto;">
 </div>
 
 Hi! I'm Michael Luo, a senior at [Minnetonka High School][mtka].
