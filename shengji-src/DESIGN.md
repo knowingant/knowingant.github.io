@@ -347,9 +347,9 @@ through the existing reset, which already needs a second player. Once the
 match is over the room type can be changed again.
 
 Disconnects: losing a user's last connection posts "X disconnected"; if the
-room is still in the lobby with no match in progress 30 seconds later and they
-have not reconnected, their seats are removed ("X was removed after
-disconnecting"). Mid-match and mid-round seats stay.
+they have not reconnected 30 seconds later, their seats are removed ("X was
+removed after disconnecting"): a spectator in any phase, a player only in the
+lobby with no match in progress (mid-match and mid-round player seats stay).
 
 Chat history: `chat_log` table (`room`, `at`, `payload` = a serialized
 `GameMessage`), the newest 1000 lines per room for 7 days. `Message`,

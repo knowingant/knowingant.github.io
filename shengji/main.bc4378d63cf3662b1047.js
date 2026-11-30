@@ -446,7 +446,7 @@ var WasmOrRpcProvider = function (props) {
 
 /***/ }),
 
-/***/ 1135:
+/***/ 1038:
 /***/ ((__unused_webpack_module, __unused_webpack___webpack_exports__, __webpack_require__) => {
 
 
@@ -589,6 +589,7 @@ var playDrawCardSound = booleanLocalStorageState("play_draw_card_sound");
 var showDebugInfo = booleanLocalStorageState("show_debug_info");
 var showPlayerName = booleanLocalStorageState("show_player_name_in_title");
 var hideChatBox = booleanLocalStorageState("hide_chat_box");
+var chatFilter = stringLocalStorageState("chat_filter");
 var showPointsAboveGame = booleanLocalStorageState("points_above_game");
 var DEFAULT_POINT_CARD_ICON = "💰";
 var pointCardIcon = stringLocalStorageState("point_card_icon", DEFAULT_POINT_CARD_ICON);
@@ -614,6 +615,7 @@ var settings = combineState({
     showDebugInfo: showDebugInfo,
     showPlayerName: showPlayerName,
     hideChatBox: hideChatBox,
+    chatFilter: chatFilter,
     showPointsAboveGame: showPointsAboveGame,
     pointCardIcon: pointCardIcon,
     trumpCardIcon: trumpCardIcon,
@@ -2622,6 +2624,29 @@ var Gear = function (_a) {
 };
 /* harmony default export */ const icons_Gear = (Gear);
 
+;// ./src/chatFilter.ts
+/// The compiled filter, null for none, or "invalid" for a bad expression.
+/// Matching ignores case.
+var chatFilterRegex = function (filter) {
+    if (filter === "") {
+        return null;
+    }
+    try {
+        return new RegExp(filter, "i");
+    }
+    catch (_a) {
+        return "invalid";
+    }
+};
+/// The text the filter is matched against: `player: message`.
+var chatLine = function (m) {
+    return "".concat(m.from_game ? "GAME" : m.from, ": ").concat(m.message);
+};
+/// Whether the chat shows `m` under `filter` (an invalid one hides nothing).
+var passesChatFilter = function (filter, m) {
+    return filter === null || filter === "invalid" || !filter.test(chatLine(m));
+};
+
 // EXTERNAL MODULE: ./node_modules/react-color/es/index.js + 218 modules
 var es = __webpack_require__(5189);
 ;// ./src/SettingsPane.tsx
@@ -2676,6 +2701,7 @@ var SettingsPane_generator = (undefined && undefined.__generator) || function (t
         if (op[0] & 5) throw op[1]; return { value: op[0] ? op[1] : void 0, done: true };
     }
 };
+
 
 
 
@@ -2823,6 +2849,13 @@ var SettingsPane = function (props) {
                     react.createElement("input", { name: "hide-chat-box", type: "checkbox", checked: settings.hideChatBox, onChange: makeChangeHandler({
                             hideChatBox: !settings.hideChatBox,
                         }) }))),
+            react.createElement(SettingsPane_Row, null,
+                react.createElement(SettingsPane_LabelCell, null, "hide chat lines matching (regex)"),
+                react.createElement(SettingsPane_Cell, null,
+                    react.createElement("input", { name: "chat-filter", type: "text", placeholder: "e.g. ^alice: |lol", value: settings.chatFilter, onChange: function (evt) {
+                            return props.onChangeSettings(SettingsPane_assign(SettingsPane_assign({}, props.settings), { chatFilter: evt.target.value }));
+                        } }),
+                    chatFilterRegex(settings.chatFilter) === "invalid" ? (react.createElement("div", null, "not a valid regular expression")) : null)),
             react.createElement(SettingsPane_Row, null,
                 react.createElement(SettingsPane_LabelCell, null, "show points bar above the game (rather than below)"),
                 react.createElement(SettingsPane_Cell, null,
@@ -6916,6 +6949,7 @@ var ChatMessage = function (props) {
 
 
 
+
 var ROUND_STARTS = ["StartingGame", "DdzMatchStarted", "DdzNextRound"];
 /// The chat of the round that just ended: from its first line to the end,
 /// or null when no round has ended yet.
@@ -6946,6 +6980,7 @@ var Chat = function (props) {
     var send = react.useContext(WebsocketProvider_WebsocketContext).send;
     var settings = react.useContext(SettingsContext);
     var state = react.useContext(AppStateContext).state;
+    var filter = react.useMemo(function () { return chatFilterRegex(settings.chatFilter); }, [settings.chatFilter]);
     var gameState = state.gameState;
     // Between rounds: the lobby, or a Fight the Landlord round that is over.
     var roundOver = gameState !== null &&
@@ -6969,7 +7004,9 @@ var Chat = function (props) {
     var handleSubmit = function (message) { return send({ Message: message }); };
     return (react.createElement(react.Fragment, null, !settings.hideChatBox && (react.createElement("div", { className: "chat" },
         react.createElement("div", { className: "messages" },
-            props.messages.map(function (m, idx) { return (react.createElement(src_ChatMessage, { message: m, key: idx })); }),
+            props.messages.map(function (m, idx) {
+                return passesChatFilter(filter, m) ? (react.createElement(src_ChatMessage, { message: m, key: idx })) : null;
+            }),
             react.createElement("div", { className: "chat-anchor", ref: anchor })),
         finished !== null ? (react.createElement("button", { type: "button", className: "normal", onClick: function () { return exportRound(finished); } }, "Export round")) : null,
         react.createElement(src_ChatInput, { onSubmit: handleSubmit })))));
@@ -10767,9 +10804,9 @@ var Timeout = function (props) {
 /******/ 	// startup
 /******/ 	// Load entry module and return exports
 /******/ 	// This entry module depends on other loaded chunks and execution need to be delayed
-/******/ 	var __webpack_exports__ = __webpack_require__.O(undefined, [999], () => (__webpack_require__(1135)))
+/******/ 	var __webpack_exports__ = __webpack_require__.O(undefined, [999], () => (__webpack_require__(1038)))
 /******/ 	__webpack_exports__ = __webpack_require__.O(__webpack_exports__);
 /******/ 	
 /******/ })()
 ;
-//# sourceMappingURL=main.38b826961114643eb80c.js.map
+//# sourceMappingURL=main.bc4378d63cf3662b1047.js.map

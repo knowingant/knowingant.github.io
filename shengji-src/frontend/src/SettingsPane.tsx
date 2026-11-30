@@ -1,3 +1,4 @@
+import { chatFilterRegex } from "./chatFilter";
 import * as React from "react";
 import {
   Settings,
@@ -305,6 +306,26 @@ const SettingsPane = (props: IProps): JSX.Element => {
                 hideChatBox: !settings.hideChatBox,
               })}
             />
+          </Cell>
+        </Row>
+        <Row>
+          <LabelCell>hide chat lines matching (regex)</LabelCell>
+          <Cell>
+            <input
+              name="chat-filter"
+              type="text"
+              placeholder="e.g. ^alice: |lol"
+              value={settings.chatFilter}
+              onChange={(evt) =>
+                props.onChangeSettings({
+                  ...props.settings,
+                  chatFilter: evt.target.value,
+                })
+              }
+            />
+            {chatFilterRegex(settings.chatFilter) === "invalid" ? (
+              <div>not a valid regular expression</div>
+            ) : null}
           </Cell>
         </Row>
         <Row>

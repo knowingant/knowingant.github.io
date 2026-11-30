@@ -1979,24 +1979,30 @@ fn disconnect_notices(state: &GameState, mut gone: Vec<PlayerID>) -> Vec<GameMes
 /// (long enough for a page reload or a flaky connection).
 const DISCONNECT_REMOVAL_DELAY: std::time::Duration = std::time::Duration::from_secs(30);
 
-/// After `DISCONNECT_REMOVAL_DELAY`: free the lobby seats of `username` if
-/// they are still not connected, the room is in the lobby and no match is in
-/// progress (leaving mid-match would void it; mid-round seats cannot go).
+/// After `DISCONNECT_REMOVAL_DELAY`: remove `username` if they are still not
+/// connected. Spectators go in any phase; players only in the lobby with no
+/// match in progress (leaving mid-match would void it, and mid-round seats
+/// cannot be removed).
 fn remove_if_still_gone(
     game: &mut InteractiveGame,
     associated_websockets: &mut HashMap<PlayerID, Vec<usize>>,
     username: &str,
 ) -> Result<Vec<GameMessage>, anyhow::Error> {
-    let GameState::Initialize(init) = game.state() else {
-        return Ok(vec![]);
-    };
-    if init.match_in_progress() {
-        return Ok(vec![]);
-    }
     let ids = seat_ids(game.state(), username);
     let Some(first) = ids.first().copied() else {
         return Ok(vec![]);
     };
+    // Spectators can go at any time. A player's seat only in the lobby, and
+    // never mid-match (that would void it).
+    if ids.iter().any(|id| game.state().is_player(*id)) {
+        let in_lobby = matches!(
+            game.state(),
+            GameState::Initialize(init) if !init.match_in_progress()
+        );
+        if !in_lobby {
+            return Ok(vec![]);
+        }
+    }
     if ids
         .iter()
         .any(|id| associated_websockets.get(id).is_some_and(|w| !w.is_empty()))
@@ -3197,5 +3203,29 @@ mod tests {
         assert!(remove_if_still_gone(&mut g, &mut ws, "a")
             .unwrap()
             .is_empty());
+    }
+
+    #[test]
+    fn a_disconnected_spectator_is_removed_even_mid_game() {
+        let l = logger();
+        let mut g = InteractiveGame::new();
+        let mut ids = vec![];
+        for name in ["a", "b", "c", "d"] {
+            ids.push(register_seats(&mut g, name).unwrap().0[0]);
+        }
+        for id in &ids {
+            g.interact(Action::StartGame, *id, &l).unwrap();
+        }
+        assert!(matches!(g.state(), GameState::Draw(_)));
+        register_seats(&mut g, "eve").unwrap();
+        let mut ws: HashMap<PlayerID, Vec<usize>> = HashMap::new();
+        // A player's seat stays, the spectator's goes.
+        assert!(remove_if_still_gone(&mut g, &mut ws, "a")
+            .unwrap()
+            .is_empty());
+        assert_eq!(g.state().players().len(), 4);
+        let msgs = remove_if_still_gone(&mut g, &mut ws, "eve").unwrap();
+        assert!(!msgs.is_empty());
+        assert!(observer_names(g.state()).is_empty());
     }
 }

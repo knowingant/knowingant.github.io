@@ -1,6 +1,7 @@
 import * as React from "react";
 import ChatInput from "./ChatInput";
 import ChatMessage, { Message } from "./ChatMessage";
+import { chatFilterRegex, passesChatFilter } from "./chatFilter";
 import { WebsocketContext } from "./WebsocketProvider";
 import { AppStateContext, SettingsContext } from "./AppStateProvider";
 
@@ -44,6 +45,10 @@ const Chat = (props: IProps): JSX.Element => {
   const { send } = React.useContext(WebsocketContext);
   const settings = React.useContext(SettingsContext);
   const { state } = React.useContext(AppStateContext);
+  const filter = React.useMemo(
+    () => chatFilterRegex(settings.chatFilter),
+    [settings.chatFilter],
+  );
   const gameState = state.gameState;
   // Between rounds: the lobby, or a Fight the Landlord round that is over.
   const roundOver =
@@ -74,9 +79,11 @@ const Chat = (props: IProps): JSX.Element => {
       {!settings.hideChatBox && (
         <div className="chat">
           <div className="messages">
-            {props.messages.map((m, idx) => (
-              <ChatMessage message={m} key={idx} />
-            ))}
+            {props.messages.map((m, idx) =>
+              passesChatFilter(filter, m) ? (
+                <ChatMessage message={m} key={idx} />
+              ) : null,
+            )}
             <div className="chat-anchor" ref={anchor} />
           </div>
           {finished !== null ? (
