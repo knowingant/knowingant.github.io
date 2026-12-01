@@ -21,8 +21,9 @@ events in the near future.
 Earn 41 points out of 134 possible to obtain the knowingant diamond.
 See the rules as a [pdf](/diamond/diamond.pdf) or as [tex](/diamond/diamond.tex) source.
 
-List of victors:
+List of victors with number of points:
 - 81: Daniel Ge
+- 50: Calvin Wang
 - 48: Alex Wang (limonene)
 - 48: Neal Yan
 - 42: Xindi Luo

@@ -11,7 +11,6 @@
 
 \begin{abstract}
     Proof-writing practice. Written for my little brother. These are not meant to be interesting problems.
-
 \end{abstract}
 
 \section{Algebra}
@@ -133,12 +132,21 @@
     Let $p$ and $q$ be consecutive primes with $p,q > 3$. Show that $p + q$ has at least $6$ factors.
 \end{problem}
 
+\begin{problem}[Integer-valued polynomials]
+    A polynomial $P$ is \emph{integer-valued} for all $n \in \ZZ$, if $P(n) \in \ZZ$.
+    \begin{enumerate}[(a)]
+        \ii Show that for all $k \ge 0$, $P(n) = \binom nk = \frac{n(n - 1) \dots (n - k + 1)}{k!}$ is integer-valued. Conclude that there exist integer-valued polynomials with non-integer coefficients.
+        \ii Show that $\binom nk$ for $k \ge 0$ form a basis of the set of integer-valued polynomials in the following sense: every integer-valued polynomial may be uniquely expressed as a finite sum of integer multiples of $\binom nk$. \emph{Hint: finite differences.}
+    \end{enumerate}
+\end{problem}
+
 \begin{problem}
     A sequence of integers $(s_i)_{i \in \ZZ}$ is \emph{supercalifragilisticexpialidocious} if $i - j \mid s_i - s_j$ for all $i,j$.
-    \begin{enumerate}
+    \begin{enumerate}[(a)]
         \ii Show that for all $P \in \ZZ[x]$, $(P(i))_{i \in \ZZ}$ is supercalifragilisticexpialidocious.
+        \ii Show that there are integer-valued $P$ such that $(P(i))_{i \in \ZZ}$ is not supercalifragilisticexpialidocious.
         \ii Suppose $s$ is a nonconstant supercalifragilisticexpialidocious sequence. Show that for all $n$, that there are only finitely $i$ such that $s_i = n$.
-        \ii Show that there exists a supercalifragilisticexpialidocious sequence such that $P()
+        \ii Show that there exists a supercalifragilisticexpialidocious sequence $(s_i)_{i \in \ZZ}$ such that there does not exist a polynomial $P$ such that $s_i = P(i)$ for all $i$.
     \end{enumerate}
 \end{problem}
 
@@ -151,6 +159,16 @@
 \end{problem}
 
 \section{Miscellaneous}
+
+\begin{problem}
+    Let
+    \[\pi' = 3.67159265358979\dots{}\]
+    be $\pi$ except the first and second digits after the decimal point are $6$ and $7$.
+    \begin{enumerate}[(a)]
+        \ii Is $\pi'$ irrational?
+        \ii Is $\pi'$ transcendental?
+    \end{enumerate}
+\end{problem}
 
 \begin{problem}
     AIME I 2026 problem 7 asks you to find the number of functions $\pi$ mapping the set $A =\{1,2,3,4,5,6\}$ onto $A$ such that for every $a \in A$,
