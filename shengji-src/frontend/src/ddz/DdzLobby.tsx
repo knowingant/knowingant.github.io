@@ -64,9 +64,14 @@ const DdzLobby = (props: IProps): JSX.Element => {
       </p>
       {players.length === 3 ? (
         <>
-          <button className="big" onClick={() => send({ Action: "StartGame" })}>
+          <button
+            className="big"
+            onClick={() =>
+              send({ Action: voted ? "UnreadyGame" : "StartGame" })
+            }
+          >
             {voted
-              ? `You're ready — waiting for the others (${progress})`
+              ? `You're ready — click to undo (${progress})`
               : `Start match (${progress} ready)`}
           </button>
           <ReadyCheck />

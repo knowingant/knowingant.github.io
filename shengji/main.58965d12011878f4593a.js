@@ -8570,8 +8570,10 @@ var DdzLobby = function (props) {
             react.createElement("a", { href: window.location.href, target: "_blank", rel: "noreferrer" },
                 react.createElement("code", null, window.location.href))),
         players.length === 3 ? (react.createElement(react.Fragment, null,
-            react.createElement("button", { className: "big", onClick: function () { return send({ Action: "StartGame" }); } }, voted
-                ? "You're ready \u2014 waiting for the others (".concat(progress, ")")
+            react.createElement("button", { className: "big", onClick: function () {
+                    return send({ Action: voted ? "UnreadyGame" : "StartGame" });
+                } }, voted
+                ? "You're ready \u2014 click to undo (".concat(progress, ")")
                 : "Start match (".concat(progress, " ready)")),
             react.createElement(src_ReadyCheck, null))) : (react.createElement("h2", null, "Waiting for players...")),
         react.createElement(src_Kicker, { players: players, onKick: function (playerId) { return send({ Kick: playerId }); } }),
@@ -10855,4 +10857,4 @@ var Timeout = function (props) {
 /******/ 	
 /******/ })()
 ;
-//# sourceMappingURL=main.78986e2350624837bca4.js.map
+//# sourceMappingURL=main.58965d12011878f4593a.js.map
