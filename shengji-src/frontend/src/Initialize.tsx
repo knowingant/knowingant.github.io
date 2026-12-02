@@ -44,7 +44,6 @@ interface IDifficultyProps {
   setFriendSelectionPolicy: (v: React.ChangeEvent<HTMLSelectElement>) => void;
   setMultipleJoinPolicy: (v: React.ChangeEvent<HTMLSelectElement>) => void;
   setAdvancementPolicy: (v: React.ChangeEvent<HTMLSelectElement>) => void;
-  setMaxRank: (v: React.ChangeEvent<HTMLSelectElement>) => void;
   setHideLandlordsPoints: (v: React.ChangeEvent<HTMLSelectElement>) => void;
   setKittyPenalty: (v: React.ChangeEvent<HTMLSelectElement>) => void;
   setThrowPenalty: (v: React.ChangeEvent<HTMLSelectElement>) => void;
@@ -110,19 +109,6 @@ const DifficultySettings = (props: IDifficultyProps): JSX.Element => {
             <option value="DefendPoints">
               Points (5, 10, K) and A must be defended
             </option>
-          </select>
-        </label>
-      </div>
-      <div>
-        <label>
-          Max rank:{" "}
-          <select
-            value={props.state.propagated.max_rank}
-            onChange={props.setMaxRank}
-            disabled={props.matchInProgress}
-          >
-            <option value="NT">No trump</option>
-            <option value="A">A</option>
           </select>
         </label>
       </div>
@@ -442,7 +428,6 @@ interface IUncommonSettings {
   setFirstLandlordSelectionPolicy: (
     v: React.ChangeEvent<HTMLSelectElement>,
   ) => void;
-  setGameStartPolicy: (v: React.ChangeEvent<HTMLSelectElement>) => void;
   setGameShadowingPolicy: (v: React.ChangeEvent<HTMLSelectElement>) => void;
   setKittyBidPolicy: (v: React.ChangeEvent<HTMLSelectElement>) => void;
   setJackVariation: (v: React.ChangeEvent<HTMLSelectElement>) => void;
@@ -468,22 +453,6 @@ const UncommonSettings = (props: IUncommonSettings): JSX.Element => {
             </option>
             <option value="SingleSessionOnly">
               Do not allow spectators to watch hands
-            </option>
-          </select>
-        </label>
-      </div>
-      <div>
-        <label>
-          Game start policy:{" "}
-          <select
-            value={props.state.propagated.game_start_policy}
-            onChange={props.setGameStartPolicy}
-          >
-            <option value="AllowAnyPlayer">
-              Allow any player to start a game
-            </option>
-            <option value="AllowLandlordOnly">
-              Allow only landlord to start a game
             </option>
           </select>
         </label>
@@ -814,7 +783,6 @@ const Initialize = (props: IProps): JSX.Element => {
   const setThrowEvaluationPolicy = onSelectString("SetThrowEvaluationPolicy");
   const setPlayTakebackPolicy = onSelectString("SetPlayTakebackPolicy");
   const setGameShadowingPolicy = onSelectString("SetGameShadowingPolicy");
-  const setGameStartPolicy = onSelectString("SetGameStartPolicy");
   const setBidTakebackPolicy = onSelectString("SetBidTakebackPolicy");
   const setGameVisibility = onSelectString("SetGameVisibility");
 
@@ -861,7 +829,6 @@ const Initialize = (props: IProps): JSX.Element => {
     "SetAdvancementPolicy",
     "Unrestricted",
   );
-  const setMaxRank = onSelectStringDefault("SetMaxRank", "NT");
   const setThrowPenalty = onSelectStringDefault("SetThrowPenalty", null);
 
   const setHideLandlordsPoints = (
@@ -960,9 +927,13 @@ const Initialize = (props: IProps): JSX.Element => {
     };
   }
 
-  const landlordIndex = props.state.propagated.players.findIndex(
-    (p: Player) => p.id === props.state.propagated.landlord,
-  );
+  // Mirrors the server: a rated match starts with everyone at one rank.
+  const ranksDiffer =
+    rated &&
+    !matchInProgress &&
+    new Set(
+      props.state.propagated.players.map((p) => `${p.level}/${p.metalevel}`),
+    ).size > 1;
 
   // The first round of a match needs every player to click start; later
   // rounds just need one click. Clicking again once you have voted is
@@ -1094,13 +1065,6 @@ const Initialize = (props: IProps): JSX.Element => {
               },
             });
             break;
-          case "max_rank":
-            send({
-              Action: {
-                SetMaxRank: value,
-              },
-            });
-            break;
           case "kitty_bid_policy":
             send({
               Action: {
@@ -1209,13 +1173,6 @@ const Initialize = (props: IProps): JSX.Element => {
             send({
               Action: {
                 SetGameShadowingPolicy: value,
-              },
-            });
-            break;
-          case "game_start_policy":
-            send({
-              Action: {
-                SetGameStartPolicy: value,
               },
             });
             break;
@@ -1335,12 +1292,7 @@ const Initialize = (props: IProps): JSX.Element => {
         <>
           <button
             className="big"
-            disabled={
-              props.state.propagated.game_start_policy ===
-                "AllowLandlordOnly" &&
-              landlordIndex !== -1 &&
-              props.state.propagated.players[landlordIndex].name !== props.name
-            }
+            disabled={ranksDiffer}
             onClick={startGame}
             title={
               matchInProgress
@@ -1351,6 +1303,11 @@ const Initialize = (props: IProps): JSX.Element => {
             {startLabel}
           </button>
           <ReadyCheck />
+          {ranksDiffer && (
+            <p className="auth-hint">
+              Rated matches start with everyone at the same rank.
+            </p>
+          )}
         </>
       ) : (
         <h2>Waiting for players...</h2>
@@ -1549,7 +1506,6 @@ const Initialize = (props: IProps): JSX.Element => {
           setShouldRevealKittyAtEndOfGame={setShouldRevealKittyAtEndOfGame}
           setHideThrowHaltingPlayer={setHideThrowHaltingPlayer}
           setFirstLandlordSelectionPolicy={setFirstLandlordSelectionPolicy}
-          setGameStartPolicy={setGameStartPolicy}
           setGameShadowingPolicy={setGameShadowingPolicy}
           setKittyBidPolicy={setKittyBidPolicy}
           setJackVariation={setJackVariation}
@@ -1567,7 +1523,6 @@ const Initialize = (props: IProps): JSX.Element => {
           setFriendSelectionPolicy={setFriendSelectionPolicy}
           setMultipleJoinPolicy={setMultipleJoinPolicy}
           setAdvancementPolicy={setAdvancementPolicy}
-          setMaxRank={setMaxRank}
           setHideLandlordsPoints={setHideLandlordsPoints}
           setKittyPenalty={setKittyPenalty}
           setThrowPenalty={setThrowPenalty}

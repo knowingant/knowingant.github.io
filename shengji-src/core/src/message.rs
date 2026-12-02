@@ -17,9 +17,9 @@ use shengji_mechanics::types::{Card, PlayerID, Rank};
 use crate::game_state::play_phase::PlayerGameFinishedResult;
 use crate::settings::{
     AdvancementPolicy, Autocounter, BackToTwoSetting, FirstLandlordSelectionPolicy,
-    FriendSelectionPolicy, GameModeSettings, GameShadowingPolicy, GameStartPolicy, GameVisibility,
-    KittyBidPolicy, KittyPenalty, KittyTheftPolicy, MatchStanding, MultipleJoinPolicy,
-    PlayTakebackPolicy, ThrowPenalty,
+    FriendSelectionPolicy, GameModeSettings, GameShadowingPolicy, GameVisibility, KittyBidPolicy,
+    KittyPenalty, KittyTheftPolicy, MatchStanding, MultipleJoinPolicy, PlayTakebackPolicy,
+    ThrowPenalty,
 };
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 #[serde(tag = "type")]
@@ -143,9 +143,6 @@ pub enum MessageVariant {
     SetMetaRank {
         metarank: usize,
     },
-    SetMaxRank {
-        rank: Rank,
-    },
     MadeBid {
         card: Card,
         count: usize,
@@ -173,9 +170,6 @@ pub enum MessageVariant {
     },
     GameShadowingPolicySet {
         policy: GameShadowingPolicy,
-    },
-    GameStartPolicySet {
-        policy: GameStartPolicy,
     },
     GameScoringParametersChanged {
         parameters: GameScoringParameters,
@@ -453,7 +447,6 @@ impl MessageVariant {
             AutocounterSet { level } => format!("{} set the autocounter to {}", n?, match level {
                 Autocounter::Off => "off",
                 Autocounter::Low => "low",
-                Autocounter::Medium => "medium",
                 Autocounter::High => "high",
             }),
             SetLandlord { landlord: None } => format!("{} set the leader to the winner of the bid", n?),
@@ -461,7 +454,6 @@ impl MessageVariant {
             SetLandlordEmoji { ref emoji } => format!("{} set landlord emoji to {}", n?, *emoji),
             SetRank { rank } => format!("{} set their rank to {}", n?, rank.as_str()),
             SetMetaRank { metarank } => format!("{} set their meta-rank to {}", n?, metarank),
-            SetMaxRank { rank} => format!("{} set the max rank to {}", n?, rank.as_str()),
             MadeBid { card, count } => format!("{} bid {} {:?}", n?, count, card),
             KittyPenaltySet { kitty_penalty: KittyPenalty::Times } =>
                 format!("{} set the penalty for points in the bottom to twice the size of the last trick", n?),
@@ -507,10 +499,6 @@ impl MessageVariant {
                 format!("{} allowed players to be shadowed by joining with the same name", n?),
             GameShadowingPolicySet { policy: GameShadowingPolicy::SingleSessionOnly } =>
                 format!("{} prohibited players from being shadowed", n?),
-            GameStartPolicySet { policy: GameStartPolicy::AllowAnyPlayer } =>
-                format!("{} allowed any player to start a game", n?),
-            GameStartPolicySet { policy: GameStartPolicy::AllowLandlordOnly } =>
-                format!("{} allowed only landlord to start a game", n?),
             RevealedCardFromKitty => format!("{} revealed a card from the bottom of the deck", n?),
             PickedUpCards => format!("{} picked up the bottom cards", n?),
             PutDownCards => format!("{} put down the bottom cards", n?),

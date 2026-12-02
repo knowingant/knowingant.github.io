@@ -64,9 +64,8 @@ const ChangeLog = (): JSX.Element => {
         <p>12/2/2026:</p>
         <ul>
           <li>
-            The autocounter setting replaces hiding played cards: off, low,
-            medium (how many unseen cards are left in each suit) or high (which
-            ones).
+            The autocounter setting replaces hiding played cards: off, low or
+            high (which unseen cards are left in each suit, and how many).
           </li>
           <li>
             Spectators watching a hand see it below the table, with the
@@ -74,6 +73,10 @@ const ChangeLog = (): JSX.Element => {
             hands.
           </li>
           <li>Autodraw is slower.</li>
+          <li>
+            Rated matches start only with everyone at the same rank. The max
+            rank and game start policy settings are gone.
+          </li>
         </ul>
         <p>11/23/2026:</p>
         <ul>

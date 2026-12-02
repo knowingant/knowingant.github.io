@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 
 use shengji_mechanics::types::{Card, Number, PlayerID, Rank, ALL_SUITS};
 
-use crate::settings::{GameMode, GameModeSettings, GameStartPolicy, PropagatedState};
+use crate::settings::{GameMode, GameModeSettings, PropagatedState};
 
 use crate::game_state::DrawPhase;
 
@@ -36,15 +36,9 @@ impl InitializePhase {
         &mut self.propagated
     }
 
-    pub fn start(&self, id: PlayerID) -> Result<DrawPhase, Error> {
+    pub fn start(&self, _id: PlayerID) -> Result<DrawPhase, Error> {
         if self.propagated.players.len() < 3 {
             bail!("not enough players")
-        }
-
-        if self.propagated.game_start_policy == GameStartPolicy::AllowLandlordOnly
-            && self.propagated.landlord.map(|l| l != id).unwrap_or(false)
-        {
-            bail!("Only the landlord can start the game")
         }
 
         let game_mode = match self.propagated.game_mode {

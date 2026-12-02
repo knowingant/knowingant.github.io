@@ -18,9 +18,9 @@ use crate::game_state::{initialize_phase::InitializePhase, GameState};
 use crate::message::MessageVariant;
 use crate::settings::{
     AdvancementPolicy, Autocounter, BackToTwoSetting, FirstLandlordSelectionPolicy,
-    FriendSelection, FriendSelectionPolicy, GameModeSettings, GameShadowingPolicy, GameStartPolicy,
-    GameVisibility, KittyBidPolicy, KittyPenalty, KittyTheftPolicy, MultipleJoinPolicy,
-    PlayTakebackPolicy, PlayerMode, PropagatedState, ThrowPenalty,
+    FriendSelection, FriendSelectionPolicy, GameModeSettings, GameShadowingPolicy, GameVisibility,
+    KittyBidPolicy, KittyPenalty, KittyTheftPolicy, MultipleJoinPolicy, PlayTakebackPolicy,
+    PlayerMode, PropagatedState, ThrowPenalty,
 };
 pub struct InteractiveGame {
     state: GameState,
@@ -200,6 +200,7 @@ impl InteractiveGame {
                 let mut msgs = vec![];
                 let new_match = state.awaiting_start_votes();
                 if new_match {
+                    state.assert_ranks_even_if_rated()?;
                     let (votes, needed) = state.vote_to_start(id)?;
                     if !state.all_players_voted_to_start() {
                         info!(logger, "Start vote"; "votes" => votes, "needed" => needed);
@@ -280,12 +281,6 @@ impl InteractiveGame {
                 state.assert_settings_unlocked()?;
                 state.set_meta_rank(id, metarank)?;
                 vec![MessageVariant::SetMetaRank { metarank }]
-            }
-            (Action::SetMaxRank(rank), GameState::Initialize(ref mut state)) => {
-                info!(logger, "Setting max rank"; "max rank" => rank.as_str());
-                state.assert_settings_unlocked()?;
-                state.set_max_rank(rank)?;
-                vec![MessageVariant::SetMaxRank { rank }]
             }
             (Action::SetKittySize(size), GameState::Initialize(ref mut state)) => {
                 info!(logger, "Setting kitty size"; "size" => size);
@@ -436,10 +431,6 @@ impl InteractiveGame {
             (Action::SetGameShadowingPolicy(policy), GameState::Initialize(ref mut state)) => {
                 info!(logger, "Setting user multiple game session policy"; "policy" => policy);
                 state.set_user_multiple_game_session_policy(policy)?
-            }
-            (Action::SetGameStartPolicy(policy), GameState::Initialize(ref mut state)) => {
-                info!(logger, "Setting game start policy"; "policy" => policy);
-                state.set_game_start_policy(policy)?
             }
             (
                 Action::SetTractorRequirements(requirements),
@@ -610,7 +601,6 @@ pub enum Action {
     ReorderPlayers(Vec<PlayerID>),
     SetRank(Rank),
     SetMetaRank(usize),
-    SetMaxRank(Rank),
     SetLandlord(Option<PlayerID>),
     SetLandlordEmoji(Option<String>),
     SetGameMode(GameModeSettings),
@@ -625,7 +615,6 @@ pub enum Action {
     SetBidTakebackPolicy(BidTakebackPolicy),
     SetKittyTheftPolicy(KittyTheftPolicy),
     SetGameShadowingPolicy(GameShadowingPolicy),
-    SetGameStartPolicy(GameStartPolicy),
     SetShouldRevealKittyAtEndOfGame(bool),
     SetHideThrowHaltingPlayer(bool),
     SetJackVariation(BackToTwoSetting),

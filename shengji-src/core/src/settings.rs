@@ -1,5 +1,4 @@
 use std::collections::HashSet;
-use std::ops::Deref;
 
 use anyhow::{bail, Error};
 use schemars::JsonSchema;
@@ -185,9 +184,8 @@ pub enum KittyTheftPolicy {
 shengji_mechanics::impl_slog_value!(KittyTheftPolicy);
 
 /// How much the room helps players count cards: `Off` hides played cards
-/// in the chat, `Low` shows them, `Medium` also shows how many cards of each
-/// suit (each rank in Fight the Landlord) are still unseen, `High` also shows
-/// which ones.
+/// in the chat, `Low` shows them, `High` also shows which cards of each suit
+/// (each rank in Fight the Landlord) are still unseen, and how many.
 #[derive(
     Debug, Copy, Clone, Eq, PartialEq, PartialOrd, Ord, Serialize, Deserialize, JsonSchema, Default,
 )]
@@ -195,7 +193,8 @@ pub enum Autocounter {
     Off,
     #[default]
     Low,
-    Medium,
+    /// Rooms saved while there was a `Medium` (counts only) read as `High`.
+    #[serde(alias = "Medium")]
     High,
 }
 
@@ -220,15 +219,6 @@ pub enum GameShadowingPolicy {
 }
 
 shengji_mechanics::impl_slog_value!(GameShadowingPolicy);
-
-#[derive(Debug, Copy, Clone, Eq, PartialEq, Serialize, Deserialize, JsonSchema, Default)]
-pub enum GameStartPolicy {
-    #[default]
-    AllowAnyPlayer,
-    AllowLandlordOnly,
-}
-
-shengji_mechanics::impl_slog_value!(GameStartPolicy);
 
 #[derive(Debug, Copy, Clone, Eq, PartialEq, Serialize, Deserialize, JsonSchema, Default)]
 pub enum GameVisibility {
@@ -277,22 +267,6 @@ pub struct MatchStanding {
     pub levels: usize,
     /// Whether this player reached the target rank.
     pub winner: bool,
-}
-
-#[derive(Debug, Copy, Clone, Eq, PartialEq, Serialize, Deserialize, JsonSchema)]
-pub struct MaxRank(Rank);
-shengji_mechanics::impl_slog_value!(MaxRank);
-impl Default for MaxRank {
-    fn default() -> Self {
-        MaxRank(Rank::NoTrump)
-    }
-}
-impl Deref for MaxRank {
-    type Target = Rank;
-
-    fn deref(&self) -> &Self::Target {
-        &self.0
-    }
 }
 
 #[derive(Debug, Copy, Clone, Eq, PartialEq, Serialize, Deserialize, JsonSchema, Default, KV)]
@@ -388,8 +362,6 @@ pub struct PropagatedState {
     #[serde(default)]
     pub(crate) game_shadowing_policy: GameShadowingPolicy,
     #[serde(default)]
-    pub(crate) game_start_policy: GameStartPolicy,
-    #[serde(default)]
     pub(crate) game_scoring_parameters: GameScoringParameters,
     #[serde(default)]
     pub(crate) hide_throw_halting_player: bool,
@@ -399,8 +371,6 @@ pub struct PropagatedState {
     pub(crate) tractor_requirements: TractorRequirements,
     #[serde(default)]
     pub(crate) bomb_policy: BombPolicy,
-    #[serde(default)]
-    pub(crate) max_rank: MaxRank,
     #[serde(default)]
     pub(crate) game_visibility: GameVisibility,
     #[serde(default)]
@@ -469,13 +439,11 @@ impl Default for PropagatedState {
             play_takeback_policy: PlayTakebackPolicy::default(),
             bid_takeback_policy: BidTakebackPolicy::default(),
             game_shadowing_policy: GameShadowingPolicy::default(),
-            game_start_policy: GameStartPolicy::default(),
             game_scoring_parameters: GameScoringParameters::default(),
             hide_throw_halting_player: false,
             jack_variation: BackToTwoSetting::default(),
             tractor_requirements: TractorRequirements::default(),
             bomb_policy: BombPolicy::default(),
-            max_rank: MaxRank::default(),
             game_visibility: GameVisibility::default(),
             compound_formats: CompoundFormats::default(),
             rated: default_rated(),
@@ -591,6 +559,20 @@ impl PropagatedState {
     /// Whether the first round of a match still needs everyone's "start".
     pub fn awaiting_start_votes(&self) -> bool {
         !self.match_in_progress()
+    }
+
+    /// A rated match must start with every player at the same rank (rank
+    /// and meta-rank can be set in the lobby between matches).
+    pub fn assert_ranks_even_if_rated(&self) -> Result<(), Error> {
+        if self.rated && self.player_mode != PlayerMode::DouDiZhu {
+            let mut ranks = self.players.iter().map(|p| (p.level, p.metalevel));
+            if let Some(first) = ranks.next() {
+                if ranks.any(|r| r != first) {
+                    bail!("a rated match starts with everyone at the same rank");
+                }
+            }
+        }
+        Ok(())
     }
 
     pub fn assert_settings_unlocked(&self) -> Result<(), Error> {
@@ -1184,18 +1166,6 @@ impl PropagatedState {
         }
     }
 
-    pub fn set_game_start_policy(
-        &mut self,
-        policy: GameStartPolicy,
-    ) -> Result<Vec<MessageVariant>, Error> {
-        if policy != self.game_start_policy {
-            self.game_start_policy = policy;
-            Ok(vec![MessageVariant::GameStartPolicySet { policy }])
-        } else {
-            Ok(vec![])
-        }
-    }
-
     pub fn set_hide_throw_halting_player(
         &mut self,
         hide_throw_halting_player: bool,
@@ -1279,11 +1249,6 @@ impl PropagatedState {
             }
             None => bail!("player not found"),
         }
-        Ok(())
-    }
-
-    pub fn set_max_rank(&mut self, level: Rank) -> Result<(), Error> {
-        self.max_rank = MaxRank(level);
         Ok(())
     }
 

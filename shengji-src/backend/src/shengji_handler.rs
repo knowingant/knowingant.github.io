@@ -2537,7 +2537,10 @@ mod tests {
         }
         assert_eq!(seat_ids(state, "alice"), vec![a[0], a2]);
 
-        // The game can now start once everyone has clicked start.
+        // The game can now start once everyone has clicked start (unrated:
+        // alice's seats are at rank 5 and bob's at 2).
+        g.interact(Action::SetRated(false), b[0], &logger())
+            .unwrap();
         for id in g.state().players().iter().map(|p| p.id).collect::<Vec<_>>() {
             g.interact(Action::StartGame, id, &logger()).unwrap();
         }
@@ -3301,6 +3304,37 @@ mod tests {
             &notices[0],
             GameMessage::System { message } if message == "alice disconnected"
         ));
+    }
+
+    #[test]
+    fn a_rated_match_needs_everyone_at_the_same_rank() {
+        let mut g = InteractiveGame::new();
+        let mut ids = vec![];
+        for name in ["a", "b", "c", "d"] {
+            ids.push(register_seats(&mut g, name).unwrap().0[0]);
+        }
+        g.interact(
+            Action::SetRank(Rank::Number(Number::King)),
+            ids[1],
+            &logger(),
+        )
+        .unwrap();
+        assert!(g.interact(Action::StartGame, ids[0], &logger()).is_err());
+        g.interact(Action::SetRated(false), ids[0], &logger())
+            .unwrap();
+        g.interact(Action::StartGame, ids[0], &logger()).unwrap();
+        g.interact(Action::SetRated(true), ids[0], &logger())
+            .unwrap();
+        g.interact(
+            Action::SetRank(Rank::Number(Number::Two)),
+            ids[1],
+            &logger(),
+        )
+        .unwrap();
+        for id in &ids {
+            g.interact(Action::StartGame, *id, &logger()).unwrap();
+        }
+        assert!(!matches!(g.state(), GameState::Initialize(_)));
     }
 
     #[test]

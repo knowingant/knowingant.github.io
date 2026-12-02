@@ -222,7 +222,7 @@ names of a connection. The first `State` may reach the client before
   round (as upstream).
 - A match is in progress once `num_games_finished > 0`. While it is: the
   settings that define it are locked (`rated`, `first_to_rank`,
-  `game_mode`, ranks, `max_rank`, landlord, roster changes:
+  `game_mode`, ranks, landlord, roster changes:
   `MakeObserver` / `MakePlayer` / `ReorderPlayers`), observers are not
   promoted between rounds, and kicking a player abandons the match
   (`MatchAbandoned`: ranks reset, nothing rated).
@@ -369,10 +369,11 @@ watches both of their seats.
 
 **Autocounter** (`PropagatedState.autocounter`, `Action::SetAutocounter`,
 replacing `hide_played_cards`, which old rooms still read as `Off`): `Off`
-hides played cards in the chat, `Low` shows them, `Medium` adds `unseen` to
+hides played cards in the chat, `Low` shows them, `High` adds `unseen` to
 the Play / Ddz phase, a list of `UnseenGroup {group, count, cards}` (Tractor:
 by effective suit, trump first, the trump suit's own column left out; Fight
-the Landlord: by rank, jokers together), and `High` fills in `cards`. It is
+the Landlord: by rank, jokers together). There was a counts-only `Medium`;
+saved rooms with it read as `High`. It is
 computed per connection while redacting (`GameState::for_players_counting`):
 the cards in the other hands, plus the Tractor kitty for everyone but whoever
 last exchanged it, plus the Fight the Landlord bottom while bidding. A

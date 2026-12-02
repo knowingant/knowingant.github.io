@@ -62,7 +62,7 @@ pub struct PlayPhase {
     decks: Vec<Deck>,
     player_requested_reset: Option<PlayerID>,
     /// Set only in a state redacted for a viewer, when the autocounter is at
-    /// least `Medium`: see `count_unseen`.
+    /// least `High`: see `count_unseen`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     unseen: Option<Vec<UnseenGroup>>,
 }
@@ -651,7 +651,7 @@ impl PlayPhase {
             landlord_won,
             (self.landlord, self.propagated.players[landlord_idx].level),
             propagated.advancement_policy,
-            *propagated.max_rank,
+            Rank::NoTrump,
             self.last_trick.clone(),
             self.propagated.jack_variation,
         ));
@@ -773,7 +773,7 @@ impl PlayPhase {
             .players
             .iter()
             .any(|p| viewers.contains(&p.id));
-        if level < Autocounter::Medium || !sees_a_hand || !self.ongoing() {
+        if level < Autocounter::High || !sees_a_hand || !self.ongoing() {
             return;
         }
         let mut cards: Vec<Card> = vec![];
@@ -820,11 +820,7 @@ impl PlayPhase {
                 UnseenGroup {
                     group: group.to_string(),
                     count: in_suit.len(),
-                    cards: if level == Autocounter::High {
-                        in_suit
-                    } else {
-                        vec![]
-                    },
+                    cards: in_suit,
                 }
             })
             .collect(),
@@ -883,7 +879,7 @@ mod hide_tests {
     #[test]
     fn autocounter_counts_the_kitty_for_everyone_but_the_host() {
         let (mut p, ids) = phase();
-        p.count_unseen(&[ids[0]], Autocounter::Medium);
+        p.count_unseen(&[ids[0]], Autocounter::High);
         // B, C, D: trump C_2 and the big joker; S_K; C_7; D_5, D_6.
         assert_eq!(
             counts(&p),
@@ -894,12 +890,8 @@ mod hide_tests {
                 ("Diamonds".to_string(), 2),
             ]
         );
-        assert!(p
-            .unseen
-            .as_ref()
-            .unwrap()
-            .iter()
-            .all(|g| g.cards.is_empty()));
+        let saved: Autocounter = serde_json::from_str("\"Medium\"").unwrap();
+        assert_eq!(saved, Autocounter::High);
 
         // C is on the hosting team but did not see the kitty (S_3, H_4).
         p.count_unseen(&[ids[2]], Autocounter::High);

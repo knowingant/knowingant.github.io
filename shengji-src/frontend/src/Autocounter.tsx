@@ -19,7 +19,7 @@ const SUITS: { [group: string]: JSX.Element } = {
 const label = (group: string): JSX.Element | string => SUITS[group] ?? group;
 
 /// The unseen cards the server counted for this viewer (`unseen` in the
-/// Play and Ddz phases): counts only at `Medium`, the cards too at `High`.
+/// Play and Ddz phases), at `High`.
 const Autocounter = (props: {
   groups: UnseenGroup[] | null | undefined;
 }): JSX.Element | null => {
@@ -30,25 +30,6 @@ const Autocounter = (props: {
     groups.every((g) => g.count === 0)
   ) {
     return null;
-  }
-  const high = groups.some((g) => g.cards.length > 0);
-  if (!high) {
-    return (
-      <table className="autocounter">
-        <tbody>
-          <tr>
-            {groups.map((g) => (
-              <th key={g.group}>{label(g.group)}</th>
-            ))}
-          </tr>
-          <tr>
-            {groups.map((g) => (
-              <td key={g.group}>{g.count}</td>
-            ))}
-          </tr>
-        </tbody>
-      </table>
-    );
   }
   return (
     <table className="autocounter high">
@@ -89,7 +70,6 @@ export const AutocounterSelect = (props: {
       >
         <option value="Off">Off: hide played cards in chat</option>
         <option value="Low">Low: show played cards in chat</option>
-        <option value="Medium">Medium: also count unseen cards</option>
         <option value="High">High: also show unseen cards</option>
       </select>
     </label>

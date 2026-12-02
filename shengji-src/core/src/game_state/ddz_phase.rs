@@ -234,7 +234,7 @@ impl DdzPhase {
             .iter()
             .filter_map(|p| self.game.seats.iter().position(|s| s == p))
             .collect();
-        if level < Autocounter::Medium || mine.is_empty() || round.stage == Stage::Finished {
+        if level < Autocounter::High || mine.is_empty() || round.stage == Stage::Finished {
             return;
         }
         let mut cards: Vec<Card> = round
@@ -269,11 +269,7 @@ impl DdzPhase {
                     UnseenGroup {
                         group: g.to_string(),
                         count: of_rank.len(),
-                        cards: if level == Autocounter::High {
-                            of_rank
-                        } else {
-                            vec![]
-                        },
+                        cards: of_rank,
                     }
                 })
                 .collect(),

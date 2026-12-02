@@ -4313,20 +4313,13 @@ var SUITS = {
 };
 var label = function (group) { var _a; return (_a = SUITS[group]) !== null && _a !== void 0 ? _a : group; };
 /// The unseen cards the server counted for this viewer (`unseen` in the
-/// Play and Ddz phases): counts only at `Medium`, the cards too at `High`.
+/// Play and Ddz phases), at `High`.
 var Autocounter = function (props) {
     var groups = props.groups;
     if (groups === null ||
         groups === undefined ||
         groups.every(function (g) { return g.count === 0; })) {
         return null;
-    }
-    var high = groups.some(function (g) { return g.cards.length > 0; });
-    if (!high) {
-        return (react.createElement("table", { className: "autocounter" },
-            react.createElement("tbody", null,
-                react.createElement("tr", null, groups.map(function (g) { return (react.createElement("th", { key: g.group }, label(g.group))); })),
-                react.createElement("tr", null, groups.map(function (g) { return (react.createElement("td", { key: g.group }, g.count)); })))));
     }
     return (react.createElement("table", { className: "autocounter high" },
         react.createElement("tbody", null, groups.map(function (g) { return (react.createElement("tr", { key: g.group },
@@ -4349,7 +4342,6 @@ var AutocounterSelect = function (props) {
             } },
             react.createElement("option", { value: "Off" }, "Off: hide played cards in chat"),
             react.createElement("option", { value: "Low" }, "Low: show played cards in chat"),
-            react.createElement("option", { value: "Medium" }, "Medium: also count unseen cards"),
             react.createElement("option", { value: "High" }, "High: also show unseen cards"))));
 };
 /* harmony default export */ const src_Autocounter = (Autocounter);
@@ -4801,13 +4793,6 @@ var DifficultySettings = function (props) {
                     react.createElement("option", { value: "DefendPoints" }, "Points (5, 10, K) and A must be defended")))),
         react.createElement("div", null,
             react.createElement("label", null,
-                "Max rank:",
-                " ",
-                react.createElement("select", { value: props.state.propagated.max_rank, onChange: props.setMaxRank, disabled: props.matchInProgress },
-                    react.createElement("option", { value: "NT" }, "No trump"),
-                    react.createElement("option", { value: "A" }, "A")))),
-        react.createElement("div", null,
-            react.createElement("label", null,
                 "Point visibility:",
                 " ",
                 react.createElement("select", { value: props.state.propagated.hide_landlord_points ? "hide" : "show", onChange: props.setHideLandlordsPoints },
@@ -4957,13 +4942,6 @@ var UncommonSettings = function (props) {
                 react.createElement("select", { value: props.state.propagated.game_shadowing_policy, onChange: props.setGameShadowingPolicy },
                     react.createElement("option", { value: "AllowMultipleSessions" }, "Allow spectators to watch a player's hand"),
                     react.createElement("option", { value: "SingleSessionOnly" }, "Do not allow spectators to watch hands")))),
-        react.createElement("div", null,
-            react.createElement("label", null,
-                "Game start policy:",
-                " ",
-                react.createElement("select", { value: props.state.propagated.game_start_policy, onChange: props.setGameStartPolicy },
-                    react.createElement("option", { value: "AllowAnyPlayer" }, "Allow any player to start a game"),
-                    react.createElement("option", { value: "AllowLandlordOnly" }, "Allow only landlord to start a game")))),
         react.createElement("div", null,
             react.createElement("label", null,
                 "Landlord selection from bid:",
@@ -5154,7 +5132,6 @@ var Initialize = function (props) {
     var setThrowEvaluationPolicy = onSelectString("SetThrowEvaluationPolicy");
     var setPlayTakebackPolicy = onSelectString("SetPlayTakebackPolicy");
     var setGameShadowingPolicy = onSelectString("SetGameShadowingPolicy");
-    var setGameStartPolicy = onSelectString("SetGameStartPolicy");
     var setBidTakebackPolicy = onSelectString("SetBidTakebackPolicy");
     var setGameVisibility = onSelectString("SetGameVisibility");
     var setShouldRevealKittyAtEndOfGame = function (evt) {
@@ -5190,7 +5167,6 @@ var Initialize = function (props) {
     var setBombPolicy = onSelectString("SetBombPolicy");
     var setKittyPenalty = onSelectStringDefault("SetKittyPenalty", null);
     var setAdvancementPolicy = onSelectStringDefault("SetAdvancementPolicy", "Unrestricted");
-    var setMaxRank = onSelectStringDefault("SetMaxRank", "NT");
     var setThrowPenalty = onSelectStringDefault("SetThrowPenalty", null);
     var setHideLandlordsPoints = function (evt) {
         evt.preventDefault();
@@ -5270,7 +5246,10 @@ var Initialize = function (props) {
             metalevel: 0,
         };
     }
-    var landlordIndex = props.state.propagated.players.findIndex(function (p) { return p.id === props.state.propagated.landlord; });
+    // Mirrors the server: a rated match starts with everyone at one rank.
+    var ranksDiffer = rated &&
+        !matchInProgress &&
+        new Set(props.state.propagated.players.map(function (p) { return "".concat(p.level, "/").concat(p.metalevel); })).size > 1;
     // The first round of a match needs every player to click start; later
     // rounds just need one click. Clicking again once you have voted is
     // harmless, so the button stays enabled either way.
@@ -5397,13 +5376,6 @@ var Initialize = function (props) {
                             },
                         });
                         break;
-                    case "max_rank":
-                        send({
-                            Action: {
-                                SetMaxRank: value,
-                            },
-                        });
-                        break;
                     case "kitty_bid_policy":
                         send({
                             Action: {
@@ -5515,13 +5487,6 @@ var Initialize = function (props) {
                             },
                         });
                         break;
-                    case "game_start_policy":
-                        send({
-                            Action: {
-                                SetGameStartPolicy: value,
-                            },
-                        });
-                        break;
                     case "tractor_requirements":
                         send({
                             Action: {
@@ -5623,13 +5588,11 @@ var Initialize = function (props) {
             " ",
             react.createElement("button", { type: "button", className: "normal", onClick: function () { return send({ Action: "EndMatch" }); } }, "End match"))),
         props.state.propagated.players.length >= 3 ? (react.createElement(react.Fragment, null,
-            react.createElement("button", { className: "big", disabled: props.state.propagated.game_start_policy ===
-                    "AllowLandlordOnly" &&
-                    landlordIndex !== -1 &&
-                    props.state.propagated.players[landlordIndex].name !== props.name, onClick: startGame, title: matchInProgress
+            react.createElement("button", { className: "big", disabled: ranksDiffer, onClick: startGame, title: matchInProgress
                     ? "Deal the next round of this match"
                     : "The first round of a match starts once every player has clicked start" }, startLabel),
-            react.createElement(src_ReadyCheck, null))) : (react.createElement("h2", null, "Waiting for players...")),
+            react.createElement(src_ReadyCheck, null),
+            ranksDiffer && (react.createElement("p", { className: "auth-hint" }, "Rated matches start with everyone at the same rank.")))) : (react.createElement("h2", null, "Waiting for players...")),
         oneVsOne ? null : (react.createElement(RandomizePlayersButton, { players: props.state.propagated.players, disabled: matchInProgress }, "Randomize player order")),
         react.createElement(src_Kicker, { players: props.state.propagated.players, onKick: function (playerId) { return send({ Kick: playerId }); } }),
         react.createElement("div", { className: "game-settings" },
@@ -5700,12 +5663,12 @@ var Initialize = function (props) {
                         react.createElement("option", { value: "Highest" }, "Subsequent throw must beat highest card to win"),
                         react.createElement("option", { value: "TrickUnitLength" }, "Subsequent throw must beat largest component to win")))),
             react.createElement(ScoringSettings, { state: props.state, decks: decks }),
-            react.createElement(UncommonSettings, { state: props.state, numDecksEffective: decksEffective, setBidPolicy: setBidPolicy, setBidReinforcementPolicy: setBidReinforcementPolicy, setJokerBidPolicy: setJokerBidPolicy, setShouldRevealKittyAtEndOfGame: setShouldRevealKittyAtEndOfGame, setHideThrowHaltingPlayer: setHideThrowHaltingPlayer, setFirstLandlordSelectionPolicy: setFirstLandlordSelectionPolicy, setGameStartPolicy: setGameStartPolicy, setGameShadowingPolicy: setGameShadowingPolicy, setKittyBidPolicy: setKittyBidPolicy, setJackVariation: setJackVariation, setTractorRequirements: function (requirements) {
+            react.createElement(UncommonSettings, { state: props.state, numDecksEffective: decksEffective, setBidPolicy: setBidPolicy, setBidReinforcementPolicy: setBidReinforcementPolicy, setJokerBidPolicy: setJokerBidPolicy, setShouldRevealKittyAtEndOfGame: setShouldRevealKittyAtEndOfGame, setHideThrowHaltingPlayer: setHideThrowHaltingPlayer, setFirstLandlordSelectionPolicy: setFirstLandlordSelectionPolicy, setGameShadowingPolicy: setGameShadowingPolicy, setKittyBidPolicy: setKittyBidPolicy, setJackVariation: setJackVariation, setTractorRequirements: function (requirements) {
                     return send({ Action: { SetTractorRequirements: requirements } });
                 }, setBombPolicy: setBombPolicy, setCompoundFormats: function (formats) {
                     return send({ Action: { SetCompoundFormats: formats } });
                 } }),
-            react.createElement(DifficultySettings, { state: props.state, matchInProgress: matchInProgress, setFriendSelectionPolicy: setFriendSelectionPolicy, setMultipleJoinPolicy: setMultipleJoinPolicy, setAdvancementPolicy: setAdvancementPolicy, setMaxRank: setMaxRank, setHideLandlordsPoints: setHideLandlordsPoints, setKittyPenalty: setKittyPenalty, setThrowPenalty: setThrowPenalty, setPlayTakebackPolicy: setPlayTakebackPolicy, setBidTakebackPolicy: setBidTakebackPolicy }),
+            react.createElement(DifficultySettings, { state: props.state, matchInProgress: matchInProgress, setFriendSelectionPolicy: setFriendSelectionPolicy, setMultipleJoinPolicy: setMultipleJoinPolicy, setAdvancementPolicy: setAdvancementPolicy, setHideLandlordsPoints: setHideLandlordsPoints, setKittyPenalty: setKittyPenalty, setThrowPenalty: setThrowPenalty, setPlayTakebackPolicy: setPlayTakebackPolicy, setBidTakebackPolicy: setBidTakebackPolicy }),
             react.createElement("div", null,
                 react.createElement("label", null,
                     "Game Visibility",
@@ -7267,9 +7230,10 @@ var ChangeLog = function () {
             react.createElement("h2", null, "Change Log"),
             react.createElement("p", null, "12/2/2026:"),
             react.createElement("ul", null,
-                react.createElement("li", null, "The autocounter setting replaces hiding played cards: off, low, medium (how many unseen cards are left in each suit) or high (which ones)."),
+                react.createElement("li", null, "The autocounter setting replaces hiding played cards: off, low or high (which unseen cards are left in each suit, and how many)."),
                 react.createElement("li", null, "Spectators watching a hand see it below the table, with the autocounter on high. In 1v1, watching a player shows both of their hands."),
-                react.createElement("li", null, "Autodraw is slower.")),
+                react.createElement("li", null, "Autodraw is slower."),
+                react.createElement("li", null, "Rated matches start only with everyone at the same rank. The max rank and game start policy settings are gone.")),
             react.createElement("p", null, "11/23/2026:"),
             react.createElement("ul", null,
                 react.createElement("li", null, "The leaderboards have a page of their own (linked from the lobby), with the best average rank gain / loss per round in Tractor and the best average points per round in Fight the Landlord."),
@@ -10983,4 +10947,4 @@ var Timeout = function (props) {
 /******/ 	
 /******/ })()
 ;
-//# sourceMappingURL=main.67b7104c232ce3aa6e5c.js.map
+//# sourceMappingURL=main.9e7ad526bd8f758ec30f.js.map

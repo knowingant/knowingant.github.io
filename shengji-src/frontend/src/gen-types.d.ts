@@ -72,13 +72,10 @@ export type Action =
       ReorderPlayers: number[];
     }
   | {
-      SetRank: MaxRank;
+      SetRank: Rank;
     }
   | {
       SetMetaRank: number;
-    }
-  | {
-      SetMaxRank: MaxRank;
     }
   | {
       SetLandlord: number | null;
@@ -123,9 +120,6 @@ export type Action =
       SetGameShadowingPolicy: GameShadowingPolicy;
     }
   | {
-      SetGameStartPolicy: GameStartPolicy;
-    }
-  | {
       SetShouldRevealKittyAtEndOfGame: boolean;
     }
   | {
@@ -150,7 +144,7 @@ export type Action =
       SetRated: boolean;
     }
   | {
-      SetFirstToRank: MaxRank;
+      SetFirstToRank: Rank;
     }
   | "UnreadyGame"
   | {
@@ -207,10 +201,10 @@ export type JokerBidPolicy =
   | "LJNumDecksHJNumDecksLessOne"
   | "Disabled";
 /**
- * How much the room helps players count cards: `Off` hides played cards in the chat, `Low` shows them, `Medium` also shows how many cards of each suit (each rank in Fight the Landlord) are still unseen, `High` also shows which ones.
+ * How much the room helps players count cards: `Off` hides played cards in the chat, `Low` shows them, `High` also shows which cards of each suit (each rank in Fight the Landlord) are still unseen, and how many.
  */
-export type Autocounter = "Off" | "Low" | "Medium" | "High";
-export type MaxRank = string;
+export type Autocounter = ("Off" | "Low") | "High";
+export type Rank = string;
 export type GameModeSettings =
   | "Tractor"
   | {
@@ -239,7 +233,6 @@ export type PlayTakebackPolicy = "AllowPlayTakeback" | "NoPlayTakeback";
 export type BidTakebackPolicy = "AllowBidTakeback" | "NoBidTakeback";
 export type KittyTheftPolicy = "AllowKittyTheft" | "NoKittyTheft";
 export type GameShadowingPolicy = "AllowMultipleSessions" | "SingleSessionOnly";
-export type GameStartPolicy = "AllowAnyPlayer" | "AllowLandlordOnly";
 export type BackToTwoSetting = "Disabled" | "SingleJack";
 export type BombPolicy = "NoBombs" | "AllowBombs" | "AllowBombsSuitFollowing";
 export type GameVisibility = "Public" | "Unlisted";
@@ -456,14 +449,14 @@ export type MessageVariant =
       [k: string]: unknown;
     }
   | {
-      new_rank: MaxRank;
+      new_rank: Rank;
       player: number;
       type: "RankAdvanced";
       [k: string]: unknown;
     }
   | {
       player: number;
-      rank: MaxRank;
+      rank: Rank;
       type: "AdvancementBlocked";
       [k: string]: unknown;
     }
@@ -629,18 +622,13 @@ export type MessageVariant =
       [k: string]: unknown;
     }
   | {
-      rank: MaxRank;
+      rank: Rank;
       type: "SetRank";
       [k: string]: unknown;
     }
   | {
       metarank: number;
       type: "SetMetaRank";
-      [k: string]: unknown;
-    }
-  | {
-      rank: MaxRank;
-      type: "SetMaxRank";
       [k: string]: unknown;
     }
   | {
@@ -690,11 +678,6 @@ export type MessageVariant =
       [k: string]: unknown;
     }
   | {
-      policy: GameStartPolicy;
-      type: "GameStartPolicySet";
-      [k: string]: unknown;
-    }
-  | {
       old_parameters: GameScoringParameters;
       parameters: GameScoringParameters;
       type: "GameScoringParametersChanged";
@@ -741,7 +724,7 @@ export type MessageVariant =
       [k: string]: unknown;
     }
   | {
-      rank: MaxRank;
+      rank: Rank;
       type: "FirstToRankSet";
       [k: string]: unknown;
     }
@@ -760,12 +743,12 @@ export type MessageVariant =
       [k: string]: unknown;
     }
   | {
-      first_to_rank: MaxRank;
+      first_to_rank: Rank;
       type: "MatchStarted";
       [k: string]: unknown;
     }
   | {
-      first_to_rank: MaxRank;
+      first_to_rank: Rank;
       match_key: string;
       standings: MatchStanding[];
       type: "MatchFinished";
@@ -1187,7 +1170,7 @@ export interface Bid {
 }
 export interface Player {
   id: number;
-  level: MaxRank;
+  level: Rank;
   metalevel: number;
   name: string;
   [k: string]: unknown;
@@ -1240,12 +1223,11 @@ export interface PropagatedState {
   /**
    * The match ends when any player reaches this rank ("first to rank N").
    */
-  first_to_rank?: MaxRank;
+  first_to_rank?: Rank;
   friend_selection_policy?: FriendSelectionPolicy & string;
   game_mode: GameModeSettings;
   game_scoring_parameters?: GameScoringParameters;
   game_shadowing_policy?: GameShadowingPolicy & string;
-  game_start_policy?: GameStartPolicy & string;
   game_visibility?: GameVisibility & string;
   hide_landlord_points?: boolean;
   /**
@@ -1266,7 +1248,6 @@ export interface PropagatedState {
    */
   match_key?: string;
   max_player_id: number;
-  max_rank?: MaxRank;
   multiple_join_policy?: MultipleJoinPolicy & string;
   num_decks?: number | null;
   num_games_finished?: number;
@@ -1302,7 +1283,7 @@ export interface DrawPhase {
   game_mode: GameMode;
   hands: Hands;
   kitty: Card[];
-  level?: MaxRank | null;
+  level?: Rank | null;
   num_decks: number;
   player_requested_reset?: number | null;
   position: number;
@@ -1360,7 +1341,7 @@ export interface PlayPhase {
   trick: Trick;
   trump: Trump;
   /**
-   * Set only in a state redacted for a viewer, when the autocounter is at least `Medium`: see `count_unseen`.
+   * Set only in a state redacted for a viewer, when the autocounter is at least `High`: see `count_unseen`.
    */
   unseen?: UnseenGroup[] | null;
   [k: string]: unknown;
@@ -1502,7 +1483,7 @@ export interface PlayerGameFinishedResult {
   confetti: boolean;
   is_defending: boolean;
   is_landlord: boolean;
-  rank: MaxRank;
+  rank: Rank;
   ranks_up: number;
   won_game: boolean;
   [k: string]: unknown;
@@ -1517,7 +1498,7 @@ export interface MatchStanding {
   levels: number;
   name: string;
   player: number;
-  rank: MaxRank;
+  rank: Rank;
   /**
    * Whether this player reached the target rank.
    */

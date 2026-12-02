@@ -341,16 +341,6 @@
         },
         {
           "type": "object",
-          "required": ["SetMaxRank"],
-          "properties": {
-            "SetMaxRank": {
-              "$ref": "#/definitions/Rank"
-            }
-          },
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
           "required": ["SetLandlord"],
           "properties": {
             "SetLandlord": {
@@ -487,16 +477,6 @@
           "properties": {
             "SetGameShadowingPolicy": {
               "$ref": "#/definitions/GameShadowingPolicy"
-            }
-          },
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "required": ["SetGameStartPolicy"],
-          "properties": {
-            "SetGameStartPolicy": {
-              "$ref": "#/definitions/GameStartPolicy"
             }
           },
           "additionalProperties": false
@@ -720,9 +700,18 @@
       "enum": ["Unrestricted", "FullyUnrestricted", "DefendPoints"]
     },
     "Autocounter": {
-      "description": "How much the room helps players count cards: `Off` hides played cards in the chat, `Low` shows them, `Medium` also shows how many cards of each suit (each rank in Fight the Landlord) are still unseen, `High` also shows which ones.",
-      "type": "string",
-      "enum": ["Off", "Low", "Medium", "High"]
+      "description": "How much the room helps players count cards: `Off` hides played cards in the chat, `Low` shows them, `High` also shows which cards of each suit (each rank in Fight the Landlord) are still unseen, and how many.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": ["Off", "Low"]
+        },
+        {
+          "description": "Rooms saved while there was a `Medium` (counts only) read as `High`.",
+          "type": "string",
+          "enum": ["High"]
+        }
+      ]
     },
     "BackToTwoSetting": {
       "type": "string",
@@ -2433,10 +2422,6 @@
       "type": "string",
       "enum": ["AllowMultipleSessions", "SingleSessionOnly"]
     },
-    "GameStartPolicy": {
-      "type": "string",
-      "enum": ["AllowAnyPlayer", "AllowLandlordOnly"]
-    },
     "GameState": {
       "oneOf": [
         {
@@ -2579,9 +2564,6 @@
           "type": "boolean"
         }
       }
-    },
-    "MaxRank": {
-      "$ref": "#/definitions/Rank"
     },
     "MessageVariant": {
       "oneOf": [
@@ -3165,19 +3147,6 @@
         },
         {
           "type": "object",
-          "required": ["rank", "type"],
-          "properties": {
-            "rank": {
-              "$ref": "#/definitions/Rank"
-            },
-            "type": {
-              "type": "string",
-              "enum": ["SetMaxRank"]
-            }
-          }
-        },
-        {
-          "type": "object",
           "required": ["card", "count", "type"],
           "properties": {
             "card": {
@@ -3295,19 +3264,6 @@
             "type": {
               "type": "string",
               "enum": ["GameShadowingPolicySet"]
-            }
-          }
-        },
-        {
-          "type": "object",
-          "required": ["policy", "type"],
-          "properties": {
-            "policy": {
-              "$ref": "#/definitions/GameStartPolicy"
-            },
-            "type": {
-              "type": "string",
-              "enum": ["GameStartPolicySet"]
             }
           }
         },
@@ -4039,7 +3995,7 @@
           "$ref": "#/definitions/Trump"
         },
         "unseen": {
-          "description": "Set only in a state redacted for a viewer, when the autocounter is at least `Medium`: see `count_unseen`.",
+          "description": "Set only in a state redacted for a viewer, when the autocounter is at least `High`: see `count_unseen`.",
           "type": ["array", "null"],
           "items": {
             "$ref": "#/definitions/UnseenGroup"
@@ -4269,14 +4225,6 @@
             }
           ]
         },
-        "game_start_policy": {
-          "default": "AllowAnyPlayer",
-          "allOf": [
-            {
-              "$ref": "#/definitions/GameStartPolicy"
-            }
-          ]
-        },
         "game_visibility": {
           "default": "Unlisted",
           "allOf": [
@@ -4361,14 +4309,6 @@
           "type": "integer",
           "format": "uint",
           "minimum": 0.0
-        },
-        "max_rank": {
-          "default": "NT",
-          "allOf": [
-            {
-              "$ref": "#/definitions/MaxRank"
-            }
-          ]
         },
         "multiple_join_policy": {
           "default": "Unrestricted",
