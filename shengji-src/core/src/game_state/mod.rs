@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 use shengji_mechanics::types::PlayerID;
 
 use crate::message::MessageVariant;
-use crate::settings::{PlayerMode, PropagatedState};
+use crate::settings::{Autocounter, PlayerMode, PropagatedState};
 
 pub mod ddz_phase;
 pub mod draw_phase;
@@ -204,7 +204,19 @@ impl GameState {
 
     /// Redact the state for a connection which controls all of `ids`.
     pub fn for_players(&self, ids: &[PlayerID]) -> GameState {
+        self.for_players_counting(ids, ids, Autocounter::Off)
+    }
+
+    /// As `for_players`, counting the unseen cards for the hands of
+    /// `count_for`, with the room's autocounter raised to `at_least`.
+    pub fn for_players_counting(
+        &self,
+        ids: &[PlayerID],
+        count_for: &[PlayerID],
+        at_least: Autocounter,
+    ) -> GameState {
         let mut s = self.clone();
+        let level = self.autocounter().max(at_least);
         match s {
             GameState::Initialize { .. } => (),
             GameState::Draw(ref mut p) => {
@@ -214,9 +226,11 @@ impl GameState {
                 p.destructively_redact_for_players(ids);
             }
             GameState::Play(ref mut p) => {
+                p.count_unseen(count_for, level);
                 p.destructively_redact_for_players(ids);
             }
             GameState::Ddz(ref mut p) => {
+                p.count_unseen(count_for, level);
                 p.destructively_redact_for_players(ids);
             }
         }

@@ -1001,3 +1001,34 @@ label {
 .dark-mode .rating-delta-down {
   color: #ff6b61;
 }
+
+.autocounter {
+  border-collapse: collapse;
+  margin: 8px 0;
+}
+
+.autocounter th,
+.autocounter td {
+  padding: 2px 6px;
+  text-align: center;
+}
+
+.autocounter.high th,
+.autocounter.high td {
+  text-align: left;
+  vertical-align: top;
+}
+
+/* See Players.tsx: both copies share one grid cell. */
+.player .name-box {
+  display: inline-grid;
+}
+
+.player .name-box > * {
+  grid-area: 1 / 1;
+}
+
+.player .name-box .bold-width {
+  visibility: hidden;
+  font-weight: bold;
+}

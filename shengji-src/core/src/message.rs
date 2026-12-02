@@ -16,10 +16,10 @@ use shengji_mechanics::types::{Card, PlayerID, Rank};
 
 use crate::game_state::play_phase::PlayerGameFinishedResult;
 use crate::settings::{
-    AdvancementPolicy, BackToTwoSetting, FirstLandlordSelectionPolicy, FriendSelectionPolicy,
-    GameModeSettings, GameShadowingPolicy, GameStartPolicy, GameVisibility, KittyBidPolicy,
-    KittyPenalty, KittyTheftPolicy, MatchStanding, MultipleJoinPolicy, PlayTakebackPolicy,
-    ThrowPenalty,
+    AdvancementPolicy, Autocounter, BackToTwoSetting, FirstLandlordSelectionPolicy,
+    FriendSelectionPolicy, GameModeSettings, GameShadowingPolicy, GameStartPolicy, GameVisibility,
+    KittyBidPolicy, KittyPenalty, KittyTheftPolicy, MatchStanding, MultipleJoinPolicy,
+    PlayTakebackPolicy, ThrowPenalty,
 };
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 #[serde(tag = "type")]
@@ -127,6 +127,9 @@ pub enum MessageVariant {
     },
     SetCardVisibility {
         visible: bool,
+    },
+    AutocounterSet {
+        level: Autocounter,
     },
     SetLandlord {
         landlord: Option<PlayerID>,
@@ -447,6 +450,12 @@ impl MessageVariant {
             SetDefendingPointVisibility { visible: false } => format!("{} hid the defending team's points", n?),
             SetCardVisibility { visible: true } => format!("{} made the played cards visible in the chat", n?),
             SetCardVisibility { visible: false } => format!("{} hid the played cards from the chat", n?),
+            AutocounterSet { level } => format!("{} set the autocounter to {}", n?, match level {
+                Autocounter::Off => "off",
+                Autocounter::Low => "low",
+                Autocounter::Medium => "medium",
+                Autocounter::High => "high",
+            }),
             SetLandlord { landlord: None } => format!("{} set the leader to the winner of the bid", n?),
             SetLandlord { landlord: Some(landlord) } => format!("{} set the leader to {}", n?, player_name(*landlord)?),
             SetLandlordEmoji { ref emoji } => format!("{} set landlord emoji to {}", n?, *emoji),

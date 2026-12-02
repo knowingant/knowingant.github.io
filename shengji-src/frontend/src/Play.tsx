@@ -19,6 +19,7 @@ import Trick from "./Trick";
 import Cards from "./Cards";
 import Points, { ProgressBarDisplay } from "./Points";
 import LabeledPlay from "./LabeledPlay";
+import Autocounter from "./Autocounter";
 import Players from "./Players";
 import ArrayUtils from "./util/array";
 import AutoPlayButton from "./AutoPlayButton";
@@ -559,6 +560,7 @@ const Play = (props: IProps): JSX.Element => {
           />
         </>
       )}
+      {footer && <Autocounter groups={playPhase.unseen} />}
       {footer &&
       playPhase.last_trick !== undefined &&
       playPhase.last_trick !== null &&

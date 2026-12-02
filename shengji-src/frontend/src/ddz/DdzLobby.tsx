@@ -7,6 +7,8 @@ import { WebsocketContext } from "../WebsocketProvider";
 import { isRated } from "../RatedBanner";
 import { DdzSettings, InitializePhase } from "../gen-types";
 
+import { AutocounterSelect } from "../Autocounter";
+
 import type { JSX } from "react";
 
 export const DEFAULT_DDZ_SETTINGS: DdzSettings = {
@@ -132,6 +134,9 @@ const DdzLobby = (props: IProps): JSX.Element => {
               </option>
             </select>
           </label>
+        </div>
+        <div>
+          <AutocounterSelect propagated={props.state.propagated} />
         </div>
         <div>
           <label>

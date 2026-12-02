@@ -14,7 +14,7 @@ import TitleHandler from "./TitleHandler";
 import ResetButton from "./ResetButton";
 import RatedBanner from "./RatedBanner";
 import MatchSummaryModal from "./MatchSummaryModal";
-import WatchHand from "./WatchHand";
+import WatchHand, { isSpectator, WatchProvider } from "./WatchHand";
 import SeatProvider from "./SeatProvider";
 import DdzLobby from "./ddz/DdzLobby";
 import DdzTable from "./ddz/DdzTable";
@@ -151,6 +151,16 @@ const Game = (props: IProps): JSX.Element => {
         </SeatProvider>
       </>
     );
+  } else if (isSpectator(gameState, seats?.playerIds ?? [])) {
+    // The watched hands go where a player's own hand would: under the trick.
+    phase = (
+      <>
+        {renderPhase(seatNames[0], "board")}
+        <WatchHand gameState={gameState} />
+        {renderPhase(seatNames[0], "seat")}
+        {renderPhase(seatNames[0], "footer")}
+      </>
+    );
   } else {
     phase = renderPhase(seatNames[0], "all");
   }
@@ -174,31 +184,32 @@ const Game = (props: IProps): JSX.Element => {
           />
         </React.Suspense>
       ) : null}
-      <div className="game">
-        <div className="leave-block">
-          <a
-            href={window.location.pathname}
-            onClick={(evt) => {
-              evt.preventDefault();
-              leaveRoom();
-            }}
-            title="Leave this room and go back to the lobby"
-          >
-            Leave room
-          </a>
+      <WatchProvider>
+        <div className="game">
+          <div className="leave-block">
+            <a
+              href={window.location.pathname}
+              onClick={(evt) => {
+                evt.preventDefault();
+                leaveRoom();
+              }}
+              title="Leave this room and go back to the lobby"
+            >
+              Leave room
+            </a>
+          </div>
+          {"Initialize" in gameState ? null : (
+            <ResetButton
+              state={gameState}
+              name={seatNames[0]}
+              names={seatNames}
+            />
+          )}
+          <RatedBanner />
+          {phase}
+          {state.settings.showDebugInfo ? <DebugInfo /> : null}
         </div>
-        {"Initialize" in gameState ? null : (
-          <ResetButton
-            state={gameState}
-            name={seatNames[0]}
-            names={seatNames}
-          />
-        )}
-        <RatedBanner />
-        <WatchHand gameState={gameState} />
-        {phase}
-        {state.settings.showDebugInfo ? <DebugInfo /> : null}
-      </div>
+      </WatchProvider>
       <Chat messages={state.messages} />
       <hr />
       <Credits />

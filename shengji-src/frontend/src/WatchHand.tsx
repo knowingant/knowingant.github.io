@@ -28,19 +28,58 @@ const handsOf = (
   return null;
 };
 
+/// Whether a connection holding `own` seat ids watches this game.
+export const isSpectator = (gameState: GameState, own: number[]): boolean => {
+  const propagated = propagatedOf(gameState);
+  return (
+    propagated !== null &&
+    !own.some((id) => propagated.players.some((p) => p.id === id))
+  );
+};
+
+/// The 1v1 second seat "alice (2)" belongs to "alice".
+const SEAT2 = " (2)";
+const ownerOf = (name: string): string =>
+  name.endsWith(SEAT2) ? name.slice(0, -SEAT2.length) : name;
+
+interface WatchChoice {
+  target: number | null;
+  /// Show only the chosen player (both seats in 1v1), not everyone.
+  onlyOne: boolean;
+}
+
+/// The choice lives in `Game`, which stays mounted between rounds: the
+/// picker itself unmounts in the lobby, but the server keeps watching.
+export const WatchContext = React.createContext<{
+  choice: WatchChoice;
+  setChoice: (c: WatchChoice) => void;
+}>({ choice: { target: null, onlyOne: false }, setChoice: () => {} });
+
+export const WatchProvider = (props: {
+  children: React.ReactNode;
+}): JSX.Element => {
+  const [choice, setChoice] = React.useState<WatchChoice>({
+    target: null,
+    onlyOne: false,
+  });
+  return (
+    <WatchContext.Provider value={{ choice, setChoice }}>
+      {props.children}
+    </WatchContext.Provider>
+  );
+};
+
 /// For spectators: a picker for the player whose hand to watch. The choice
 /// is sent to the server (`Shadow`), which then redacts the state for that
 /// player instead of for us, so their cards arrive with the next state and
-/// are shown here, above the table, in every room type. In a Dou Di Zhu room
-/// watching shows every hand, and all of them are listed under the picker.
-/// Players never see this.
+/// are shown here, under the cards on the table, in every room type. In a
+/// Dou Di Zhu room watching shows every hand, and all of them are listed
+/// under the picker. Players never see this.
 const WatchHand = (props: { gameState: GameState }): JSX.Element | null => {
   const { state } = React.useContext(AppStateContext);
   const { send } = React.useContext(WebsocketContext);
-  const [target, setTarget] = React.useState<number | null>(null);
-  // Dou Di Zhu: the server sends every hand; this narrows what is shown to
-  // one player, or null for all three.
-  const [onlyOne, setOnlyOne] = React.useState<boolean>(false);
+  const { choice, setChoice } = React.useContext(WatchContext);
+  const { target, onlyOne } = choice;
 
   const propagated = propagatedOf(props.gameState);
   const phase = handsOf(props.gameState);
@@ -50,11 +89,16 @@ const WatchHand = (props: { gameState: GameState }): JSX.Element | null => {
     return null;
   }
   const players = propagated.players;
-  const own = state.seats?.playerIds ?? [];
-  const isSpectator = !own.some((id) => players.some((p) => p.id === id));
-  if (!isSpectator) {
+  if (!isSpectator(props.gameState, state.seats?.playerIds ?? [])) {
     return null;
   }
+  // 1v1: one choice per user, which shows both of their seats.
+  const oneVsOne = propagated.player_mode === "OneVsOne";
+  const choices = oneVsOne
+    ? players.filter((p) => ownerOf(p.name) === p.name)
+    : players;
+  const ownerName = (id: number): string =>
+    ownerOf(players.find((p) => p.id === id)?.name ?? "");
   const watching =
     target !== null && players.some((p) => p.id === target) ? target : null;
   // Once the round is over the table shows the remaining cards itself.
@@ -77,14 +121,13 @@ const WatchHand = (props: { gameState: GameState }): JSX.Element | null => {
                 : raw === "all"
                   ? (watching ?? players[0]?.id ?? null)
                   : parseInt(raw, 10);
-            setOnlyOne(raw !== "" && raw !== "all");
-            setTarget(v);
+            setChoice({ target: v, onlyOne: raw !== "" && raw !== "all" });
             send(raw === "all" ? "ShadowAll" : { Shadow: v });
           }}
         >
           <option value="">nobody</option>
           <option value="all">everyone</option>
-          {players.map((p) => (
+          {choices.map((p) => (
             <option key={p.id} value={String(p.id)}>
               {p.name}
             </option>
@@ -92,18 +135,19 @@ const WatchHand = (props: { gameState: GameState }): JSX.Element | null => {
         </select>
       </label>
       {watching !== null && phase !== null
-        ? (onlyOne ? players.filter((p) => p.id === watching) : players).map(
-            (p) => (
-              <div className="watch-hand-cards" key={p.id}>
-                {onlyOne ? null : <div>{p.name}</div>}
-                <Cards
-                  hands={phase.hands}
-                  playerId={p.id}
-                  trump={phase.trump}
-                />
-              </div>
-            ),
-          )
+        ? (onlyOne
+            ? players.filter((p) =>
+                oneVsOne
+                  ? ownerOf(p.name) === ownerName(watching)
+                  : p.id === watching,
+              )
+            : players
+          ).map((p) => (
+            <div className="watch-hand-cards" key={p.id}>
+              {onlyOne && !oneVsOne ? null : <div>{p.name}</div>}
+              <Cards hands={phase.hands} playerId={p.id} trump={phase.trump} />
+            </div>
+          ))
         : null}
       {watchedDdz !== null ? (
         <div className="watch-hand-cards">

@@ -9,6 +9,7 @@ import BidArea from "./BidArea";
 import InlineCard from "./InlineCard";
 import { WebsocketContext } from "./WebsocketProvider";
 import { PhasePart, showsBoard, showsFooter, showsSeat } from "./phasePart";
+import { DEFAULT_AUTODRAW_SPEED_MS } from "./state/Settings";
 
 import type { JSX } from "react";
 
@@ -173,8 +174,7 @@ class DrawInner extends React.Component<IDrawInnerProps, IDrawState> {
       // with a timer at the normal speed.
       this.cancelTimer();
     }
-    const speed =
-      this.props.autodrawSpeedMs !== null ? this.props.autodrawSpeedMs : 10;
+    const speed = this.props.autodrawSpeedMs ?? DEFAULT_AUTODRAW_SPEED_MS;
     const delay =
       key === this.lastSentKey ? Math.max(speed, AUTODRAW_RETRY_MS) : speed;
     this.timerKey = key;

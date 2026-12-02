@@ -387,7 +387,7 @@ const SettingsPane = (props: IProps): JSX.Element => {
                 })()
               }
             >
-              <option value="10">fast (default)</option>
+              <option value="50">fast (default)</option>
               <option value="250">medium</option>
               <option value="500">slow</option>
             </select>

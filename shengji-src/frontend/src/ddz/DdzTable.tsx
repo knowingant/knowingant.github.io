@@ -8,6 +8,8 @@ import { useEngine } from "../useEngine";
 import { formatDelta } from "../api";
 import { DdzPhase } from "../gen-types";
 import DdzHand from "./DdzHand";
+import WatchHand from "../WatchHand";
+import Autocounter from "../Autocounter";
 import { DdzTitle } from "./DdzLobby";
 import { DDZ_TRUMP, sortDdz } from "./ddzCards";
 
@@ -303,6 +305,8 @@ const DdzTable = (props: IProps): JSX.Element => {
       {mySeat >= 0 && round.stage !== "Finished" ? (
         <DdzHand cards={hand} selected={selected} onSelect={setSelected} />
       ) : null}
+      <WatchHand gameState={{ Ddz: props.state }} />
+      <Autocounter groups={props.state.unseen} />
     </div>
   );
 };

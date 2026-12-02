@@ -20,7 +20,7 @@ use tokio::sync::{mpsc, oneshot, Mutex};
 use shengji_core::game_state::GameState;
 use shengji_core::interactive::{Action, BroadcastMessage, InteractiveGame};
 use shengji_core::message::MessageVariant;
-use shengji_core::settings::{GameModeSettings, PlayerMode};
+use shengji_core::settings::{Autocounter, GameModeSettings, PlayerMode};
 use shengji_mechanics::player::Player;
 use shengji_mechanics::types::PlayerID;
 use shengji_types::{GameMessage, RatingMode};
@@ -509,14 +509,9 @@ async fn player_subscribe_task(
         }
         let v = if let GameMessage::State { state } = v {
             let g = InteractiveGame::new_from_state(state);
-            let mut ids = seat_ids(g.state(), &username);
-            // A spectator who asked to watch a player sees the state as that
-            // player does, for as long as the room and their own seats allow.
             let target = *shadow.lock().unwrap();
-            if let Some(watched) = target.and_then(|t| watched_seats(&g, &username, t)) {
-                ids = watched;
-            }
-            match g.dump_state_for_players(&ids) {
+            let (ids, count_for, at_least) = view_for(&g, &username, target);
+            match g.dump_state_for_players_counting(&ids, &count_for, at_least) {
                 Ok(state) => GameMessage::State { state },
                 Err(_) => continue,
             }
@@ -871,9 +866,46 @@ pub fn watched_seats(
     }
     let state = game.state();
     Some(match target {
+        // Both seats of that user.
+        Watch::Player(id) if state.player_mode() == PlayerMode::OneVsOne => {
+            let owner = state
+                .players()
+                .iter()
+                .find(|p| p.id == id)
+                .map(|p| username_for_seat(&p.name).to_string())
+                .unwrap_or_default();
+            state
+                .players()
+                .iter()
+                .filter(|p| username_for_seat(&p.name) == owner)
+                .map(|p| p.id)
+                .collect()
+        }
         Watch::Player(id) if state.player_mode() != PlayerMode::DouDiZhu => vec![id],
         _ => state.players().iter().map(|p| p.id).collect(),
     })
+}
+
+/// What a connection sees: the seats whose hands it gets, the seats the
+/// autocounter counts for, and the lowest autocounter level. A spectator who
+/// asked to watch a player sees the state as that player does, for as long
+/// as the room and their own seats allow, counted for the player picked
+/// (both seats in 1v1, one player in Fight the Landlord even though all
+/// three hands are sent) at `High` whatever the room's setting.
+pub fn view_for(
+    g: &InteractiveGame,
+    username: &str,
+    target: Option<Watch>,
+) -> (Vec<PlayerID>, Vec<PlayerID>, Autocounter) {
+    let own = seat_ids(g.state(), username);
+    let Some(watched) = target.and_then(|t| watched_seats(g, username, t)) else {
+        return (own.clone(), own, Autocounter::Off);
+    };
+    let count_for = match target {
+        Some(Watch::Player(id)) if g.state().player_mode() == PlayerMode::DouDiZhu => vec![id],
+        _ => watched.clone(),
+    };
+    (watched, count_for, Autocounter::High)
 }
 
 /// `UserMessage::Shadow`: check the request against the room, remember it
@@ -3140,6 +3172,40 @@ mod tests {
     }
 
     #[test]
+    fn watching_a_1v1_player_shows_and_counts_both_their_seats() {
+        let state = play_phase(["alice", "bob", "alice (2)", "bob (2)"], true);
+        let mut g = InteractiveGame::new_from_state(state);
+        register_seats(&mut g, "eve").unwrap();
+        let alice = g.state().player_id("alice").unwrap();
+        let alice2 = g.state().player_id("alice (2)").unwrap();
+        let (ids, count_for, at_least) = view_for(&g, "eve", Some(Watch::Player(alice)));
+        assert_eq!(ids, vec![alice, alice2]);
+        assert_eq!(count_for, ids);
+        assert_eq!(at_least, Autocounter::High);
+        match g
+            .dump_state_for_players_counting(&ids, &count_for, at_least)
+            .unwrap()
+        {
+            GameState::Play(p) => {
+                let json = serde_json::to_value(&p).unwrap();
+                let total: u64 = json["unseen"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .map(|g| g["count"].as_u64().unwrap())
+                    .sum();
+                // Bob's two hands, plus the kitty unless one of alice's
+                // seats exchanged it.
+                let landlord_is_alice = [alice, alice2]
+                    .iter()
+                    .any(|id| json["exchanger"] == serde_json::json!(id.0));
+                assert_eq!(total, if landlord_is_alice { 50 } else { 58 });
+            }
+            other => panic!("{:?}", other),
+        }
+    }
+
+    #[test]
     fn a_ddz_spectator_who_watches_sees_every_hand() {
         let l = logger();
         let mut g = ddz_room();
@@ -3167,6 +3233,36 @@ mod tests {
                 assert!(round.hands.concat().iter().all(|c| *c != Card::Unknown));
                 // The bottom stays down until play starts, for everyone.
                 assert!(round.bottom.iter().all(|c| *c == Card::Unknown));
+            }
+            other => panic!("{:?}", other),
+        }
+        // The autocounter is at `High` for the player picked only: the
+        // other two hands and the bottom (still face down) are unseen.
+        let (ids_seen, count_for, at_least) = view_for(&g, "eve", Some(Watch::Player(ids[1])));
+        assert_eq!(count_for, vec![ids[1]]);
+        match g
+            .dump_state_for_players_counting(&ids_seen, &count_for, at_least)
+            .unwrap()
+        {
+            GameState::Ddz(p) => {
+                let json = serde_json::to_value(&p).unwrap();
+                let groups = json["unseen"].as_array().unwrap();
+                let total: u64 = groups.iter().map(|g| g["count"].as_u64().unwrap()).sum();
+                assert_eq!(total, 17 + 17 + 3);
+                assert!(groups
+                    .iter()
+                    .any(|g| !g["cards"].as_array().unwrap().is_empty()));
+            }
+            other => panic!("{:?}", other),
+        }
+        // A player gets no count in a room left at `Low`.
+        let (own, count_for, at_least) = view_for(&g, "a", None);
+        match g
+            .dump_state_for_players_counting(&own, &count_for, at_least)
+            .unwrap()
+        {
+            GameState::Ddz(p) => {
+                assert!(serde_json::to_value(&p).unwrap().get("unseen").is_none())
             }
             other => panic!("{:?}", other),
         }

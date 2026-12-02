@@ -6,18 +6,21 @@ use anyhow::{anyhow, bail, Error};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-use shengji_ddz::{Action, Event, Match, RoundResult};
-use shengji_mechanics::types::PlayerID;
+use shengji_ddz::{Action, Event, Match, RoundResult, Stage};
+use shengji_mechanics::types::{Card, PlayerID};
 
 use crate::game_state::initialize_phase::InitializePhase;
 use crate::message::{DdzSeatResult, DdzStanding, MessageVariant};
-use crate::settings::PropagatedState;
+use crate::settings::{Autocounter, PropagatedState, UnseenGroup};
 
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 pub struct DdzPhase {
     propagated: PropagatedState,
     game: Match,
     player_requested_reset: Option<PlayerID>,
+    /// See `PlayPhase::unseen`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    unseen: Option<Vec<UnseenGroup>>,
 }
 
 impl DdzPhase {
@@ -32,6 +35,7 @@ impl DdzPhase {
             propagated,
             game,
             player_requested_reset: None,
+            unseen: None,
         })
     }
 
@@ -40,6 +44,7 @@ impl DdzPhase {
             propagated,
             game,
             player_requested_reset: None,
+            unseen: None,
         }
     }
 
@@ -139,7 +144,11 @@ impl DdzPhase {
                 }
                 Event::Bottom { cards } => msgs.push(MessageVariant::DdzBottom { cards }),
                 Event::Played { cards, .. } => msgs.push(MessageVariant::PlayedCards {
-                    cards,
+                    cards: if self.propagated.autocounter() == Autocounter::Off {
+                        vec![Card::Unknown; cards.len()]
+                    } else {
+                        cards
+                    },
                     units: vec![],
                 }),
                 Event::Passed { .. } => msgs.push(MessageVariant::DdzPassed),
@@ -212,6 +221,63 @@ impl DdzPhase {
 
     pub fn reset_requester(&self) -> Option<PlayerID> {
         self.player_requested_reset
+    }
+
+    /// The autocounter for a connection that sees the hands of `viewers`:
+    /// the cards in the other hands (and the bottom while it is still face
+    /// down and in nobody's hand), by rank, highest first. Call before
+    /// redacting.
+    pub fn count_unseen(&mut self, viewers: &[PlayerID], level: Autocounter) {
+        self.unseen = None;
+        let round = &self.game.round;
+        let mine: Vec<usize> = viewers
+            .iter()
+            .filter_map(|p| self.game.seats.iter().position(|s| s == p))
+            .collect();
+        if level < Autocounter::Medium || mine.is_empty() || round.stage == Stage::Finished {
+            return;
+        }
+        let mut cards: Vec<Card> = round
+            .hands
+            .iter()
+            .enumerate()
+            .filter(|(seat, _)| !mine.contains(seat))
+            .flat_map(|(_, h)| h.iter().copied())
+            .collect();
+        if round.stage == Stage::Bidding {
+            cards.extend(round.bottom.iter().copied());
+        }
+        // Highest first; both jokers in one group.
+        let groups = [
+            "Joker", "2", "A", "K", "Q", "J", "10", "9", "8", "7", "6", "5", "4", "3",
+        ];
+        let group_of = |c: &Card| match c {
+            Card::Suited { number, .. } => number.as_str(),
+            _ => "Joker",
+        };
+        self.unseen = Some(
+            groups
+                .iter()
+                .map(|g| {
+                    let mut of_rank: Vec<Card> = cards
+                        .iter()
+                        .copied()
+                        .filter(|c| group_of(c) == *g)
+                        .collect();
+                    shengji_ddz::hand::sort_hand(&mut of_rank);
+                    of_rank.reverse();
+                    UnseenGroup {
+                        group: g.to_string(),
+                        count: of_rank.len(),
+                        cards: if level == Autocounter::High {
+                            of_rank
+                        } else {
+                            vec![]
+                        },
+                    }
+                })
+                .collect(),
+        );
     }
 
     pub fn destructively_redact_for_players(&mut self, players: &[PlayerID]) {

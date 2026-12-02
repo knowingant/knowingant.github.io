@@ -17,10 +17,10 @@ use shengji_mechanics::types::{Card, PlayerID, Rank};
 use crate::game_state::{initialize_phase::InitializePhase, GameState};
 use crate::message::MessageVariant;
 use crate::settings::{
-    AdvancementPolicy, BackToTwoSetting, FirstLandlordSelectionPolicy, FriendSelection,
-    FriendSelectionPolicy, GameModeSettings, GameShadowingPolicy, GameStartPolicy, GameVisibility,
-    KittyBidPolicy, KittyPenalty, KittyTheftPolicy, MultipleJoinPolicy, PlayTakebackPolicy,
-    PlayerMode, PropagatedState, ThrowPenalty,
+    AdvancementPolicy, Autocounter, BackToTwoSetting, FirstLandlordSelectionPolicy,
+    FriendSelection, FriendSelectionPolicy, GameModeSettings, GameShadowingPolicy, GameStartPolicy,
+    GameVisibility, KittyBidPolicy, KittyPenalty, KittyTheftPolicy, MultipleJoinPolicy,
+    PlayTakebackPolicy, PlayerMode, PropagatedState, ThrowPenalty,
 };
 pub struct InteractiveGame {
     state: GameState,
@@ -71,6 +71,18 @@ impl InteractiveGame {
 
     pub fn dump_state_for_players(&self, ids: &[PlayerID]) -> Result<GameState, Error> {
         Ok(self.state.for_players(ids))
+    }
+
+    /// As `dump_state_for_players`, with the unseen cards counted for the
+    /// hands of `count_for` and the autocounter at least `at_least`
+    /// (spectators watching a hand count at `High`).
+    pub fn dump_state_for_players_counting(
+        &self,
+        ids: &[PlayerID],
+        count_for: &[PlayerID],
+        at_least: Autocounter,
+    ) -> Result<GameState, Error> {
+        Ok(self.state.for_players_counting(ids, count_for, at_least))
     }
 
     pub fn state(&self) -> &GameState {
@@ -344,6 +356,10 @@ impl InteractiveGame {
                 info!(logger, "Setting hide played cards"; "hide_played_cards" => hide_played_cards);
                 vec![state.hide_played_cards(hide_played_cards)?]
             }
+            (Action::SetAutocounter(level), GameState::Initialize(ref mut state)) => {
+                info!(logger, "Setting autocounter"; "autocounter" => level);
+                vec![state.set_autocounter(level)?]
+            }
             (
                 Action::SetHideThrowHaltingPlayer(hide_throw_halting_player),
                 GameState::Initialize(ref mut state),
@@ -590,6 +606,7 @@ pub enum Action {
     SetJokerBidPolicy(JokerBidPolicy),
     SetHideLandlordsPoints(bool),
     SetHidePlayedCards(bool),
+    SetAutocounter(Autocounter),
     ReorderPlayers(Vec<PlayerID>),
     SetRank(Rank),
     SetMetaRank(usize),

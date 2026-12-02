@@ -61,6 +61,20 @@ const ChangeLog = (): JSX.Element => {
           you&apos;re in the game.
         </p>
         <h2>Change Log</h2>
+        <p>12/2/2026:</p>
+        <ul>
+          <li>
+            The autocounter setting replaces hiding played cards: off, low,
+            medium (how many unseen cards are left in each suit) or high (which
+            ones).
+          </li>
+          <li>
+            Spectators watching a hand see it below the table, with the
+            autocounter on high. In 1v1, watching a player shows both of their
+            hands.
+          </li>
+          <li>Autodraw is slower.</li>
+        </ul>
         <p>11/23/2026:</p>
         <ul>
           <li>

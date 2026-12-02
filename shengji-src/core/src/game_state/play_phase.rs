@@ -11,12 +11,12 @@ use shengji_mechanics::scoring::{compute_level_deltas, next_threshold_reachable,
 use shengji_mechanics::trick::{
     PlayCards, PlayCardsMessage, PlayedCards, Trick, TrickEnded, TrickUnit,
 };
-use shengji_mechanics::types::{Card, PlayerID, Rank, Trump};
+use shengji_mechanics::types::{Card, EffectiveSuit, PlayerID, Rank, Suit, Trump};
 
 use crate::message::MessageVariant;
 use crate::settings::{
-    AdvancementPolicy, BackToTwoSetting, GameMode, KittyPenalty, MultipleJoinPolicy,
-    PlayTakebackPolicy, PropagatedState, ThrowPenalty,
+    AdvancementPolicy, Autocounter, BackToTwoSetting, GameMode, KittyPenalty, MultipleJoinPolicy,
+    PlayTakebackPolicy, PropagatedState, ThrowPenalty, UnseenGroup,
 };
 
 use crate::game_state::initialize_phase::InitializePhase;
@@ -61,6 +61,10 @@ pub struct PlayPhase {
     #[serde(default)]
     decks: Vec<Deck>,
     player_requested_reset: Option<PlayerID>,
+    /// Set only in a state redacted for a viewer, when the autocounter is at
+    /// least `Medium`: see `count_unseen`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    unseen: Option<Vec<UnseenGroup>>,
 }
 
 /// Blank every card the chat would show: the cards played, the units a throw
@@ -126,6 +130,7 @@ impl PlayPhase {
             game_ended_early: false,
             last_trick: None,
             player_requested_reset: None,
+            unseen: None,
         })
     }
 
@@ -208,7 +213,7 @@ impl PlayPhase {
             bomb_policy: self.propagated.bomb_policy,
             compound_formats: self.propagated.compound_formats.clone(),
         })?;
-        if self.propagated.hide_played_cards {
+        if self.propagated.autocounter() == Autocounter::Off {
             hide_cards(&mut msgs);
         }
         Ok(msgs
@@ -741,8 +746,7 @@ impl PlayPhase {
             }
         }
         // Don't redact at the end of the game.
-        let game_ongoing = !self.game_ended_early
-            && (!self.hands.is_empty() || !self.trick.played_cards().is_empty());
+        let game_ongoing = self.ongoing();
         if game_ongoing {
             self.hands.destructively_redact_except_for_players(players);
         }
@@ -754,12 +758,159 @@ impl PlayPhase {
     pub fn reset_requester(&self) -> Option<PlayerID> {
         self.player_requested_reset
     }
+
+    fn ongoing(&self) -> bool {
+        !self.game_ended_early && (!self.hands.is_empty() || !self.trick.played_cards().is_empty())
+    }
+
+    /// The autocounter for a connection that sees the hands of `viewers`:
+    /// the cards in the other hands, plus the kitty unless a viewer was the
+    /// last to exchange it, by effective suit (trump first). Call before redacting.
+    pub fn count_unseen(&mut self, viewers: &[PlayerID], level: Autocounter) {
+        self.unseen = None;
+        let sees_a_hand = self
+            .propagated
+            .players
+            .iter()
+            .any(|p| viewers.contains(&p.id));
+        if level < Autocounter::Medium || !sees_a_hand || !self.ongoing() {
+            return;
+        }
+        let mut cards: Vec<Card> = vec![];
+        for p in &self.propagated.players {
+            if viewers.contains(&p.id) {
+                continue;
+            }
+            if let Some(counts) = self.hands.counts(p.id) {
+                for (card, n) in counts {
+                    cards.extend(std::iter::repeat_n(*card, *n));
+                }
+            }
+        }
+        // Only whoever last exchanged the kitty has seen it (with kitty theft
+        // that need not be the host).
+        if !viewers.contains(&self.exchanger) {
+            cards.extend(self.kitty.iter().copied());
+        }
+        let trump = self.trump;
+        self.unseen = Some(
+            [
+                (EffectiveSuit::Trump, "Trump"),
+                (EffectiveSuit::Spades, "Spades"),
+                (EffectiveSuit::Hearts, "Hearts"),
+                (EffectiveSuit::Clubs, "Clubs"),
+                (EffectiveSuit::Diamonds, "Diamonds"),
+            ]
+            .iter()
+            // The trump suit's own column would always be 0.
+            .filter(|&&(suit, _)| match trump.suit() {
+                Some(Suit::Spades) => suit != EffectiveSuit::Spades,
+                Some(Suit::Hearts) => suit != EffectiveSuit::Hearts,
+                Some(Suit::Clubs) => suit != EffectiveSuit::Clubs,
+                Some(Suit::Diamonds) => suit != EffectiveSuit::Diamonds,
+                None => true,
+            })
+            .map(|&(suit, group)| {
+                let mut in_suit: Vec<Card> = cards
+                    .iter()
+                    .copied()
+                    .filter(|c| trump.effective_suit(*c) == suit)
+                    .collect();
+                in_suit.sort_by(|a, b| trump.compare(*b, *a));
+                UnseenGroup {
+                    group: group.to_string(),
+                    count: in_suit.len(),
+                    cards: if level == Autocounter::High {
+                        in_suit
+                    } else {
+                        vec![]
+                    },
+                }
+            })
+            .collect(),
+        );
+    }
 }
 
 #[cfg(test)]
 mod hide_tests {
     use super::*;
-    use shengji_mechanics::types::cards;
+    use shengji_mechanics::types::{cards, Number};
+
+    /// Four players, A hosts; each holds two cards, the kitty is two more.
+    fn phase() -> (PlayPhase, Vec<PlayerID>) {
+        let mut propagated = PropagatedState::default();
+        let ids: Vec<PlayerID> = ["a", "b", "c", "d"]
+            .iter()
+            .map(|n| propagated.add_player(n.to_string()).unwrap().0)
+            .collect();
+        let trump = Trump::Standard {
+            suit: Suit::Hearts,
+            number: Number::Two,
+        };
+        let mut hands = Hands::new(ids.clone());
+        hands.set_trump(trump);
+        hands.add(ids[0], vec![cards::S_A, cards::H_3]).unwrap();
+        hands.add(ids[1], vec![cards::S_K, cards::C_2]).unwrap();
+        hands.add(ids[2], vec![cards::D_5, cards::D_6]).unwrap();
+        hands.add(ids[3], vec![cards::C_7, Card::BigJoker]).unwrap();
+        let p = PlayPhase::new(
+            propagated,
+            1,
+            GameMode::Tractor,
+            hands,
+            vec![cards::S_3, cards::H_4],
+            trump,
+            ids[0],
+            ids[0],
+            vec![ids[0], ids[2]],
+            vec![],
+            vec![],
+        )
+        .unwrap();
+        (p, ids)
+    }
+
+    fn counts(p: &PlayPhase) -> Vec<(String, usize)> {
+        p.unseen
+            .as_ref()
+            .unwrap()
+            .iter()
+            .map(|g| (g.group.clone(), g.count))
+            .collect()
+    }
+
+    #[test]
+    fn autocounter_counts_the_kitty_for_everyone_but_the_host() {
+        let (mut p, ids) = phase();
+        p.count_unseen(&[ids[0]], Autocounter::Medium);
+        // B, C, D: trump C_2 and the big joker; S_K; C_7; D_5, D_6.
+        assert_eq!(
+            counts(&p),
+            vec![
+                ("Trump".to_string(), 2),
+                ("Spades".to_string(), 1),
+                ("Clubs".to_string(), 1),
+                ("Diamonds".to_string(), 2),
+            ]
+        );
+        assert!(p
+            .unseen
+            .as_ref()
+            .unwrap()
+            .iter()
+            .all(|g| g.cards.is_empty()));
+
+        // C is on the hosting team but did not see the kitty (S_3, H_4).
+        p.count_unseen(&[ids[2]], Autocounter::High);
+        let unseen = p.unseen.clone().unwrap();
+        assert_eq!(unseen[0].count, 4); // H_3, C_2, H_4, big joker
+        assert_eq!(unseen[0].cards[0], Card::BigJoker);
+        assert_eq!(unseen[1].count, 3); // S_A, S_K, S_3
+
+        p.count_unseen(&[ids[2]], Autocounter::Low);
+        assert!(p.unseen.is_none());
+    }
 
     #[test]
     fn hiding_played_cards_also_hides_throws() {

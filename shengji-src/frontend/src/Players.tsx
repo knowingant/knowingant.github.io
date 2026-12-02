@@ -118,7 +118,15 @@ const Players = (props: IProps): JSX.Element => {
 
             return (
               <td key={player.id} className={className}>
-                {descriptor}
+                {/* A hidden bold copy under the name keeps the cell the size
+                    of the bold name, so whose turn it is can't change the
+                    row's height (the cards below bounced during the draw). */}
+                <span className="name-box">
+                  <span>{descriptor}</span>
+                  <span className="bold-width" aria-hidden="true">
+                    {descriptor}
+                  </span>
+                </span>
                 {movable && (
                   <span
                     style={{

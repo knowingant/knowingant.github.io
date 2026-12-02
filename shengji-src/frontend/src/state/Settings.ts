@@ -2,7 +2,7 @@ import { State, combineState } from "../State";
 import {
   booleanLocalStorageState,
   JSONLocalStorageState,
-  nullableNumberLocalStorageState,
+  localStorageState,
   stringLocalStorageState,
 } from "../localStorageState";
 
@@ -103,10 +103,18 @@ const trumpCardIcon: State<string> = stringLocalStorageState(
   DEFAULT_TRUMP_CARD_ICON,
 );
 // Default to the "fast" autodraw speed.
-export const DEFAULT_AUTODRAW_SPEED_MS: number = 10;
-const autodrawSpeedMs: State<number | null> = nullableNumberLocalStorageState(
+export const DEFAULT_AUTODRAW_SPEED_MS: number = 50;
+// "fast" used to be 10 ms; a saved 10 now means the new fast.
+const autodrawSpeedMs: State<number | null> = localStorageState(
   "autodrawSpeedMs",
-  DEFAULT_AUTODRAW_SPEED_MS,
+  (value: any): number | null => {
+    const ms =
+      value != null && !isNaN(value)
+        ? parseInt(value, 10)
+        : DEFAULT_AUTODRAW_SPEED_MS;
+    return ms < DEFAULT_AUTODRAW_SPEED_MS ? DEFAULT_AUTODRAW_SPEED_MS : ms;
+  },
+  (state: number | null) => state,
 );
 const settings: State<Settings> = combineState({
   fourColor,

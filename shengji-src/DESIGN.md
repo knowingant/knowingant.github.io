@@ -273,7 +273,7 @@ hand-watching, state dump, `rated` setting and start votes.
   `shengji_ddz::Match`. Redaction: other hands until the round is over, the
   bottom until play starts, the other farmer's doubling choice until both
   have chosen. A spectator who watches (`Shadow`) gets all three hands, and
-  `WatchHand` lists them above the table, where Tractor's watched hand goes.
+  `WatchHand` lists them below the table, where Tractor's watched hand goes.
   Hands and plays are ordered lowest card first. Settings are `PropagatedState.ddz` (`Action::SetDdzSettings`,
   lobby only). `StartGame` needs exactly three players and all their votes.
 - **Actions**: `{"Ddz": {"Bid": n}}`, `{"Ddz": {"Double": bool}}`,
@@ -364,7 +364,21 @@ a round starts at `StartingGame`, `DdzMatchStarted` or `DdzNextRound`). Between
 rounds the chat shows "Export round", which downloads the round's lines as text.
 A `ScoreSituation` line (ranks in Tractor, match points in Fight the Landlord)
 is posted when a game starts. `UserMessage::ShadowAll` lets a spectator watch
-every player's hand in any room type.
+every player's hand in any room type. In a 1v1 room, watching a player
+watches both of their seats.
+
+**Autocounter** (`PropagatedState.autocounter`, `Action::SetAutocounter`,
+replacing `hide_played_cards`, which old rooms still read as `Off`): `Off`
+hides played cards in the chat, `Low` shows them, `Medium` adds `unseen` to
+the Play / Ddz phase, a list of `UnseenGroup {group, count, cards}` (Tractor:
+by effective suit, trump first, the trump suit's own column left out; Fight
+the Landlord: by rank, jokers together), and `High` fills in `cards`. It is
+computed per connection while redacting (`GameState::for_players_counting`):
+the cards in the other hands, plus the Tractor kitty for everyone but whoever
+last exchanged it, plus the Fight the Landlord bottom while bidding. A
+spectator who watches gets `High` whatever the room's setting, counted for
+the player picked (`shengji_handler::view_for`). The client shows it under
+the hand (`Autocounter.tsx`).
 
 ## 1v1 rooms (backend)
 

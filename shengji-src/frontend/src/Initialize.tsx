@@ -24,6 +24,7 @@ import { firstToRankOf, isRated, roundsFinishedOf } from "./RatedBanner";
 
 import Header from "./Header";
 import Players from "./Players";
+import { AutocounterSelect } from "./Autocounter";
 import { GameScoringSettings } from "./ScoringSettings";
 
 import type { JSX } from "react";
@@ -45,7 +46,6 @@ interface IDifficultyProps {
   setAdvancementPolicy: (v: React.ChangeEvent<HTMLSelectElement>) => void;
   setMaxRank: (v: React.ChangeEvent<HTMLSelectElement>) => void;
   setHideLandlordsPoints: (v: React.ChangeEvent<HTMLSelectElement>) => void;
-  setHidePlayedCards: (v: React.ChangeEvent<HTMLSelectElement>) => void;
   setKittyPenalty: (v: React.ChangeEvent<HTMLSelectElement>) => void;
   setThrowPenalty: (v: React.ChangeEvent<HTMLSelectElement>) => void;
   setPlayTakebackPolicy: (v: React.ChangeEvent<HTMLSelectElement>) => void;
@@ -141,16 +141,7 @@ const DifficultySettings = (props: IDifficultyProps): JSX.Element => {
         </label>
       </div>
       <div>
-        <label>
-          Played card visibility (in chat):{" "}
-          <select
-            value={props.state.propagated.hide_played_cards ? "hide" : "show"}
-            onChange={props.setHidePlayedCards}
-          >
-            <option value="show">Show played cards in chat</option>
-            <option value="hide">Hide played cards in chat</option>
-          </select>
-        </label>
+        <AutocounterSelect propagated={props.state.propagated} />
       </div>
       <div>
         <label>
@@ -880,13 +871,6 @@ const Initialize = (props: IProps): JSX.Element => {
     send({ Action: { SetHideLandlordsPoints: evt.target.value === "hide" } });
   };
 
-  const setHidePlayedCards = (
-    evt: React.ChangeEvent<HTMLSelectElement>,
-  ): void => {
-    evt.preventDefault();
-    send({ Action: { SetHidePlayedCards: evt.target.value === "hide" } });
-  };
-
   const setRated = (evt: React.ChangeEvent<HTMLSelectElement>): void => {
     evt.preventDefault();
     send({ Action: { SetRated: evt.target.value === "yes" } });
@@ -1094,7 +1078,14 @@ const Initialize = (props: IProps): JSX.Element => {
             });
             break;
           case "hide_played_cards":
-            send({ Action: { SetHidePlayedCards: value } });
+            if (value === true) {
+              send({ Action: { SetHidePlayedCards: value } });
+            }
+            break;
+          case "autocounter":
+            if (gameSettings.hide_played_cards !== true) {
+              send({ Action: { SetAutocounter: value } });
+            }
             break;
           case "advancement_policy":
             send({
@@ -1578,7 +1569,6 @@ const Initialize = (props: IProps): JSX.Element => {
           setAdvancementPolicy={setAdvancementPolicy}
           setMaxRank={setMaxRank}
           setHideLandlordsPoints={setHideLandlordsPoints}
-          setHidePlayedCards={setHidePlayedCards}
           setKittyPenalty={setKittyPenalty}
           setThrowPenalty={setThrowPenalty}
           setPlayTakebackPolicy={setPlayTakebackPolicy}

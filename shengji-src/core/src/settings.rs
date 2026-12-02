@@ -184,6 +184,34 @@ pub enum KittyTheftPolicy {
 
 shengji_mechanics::impl_slog_value!(KittyTheftPolicy);
 
+/// How much the room helps players count cards: `Off` hides played cards
+/// in the chat, `Low` shows them, `Medium` also shows how many cards of each
+/// suit (each rank in Fight the Landlord) are still unseen, `High` also shows
+/// which ones.
+#[derive(
+    Debug, Copy, Clone, Eq, PartialEq, PartialOrd, Ord, Serialize, Deserialize, JsonSchema, Default,
+)]
+pub enum Autocounter {
+    Off,
+    #[default]
+    Low,
+    Medium,
+    High,
+}
+
+shengji_mechanics::impl_slog_value!(Autocounter);
+
+/// Cards of one suit (Tractor; `Trump` is the trump suit) or one rank (Fight
+/// the Landlord) that the viewer has not seen: in no hand they can see, not
+/// played, and not in a kitty they can see. `cards` is empty unless the
+/// room's autocounter is `High`.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, PartialEq, Eq)]
+pub struct UnseenGroup {
+    pub group: String,
+    pub count: usize,
+    pub cards: Vec<shengji_mechanics::types::Card>,
+}
+
 #[derive(Debug, Copy, Clone, Eq, PartialEq, Serialize, Deserialize, JsonSchema, Default)]
 pub enum GameShadowingPolicy {
     #[default]
@@ -330,8 +358,11 @@ pub struct PropagatedState {
     pub(crate) kitty_penalty: KittyPenalty,
     #[serde(default)]
     pub(crate) throw_penalty: ThrowPenalty,
+    /// Old rooms: `true` means `Autocounter::Off` (see `autocounter()`).
     #[serde(default)]
     pub(crate) hide_played_cards: bool,
+    #[serde(default)]
+    pub(crate) autocounter: Autocounter,
     #[serde(default)]
     pub(crate) kitty_bid_policy: KittyBidPolicy,
     #[serde(default)]
@@ -425,6 +456,7 @@ impl Default for PropagatedState {
             kitty_penalty: KittyPenalty::default(),
             throw_penalty: ThrowPenalty::default(),
             hide_played_cards: false,
+            autocounter: Autocounter::default(),
             kitty_bid_policy: KittyBidPolicy::default(),
             kitty_theft_policy: KittyTheftPolicy::default(),
             trick_draw_policy: TrickDrawPolicy::default(),
@@ -972,10 +1004,25 @@ impl PropagatedState {
     }
 
     pub fn hide_played_cards(&mut self, should_hide: bool) -> Result<MessageVariant, Error> {
-        self.hide_played_cards = should_hide;
-        Ok(MessageVariant::SetCardVisibility {
-            visible: !should_hide,
+        self.set_autocounter(if should_hide {
+            Autocounter::Off
+        } else {
+            Autocounter::Low
         })
+    }
+
+    pub fn set_autocounter(&mut self, level: Autocounter) -> Result<MessageVariant, Error> {
+        self.hide_played_cards = level == Autocounter::Off;
+        self.autocounter = level;
+        Ok(MessageVariant::AutocounterSet { level })
+    }
+
+    pub fn autocounter(&self) -> Autocounter {
+        if self.hide_played_cards {
+            Autocounter::Off
+        } else {
+            self.autocounter
+        }
     }
 
     pub fn set_throw_penalty(

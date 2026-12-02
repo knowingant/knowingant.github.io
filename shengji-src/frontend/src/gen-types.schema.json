@@ -294,6 +294,16 @@
         },
         {
           "type": "object",
+          "required": ["SetAutocounter"],
+          "properties": {
+            "SetAutocounter": {
+              "$ref": "#/definitions/Autocounter"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
           "required": ["ReorderPlayers"],
           "properties": {
             "ReorderPlayers": {
@@ -708,6 +718,11 @@
     "AdvancementPolicy": {
       "type": "string",
       "enum": ["Unrestricted", "FullyUnrestricted", "DefendPoints"]
+    },
+    "Autocounter": {
+      "description": "How much the room helps players count cards: `Off` hides played cards in the chat, `Low` shows them, `Medium` also shows how many cards of each suit (each rank in Fight the Landlord) are still unseen, `High` also shows which ones.",
+      "type": "string",
+      "enum": ["Off", "Low", "Medium", "High"]
     },
     "BackToTwoSetting": {
       "type": "string",
@@ -1145,6 +1160,13 @@
         },
         "propagated": {
           "$ref": "#/definitions/PropagatedState"
+        },
+        "unseen": {
+          "description": "See `PlayPhase::unseen`.",
+          "type": ["array", "null"],
+          "items": {
+            "$ref": "#/definitions/UnseenGroup"
+          }
         }
       }
     },
@@ -3074,6 +3096,19 @@
         },
         {
           "type": "object",
+          "required": ["level", "type"],
+          "properties": {
+            "level": {
+              "$ref": "#/definitions/Autocounter"
+            },
+            "type": {
+              "type": "string",
+              "enum": ["AutocounterSet"]
+            }
+          }
+        },
+        {
+          "type": "object",
           "required": ["type"],
           "properties": {
             "landlord": {
@@ -4002,6 +4037,13 @@
         },
         "trump": {
           "$ref": "#/definitions/Trump"
+        },
+        "unseen": {
+          "description": "Set only in a state redacted for a viewer, when the autocounter is at least `Medium`: see `count_unseen`.",
+          "type": ["array", "null"],
+          "items": {
+            "$ref": "#/definitions/UnseenGroup"
+          }
         }
       }
     },
@@ -4106,6 +4148,14 @@
           "allOf": [
             {
               "$ref": "#/definitions/AdvancementPolicy"
+            }
+          ]
+        },
+        "autocounter": {
+          "default": "Low",
+          "allOf": [
+            {
+              "$ref": "#/definitions/Autocounter"
             }
           ]
         },
@@ -4240,6 +4290,7 @@
           "type": "boolean"
         },
         "hide_played_cards": {
+          "description": "Old rooms: `true` means `Autocounter::Off` (see `autocounter()`).",
           "default": false,
           "type": "boolean"
         },
@@ -4796,6 +4847,27 @@
             "format": "uint",
             "minimum": 0.0
           }
+        }
+      }
+    },
+    "UnseenGroup": {
+      "description": "Cards of one suit (Tractor; `Trump` is the trump suit) or one rank (Fight the Landlord) that the viewer has not seen: in no hand they can see, not played, and not in a kitty they can see. `cards` is empty unless the room's autocounter is `High`.",
+      "type": "object",
+      "required": ["cards", "count", "group"],
+      "properties": {
+        "cards": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Card"
+          }
+        },
+        "count": {
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0.0
+        },
+        "group": {
+          "type": "string"
         }
       }
     }
