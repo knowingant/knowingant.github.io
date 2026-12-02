@@ -1,6 +1,7 @@
 import * as React from "react";
 import ChatInput from "./ChatInput";
 import ChatMessage, { Message } from "./ChatMessage";
+import { exportHtml, exportPlain } from "./chatExport";
 import { chatFilterRegex, visibleChat } from "./chatFilter";
 import { WebsocketContext } from "./WebsocketProvider";
 import { AppStateContext, SettingsContext } from "./AppStateProvider";
@@ -26,10 +27,27 @@ const lastRound = (messages: Message[]): Message[] | null => {
   return start < 0 ? null : messages.slice(start);
 };
 
-const exportRound = (messages: Message[]): void => {
-  const text = messages
-    .map((m) => `${m.from_game ? "GAME" : m.from}: ${m.message}`)
-    .join("\n");
+const exportRound = (messages: Message[], fourColor: boolean): void => {
+  const lines = messages.map(
+    (m) => `${m.from_game ? "GAME" : m.from}: ${m.message}`,
+  );
+  const text = exportPlain(lines);
+  // Rich copy (suit colours) for pasting into docs and chat apps; the plain
+  // flavour is the same text.
+  try {
+    void navigator.clipboard
+      .write([
+        new ClipboardItem({
+          "text/html": new Blob([exportHtml(lines, fourColor)], {
+            type: "text/html",
+          }),
+          "text/plain": new Blob([text], { type: "text/plain" }),
+        }),
+      ])
+      .catch(() => undefined);
+  } catch {
+    // Clipboard unavailable: the download below still works.
+  }
   const url = URL.createObjectURL(
     new Blob([text + "\n"], { type: "text/plain" }),
   );
@@ -101,7 +119,7 @@ const Chat = (props: IProps): JSX.Element => {
             <button
               type="button"
               className="normal"
-              onClick={() => exportRound(finished)}
+              onClick={() => exportRound(finished, settings.fourColor)}
             >
               Export round
             </button>

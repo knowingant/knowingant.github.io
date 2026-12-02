@@ -446,7 +446,269 @@ var WasmOrRpcProvider = function (props) {
 
 /***/ }),
 
-/***/ 1038:
+/***/ 2895:
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   L9: () => (/* binding */ explainScoringCache),
+/* harmony export */   O3: () => (/* binding */ getExplainScoringKey),
+/* harmony export */   PU: () => (/* binding */ cardInfoCache),
+/* harmony export */   bM: () => (/* binding */ prefillExplainScoringCache),
+/* harmony export */   i7: () => (/* binding */ getPrefillPromise),
+/* harmony export */   j9: () => (/* binding */ prefillCardInfoCache),
+/* harmony export */   us: () => (/* binding */ getTrumpKey)
+/* harmony export */ });
+/* unused harmony exports isPrefillInProgress, markPrefillStarted */
+/* harmony import */ var _preloadedCards__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(7236);
+var __awaiter = (undefined && undefined.__awaiter) || function (thisArg, _arguments, P, generator) {
+    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
+    return new (P || (P = Promise))(function (resolve, reject) {
+        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
+        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
+        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
+        step((generator = generator.apply(thisArg, _arguments || [])).next());
+    });
+};
+var __generator = (undefined && undefined.__generator) || function (thisArg, body) {
+    var _ = { label: 0, sent: function() { if (t[0] & 1) throw t[1]; return t[1]; }, trys: [], ops: [] }, f, y, t, g = Object.create((typeof Iterator === "function" ? Iterator : Object).prototype);
+    return g.next = verb(0), g["throw"] = verb(1), g["return"] = verb(2), typeof Symbol === "function" && (g[Symbol.iterator] = function() { return this; }), g;
+    function verb(n) { return function (v) { return step([n, v]); }; }
+    function step(op) {
+        if (f) throw new TypeError("Generator is already executing.");
+        while (g && (g = 0, op[0] && (_ = 0)), _) try {
+            if (f = 1, y && (t = op[0] & 2 ? y["return"] : op[0] ? y["throw"] || ((t = y["return"]) && t.call(y), 0) : y.next) && !(t = t.call(y, op[1])).done) return t;
+            if (y = 0, t) op = [op[0] & 2, t.value];
+            switch (op[0]) {
+                case 0: case 1: t = op; break;
+                case 4: _.label++; return { value: op[1], done: false };
+                case 5: _.label++; y = op[1]; op = [0]; continue;
+                case 7: op = _.ops.pop(); _.trys.pop(); continue;
+                default:
+                    if (!(t = _.trys, t = t.length > 0 && t[t.length - 1]) && (op[0] === 6 || op[0] === 2)) { _ = 0; continue; }
+                    if (op[0] === 3 && (!t || (op[1] > t[0] && op[1] < t[3]))) { _.label = op[1]; break; }
+                    if (op[0] === 6 && _.label < t[1]) { _.label = t[1]; t = op; break; }
+                    if (t && _.label < t[2]) { _.label = t[2]; _.ops.push(op); break; }
+                    if (t[2]) _.ops.pop();
+                    _.trys.pop(); continue;
+            }
+            op = body.call(thisArg, _);
+        } catch (e) { op = [6, e]; y = 0; } finally { f = t = 0; }
+        if (op[0] & 5) throw op[1]; return { value: op[0] ? op[1] : void 0, done: true };
+    }
+};
+
+// Cache for card info to avoid repeated async calls
+var cardInfoCache = {};
+// Cache for explainScoring results
+var explainScoringCache = {};
+// Track which trumps are currently being prefilled to avoid duplicate requests
+var prefillInProgressMap = {};
+function isPrefillInProgress(trump) {
+    var trumpKey = getTrumpKey(trump);
+    return (prefillInProgressMap[trumpKey] !== undefined &&
+        prefillInProgressMap[trumpKey] !== null);
+}
+function markPrefillStarted(trump, promise) {
+    var trumpKey = getTrumpKey(trump);
+    prefillInProgressMap[trumpKey] = promise;
+}
+function markPrefillCompleted(trump) {
+    var trumpKey = getTrumpKey(trump);
+    delete prefillInProgressMap[trumpKey];
+}
+function getPrefillPromise(trump) {
+    var trumpKey = getTrumpKey(trump);
+    return prefillInProgressMap[trumpKey] || null;
+}
+// Helper to create a stable cache key from trump
+var getTrumpKey = function (trump) {
+    if ("Standard" in trump) {
+        return "std_".concat(trump.Standard.suit, "_").concat(trump.Standard.number);
+    }
+    else if ("NoTrump" in trump) {
+        return "nt_".concat(trump.NoTrump.number || "none");
+    }
+    return "unknown";
+};
+// Prefill card info cache for all cards with a given trump using batch API
+var prefillCardInfoCache = function (engine, trump) { return __awaiter(void 0, void 0, void 0, function () {
+    var trumpKey, existingPromise, prefillPromise;
+    return __generator(this, function (_a) {
+        trumpKey = getTrumpKey(trump);
+        existingPromise = getPrefillPromise(trump);
+        if (existingPromise) {
+            // Prefill already in progress for this trump, return existing promise
+            return [2 /*return*/, existingPromise];
+        }
+        prefillPromise = (function () { return __awaiter(void 0, void 0, void 0, function () {
+            var requestsToMake, _i, preloadedCards_1, cardInfo, cacheKey, unknownCacheKey, batchResponse, error_1, _loop_1, _a, requestsToMake_1, _b, card, cacheKey;
+            return __generator(this, function (_c) {
+                switch (_c.label) {
+                    case 0:
+                        requestsToMake = [];
+                        // Get all unique card values from preloadedCards
+                        for (_i = 0, preloadedCards_1 = _preloadedCards__WEBPACK_IMPORTED_MODULE_0__/* ["default"] */ .A; _i < preloadedCards_1.length; _i++) {
+                            cardInfo = preloadedCards_1[_i];
+                            cacheKey = "".concat(cardInfo.value, "_").concat(trumpKey);
+                            // Skip if already cached
+                            if (cacheKey in cardInfoCache) {
+                                continue;
+                            }
+                            requestsToMake.push({ card: cardInfo.value, cacheKey: cacheKey });
+                        }
+                        unknownCacheKey = "\uD83C\uDCA0_".concat(trumpKey);
+                        if (!(unknownCacheKey in cardInfoCache)) {
+                            requestsToMake.push({ card: "🂠", cacheKey: unknownCacheKey });
+                        }
+                        // If nothing to fetch, return early
+                        if (requestsToMake.length === 0) {
+                            // Card info cache already filled for this trump
+                            return [2 /*return*/];
+                        }
+                        _c.label = 1;
+                    case 1:
+                        _c.trys.push([1, 3, , 4]);
+                        return [4 /*yield*/, engine.batchGetCardInfo({
+                                requests: requestsToMake.map(function (r) { return ({
+                                    card: r.card,
+                                    trump: trump,
+                                }); }),
+                            })];
+                    case 2:
+                        batchResponse = _c.sent();
+                        // Process batch response
+                        // Validate response structure
+                        if (!batchResponse ||
+                            !batchResponse.results ||
+                            !Array.isArray(batchResponse.results)) {
+                            throw new Error("Invalid batch response structure: ".concat(JSON.stringify(batchResponse)));
+                        }
+                        if (batchResponse.results.length !== requestsToMake.length) {
+                            console.warn("Response length mismatch: expected ".concat(requestsToMake.length, ", got ").concat(batchResponse.results.length));
+                        }
+                        // Store results in cache
+                        batchResponse.results.forEach(function (info, index) {
+                            if (index >= requestsToMake.length) {
+                                console.warn("Skipping extra response at index ".concat(index));
+                                return;
+                            }
+                            var cacheKey = requestsToMake[index].cacheKey;
+                            cardInfoCache[cacheKey] = info;
+                        });
+                        return [3 /*break*/, 4];
+                    case 3:
+                        error_1 = _c.sent();
+                        console.error("❌ Error batch fetching card info:", error_1);
+                        console.error("Error details:", error_1 instanceof Error ? error_1.stack : error_1);
+                        _loop_1 = function (card, cacheKey) {
+                            var cardData = _preloadedCards__WEBPACK_IMPORTED_MODULE_0__/* ["default"] */ .A.find(function (c) { return c.value === card; });
+                            cardInfoCache[cacheKey] = {
+                                suit: null,
+                                effective_suit: "Unknown",
+                                value: card,
+                                display_value: (cardData === null || cardData === void 0 ? void 0 : cardData.display_value) || card,
+                                typ: (cardData === null || cardData === void 0 ? void 0 : cardData.typ) || "unknown",
+                                number: (cardData === null || cardData === void 0 ? void 0 : cardData.number) || null,
+                                points: (cardData === null || cardData === void 0 ? void 0 : cardData.points) || 0,
+                            };
+                        };
+                        // Fallback to individual requests or static data
+                        for (_a = 0, requestsToMake_1 = requestsToMake; _a < requestsToMake_1.length; _a++) {
+                            _b = requestsToMake_1[_a], card = _b.card, cacheKey = _b.cacheKey;
+                            _loop_1(card, cacheKey);
+                        }
+                        return [3 /*break*/, 4];
+                    case 4: return [2 /*return*/];
+                }
+            });
+        }); })();
+        // Store the promise and set up cleanup
+        markPrefillStarted(trump, prefillPromise);
+        // Clear the in-progress flag when done
+        prefillPromise.finally(function () {
+            markPrefillCompleted(trump);
+        });
+        return [2 /*return*/, prefillPromise];
+    });
+}); };
+// Create a cache key for explainScoring requests
+var getExplainScoringKey = function (params, smallerLandlordTeamSize, decks) {
+    // Create a stable key based on the request parameters
+    return JSON.stringify({
+        params: params,
+        smallerLandlordTeamSize: smallerLandlordTeamSize,
+        deckCount: decks.length,
+        // We assume deck configuration is the same for a given count
+    });
+};
+// Prefill explainScoring cache
+var prefillExplainScoringCache = function (engine, params, decks) { return __awaiter(void 0, void 0, void 0, function () {
+    var promises, _loop_2, _i, _a, smallerTeamSize;
+    return __generator(this, function (_b) {
+        switch (_b.label) {
+            case 0:
+                promises = [];
+                _loop_2 = function (smallerTeamSize) {
+                    var cacheKey = getExplainScoringKey(params, smallerTeamSize, decks);
+                    if (cacheKey in explainScoringCache) {
+                        return "continue";
+                    }
+                    var promise = engine
+                        .explainScoring({
+                        params: params,
+                        smaller_landlord_team_size: smallerTeamSize,
+                        decks: decks,
+                    })
+                        .then(function (result) {
+                        explainScoringCache[cacheKey] = result;
+                    })
+                        .catch(function (error) {
+                        console.error("Error prefilling explainScoring cache:", error);
+                        // Fallback to empty result
+                        explainScoringCache[cacheKey] = {
+                            results: [],
+                            step_size: 10,
+                            total_points: 100,
+                        };
+                    });
+                    promises.push(promise);
+                };
+                // Prefill both regular and bonus scoring
+                for (_i = 0, _a = [false, true]; _i < _a.length; _i++) {
+                    smallerTeamSize = _a[_i];
+                    _loop_2(smallerTeamSize);
+                }
+                return [4 /*yield*/, Promise.all(promises)];
+            case 1:
+                _b.sent();
+                return [2 /*return*/];
+        }
+    });
+}); };
+
+
+/***/ }),
+
+/***/ 3701:
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   A: () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* unused harmony export WasmContext */
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(6540);
+
+var WasmContext = react__WEBPACK_IMPORTED_MODULE_0__.createContext({
+    decodeWireFormat: function (_) {
+        throw new Error("cannot decode wire format");
+    },
+});
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (WasmContext);
+
+
+/***/ }),
+
+/***/ 3798:
 /***/ ((__unused_webpack_module, __unused_webpack___webpack_exports__, __webpack_require__) => {
 
 
@@ -6983,7 +7245,107 @@ var ChatMessage = function (props) {
 };
 /* harmony default export */ const src_ChatMessage = (ChatMessage);
 
+;// ./src/chatExport.ts
+var chatExport_assign = (undefined && undefined.__assign) || function () {
+    chatExport_assign = Object.assign || function(t) {
+        for (var s, i = 1, n = arguments.length; i < n; i++) {
+            s = arguments[i];
+            for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p))
+                t[p] = s[p];
+        }
+        return t;
+    };
+    return chatExport_assign.apply(this, arguments);
+};
+
+/// Chat export: card characters become `A♣` text, and the clipboard copy
+/// carries the suit colours too.
+var FILLED = {
+    "♢": "♦",
+    "♡": "♥",
+    "♤": "♠",
+    "♧": "♣",
+};
+var FOUR_COLOR = {
+    "♦": "#1933f9",
+    "♥": "#bb0313",
+    "♠": "#000000",
+    "♣": "#477e1b",
+    LJ: "#000000",
+    BJ: "#bb0313",
+};
+var TWO_COLOR = chatExport_assign(chatExport_assign({}, FOUR_COLOR), { "♦": "#bb0313", "♣": "#000000" });
+var escapeHtml = function (s) {
+    return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+};
+/// Split a line into plain and coloured pieces.
+var pieces = function (line, fourColor) {
+    var _a;
+    var colors = fourColor ? FOUR_COLOR : TWO_COLOR;
+    var out = [];
+    var push = function (text, color) {
+        var last = out[out.length - 1];
+        if (last !== undefined && last.color === color) {
+            last.text += text;
+        }
+        else {
+            out.push({ text: text, color: color });
+        }
+    };
+    for (var _i = 0, _b = Array.from(line); _i < _b.length; _i++) {
+        var ch = _b[_i];
+        var info = cardLookup[ch];
+        if (ch === "🂠") {
+            push("?");
+        }
+        else if (info !== undefined && info.typ === "🃟") {
+            push("LJ", colors.LJ);
+        }
+        else if (info !== undefined && info.typ === "🃏") {
+            push("BJ", colors.BJ);
+        }
+        else if (info !== undefined) {
+            var suit = (_a = FILLED[info.typ]) !== null && _a !== void 0 ? _a : info.typ;
+            push("".concat(info.number).concat(suit), colors[suit]);
+        }
+        else if (ch in FILLED) {
+            push(FILLED[ch], colors[FILLED[ch]]);
+        }
+        else if (ch in colors && ch.length === 1) {
+            push(ch, colors[ch]);
+        }
+        else {
+            push(ch);
+        }
+    }
+    return out;
+};
+var exportPlain = function (lines) {
+    return lines
+        .map(function (l) {
+        return pieces(l, true)
+            .map(function (p) { return p.text; })
+            .join("");
+    })
+        .join("\n");
+};
+var exportHtml = function (lines, fourColor) {
+    var body = lines
+        .map(function (l) {
+        return pieces(l, fourColor)
+            .map(function (p) {
+            return p.color === undefined
+                ? escapeHtml(p.text)
+                : "<span style=\"color:".concat(p.color, "\">").concat(escapeHtml(p.text), "</span>");
+        })
+            .join("");
+    })
+        .join("<br>");
+    return "<div style=\"font-family:monospace\">".concat(body, "</div>");
+};
+
 ;// ./src/Chat.tsx
+
 
 
 
@@ -7004,10 +7366,26 @@ var lastRound = function (messages) {
     });
     return start < 0 ? null : messages.slice(start);
 };
-var exportRound = function (messages) {
-    var text = messages
-        .map(function (m) { return "".concat(m.from_game ? "GAME" : m.from, ": ").concat(m.message); })
-        .join("\n");
+var exportRound = function (messages, fourColor) {
+    var lines = messages.map(function (m) { return "".concat(m.from_game ? "GAME" : m.from, ": ").concat(m.message); });
+    var text = exportPlain(lines);
+    // Rich copy (suit colours) for pasting into docs and chat apps; the plain
+    // flavour is the same text.
+    try {
+        void navigator.clipboard
+            .write([
+            new ClipboardItem({
+                "text/html": new Blob([exportHtml(lines, fourColor)], {
+                    type: "text/html",
+                }),
+                "text/plain": new Blob([text], { type: "text/plain" }),
+            }),
+        ])
+            .catch(function () { return undefined; });
+    }
+    catch (_a) {
+        // Clipboard unavailable: the download below still works.
+    }
     var url = URL.createObjectURL(new Blob([text + "\n"], { type: "text/plain" }));
     var a = document.createElement("a");
     a.href = url;
@@ -7054,7 +7432,7 @@ var Chat = function (props) {
                     item.blocked === 1 ? "" : "s")) : (react.createElement(src_ChatMessage, { message: item.message, key: item.index }));
             }),
             react.createElement("div", { className: "chat-anchor", ref: anchor })),
-        finished !== null ? (react.createElement("button", { type: "button", className: "normal", onClick: function () { return exportRound(finished); } }, "Export round")) : null,
+        finished !== null ? (react.createElement("button", { type: "button", className: "normal", onClick: function () { return exportRound(finished, settings.fourColor); } }, "Export round")) : null,
         react.createElement(src_ChatInput, { onSubmit: handleSubmit })))));
 };
 /* harmony default export */ const src_Chat = (Chat);
@@ -9563,268 +9941,6 @@ bootstrap();
 
 /***/ }),
 
-/***/ 2895:
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
-
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   L9: () => (/* binding */ explainScoringCache),
-/* harmony export */   O3: () => (/* binding */ getExplainScoringKey),
-/* harmony export */   PU: () => (/* binding */ cardInfoCache),
-/* harmony export */   bM: () => (/* binding */ prefillExplainScoringCache),
-/* harmony export */   i7: () => (/* binding */ getPrefillPromise),
-/* harmony export */   j9: () => (/* binding */ prefillCardInfoCache),
-/* harmony export */   us: () => (/* binding */ getTrumpKey)
-/* harmony export */ });
-/* unused harmony exports isPrefillInProgress, markPrefillStarted */
-/* harmony import */ var _preloadedCards__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(7236);
-var __awaiter = (undefined && undefined.__awaiter) || function (thisArg, _arguments, P, generator) {
-    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
-};
-var __generator = (undefined && undefined.__generator) || function (thisArg, body) {
-    var _ = { label: 0, sent: function() { if (t[0] & 1) throw t[1]; return t[1]; }, trys: [], ops: [] }, f, y, t, g = Object.create((typeof Iterator === "function" ? Iterator : Object).prototype);
-    return g.next = verb(0), g["throw"] = verb(1), g["return"] = verb(2), typeof Symbol === "function" && (g[Symbol.iterator] = function() { return this; }), g;
-    function verb(n) { return function (v) { return step([n, v]); }; }
-    function step(op) {
-        if (f) throw new TypeError("Generator is already executing.");
-        while (g && (g = 0, op[0] && (_ = 0)), _) try {
-            if (f = 1, y && (t = op[0] & 2 ? y["return"] : op[0] ? y["throw"] || ((t = y["return"]) && t.call(y), 0) : y.next) && !(t = t.call(y, op[1])).done) return t;
-            if (y = 0, t) op = [op[0] & 2, t.value];
-            switch (op[0]) {
-                case 0: case 1: t = op; break;
-                case 4: _.label++; return { value: op[1], done: false };
-                case 5: _.label++; y = op[1]; op = [0]; continue;
-                case 7: op = _.ops.pop(); _.trys.pop(); continue;
-                default:
-                    if (!(t = _.trys, t = t.length > 0 && t[t.length - 1]) && (op[0] === 6 || op[0] === 2)) { _ = 0; continue; }
-                    if (op[0] === 3 && (!t || (op[1] > t[0] && op[1] < t[3]))) { _.label = op[1]; break; }
-                    if (op[0] === 6 && _.label < t[1]) { _.label = t[1]; t = op; break; }
-                    if (t && _.label < t[2]) { _.label = t[2]; _.ops.push(op); break; }
-                    if (t[2]) _.ops.pop();
-                    _.trys.pop(); continue;
-            }
-            op = body.call(thisArg, _);
-        } catch (e) { op = [6, e]; y = 0; } finally { f = t = 0; }
-        if (op[0] & 5) throw op[1]; return { value: op[0] ? op[1] : void 0, done: true };
-    }
-};
-
-// Cache for card info to avoid repeated async calls
-var cardInfoCache = {};
-// Cache for explainScoring results
-var explainScoringCache = {};
-// Track which trumps are currently being prefilled to avoid duplicate requests
-var prefillInProgressMap = {};
-function isPrefillInProgress(trump) {
-    var trumpKey = getTrumpKey(trump);
-    return (prefillInProgressMap[trumpKey] !== undefined &&
-        prefillInProgressMap[trumpKey] !== null);
-}
-function markPrefillStarted(trump, promise) {
-    var trumpKey = getTrumpKey(trump);
-    prefillInProgressMap[trumpKey] = promise;
-}
-function markPrefillCompleted(trump) {
-    var trumpKey = getTrumpKey(trump);
-    delete prefillInProgressMap[trumpKey];
-}
-function getPrefillPromise(trump) {
-    var trumpKey = getTrumpKey(trump);
-    return prefillInProgressMap[trumpKey] || null;
-}
-// Helper to create a stable cache key from trump
-var getTrumpKey = function (trump) {
-    if ("Standard" in trump) {
-        return "std_".concat(trump.Standard.suit, "_").concat(trump.Standard.number);
-    }
-    else if ("NoTrump" in trump) {
-        return "nt_".concat(trump.NoTrump.number || "none");
-    }
-    return "unknown";
-};
-// Prefill card info cache for all cards with a given trump using batch API
-var prefillCardInfoCache = function (engine, trump) { return __awaiter(void 0, void 0, void 0, function () {
-    var trumpKey, existingPromise, prefillPromise;
-    return __generator(this, function (_a) {
-        trumpKey = getTrumpKey(trump);
-        existingPromise = getPrefillPromise(trump);
-        if (existingPromise) {
-            // Prefill already in progress for this trump, return existing promise
-            return [2 /*return*/, existingPromise];
-        }
-        prefillPromise = (function () { return __awaiter(void 0, void 0, void 0, function () {
-            var requestsToMake, _i, preloadedCards_1, cardInfo, cacheKey, unknownCacheKey, batchResponse, error_1, _loop_1, _a, requestsToMake_1, _b, card, cacheKey;
-            return __generator(this, function (_c) {
-                switch (_c.label) {
-                    case 0:
-                        requestsToMake = [];
-                        // Get all unique card values from preloadedCards
-                        for (_i = 0, preloadedCards_1 = _preloadedCards__WEBPACK_IMPORTED_MODULE_0__/* ["default"] */ .A; _i < preloadedCards_1.length; _i++) {
-                            cardInfo = preloadedCards_1[_i];
-                            cacheKey = "".concat(cardInfo.value, "_").concat(trumpKey);
-                            // Skip if already cached
-                            if (cacheKey in cardInfoCache) {
-                                continue;
-                            }
-                            requestsToMake.push({ card: cardInfo.value, cacheKey: cacheKey });
-                        }
-                        unknownCacheKey = "\uD83C\uDCA0_".concat(trumpKey);
-                        if (!(unknownCacheKey in cardInfoCache)) {
-                            requestsToMake.push({ card: "🂠", cacheKey: unknownCacheKey });
-                        }
-                        // If nothing to fetch, return early
-                        if (requestsToMake.length === 0) {
-                            // Card info cache already filled for this trump
-                            return [2 /*return*/];
-                        }
-                        _c.label = 1;
-                    case 1:
-                        _c.trys.push([1, 3, , 4]);
-                        return [4 /*yield*/, engine.batchGetCardInfo({
-                                requests: requestsToMake.map(function (r) { return ({
-                                    card: r.card,
-                                    trump: trump,
-                                }); }),
-                            })];
-                    case 2:
-                        batchResponse = _c.sent();
-                        // Process batch response
-                        // Validate response structure
-                        if (!batchResponse ||
-                            !batchResponse.results ||
-                            !Array.isArray(batchResponse.results)) {
-                            throw new Error("Invalid batch response structure: ".concat(JSON.stringify(batchResponse)));
-                        }
-                        if (batchResponse.results.length !== requestsToMake.length) {
-                            console.warn("Response length mismatch: expected ".concat(requestsToMake.length, ", got ").concat(batchResponse.results.length));
-                        }
-                        // Store results in cache
-                        batchResponse.results.forEach(function (info, index) {
-                            if (index >= requestsToMake.length) {
-                                console.warn("Skipping extra response at index ".concat(index));
-                                return;
-                            }
-                            var cacheKey = requestsToMake[index].cacheKey;
-                            cardInfoCache[cacheKey] = info;
-                        });
-                        return [3 /*break*/, 4];
-                    case 3:
-                        error_1 = _c.sent();
-                        console.error("❌ Error batch fetching card info:", error_1);
-                        console.error("Error details:", error_1 instanceof Error ? error_1.stack : error_1);
-                        _loop_1 = function (card, cacheKey) {
-                            var cardData = _preloadedCards__WEBPACK_IMPORTED_MODULE_0__/* ["default"] */ .A.find(function (c) { return c.value === card; });
-                            cardInfoCache[cacheKey] = {
-                                suit: null,
-                                effective_suit: "Unknown",
-                                value: card,
-                                display_value: (cardData === null || cardData === void 0 ? void 0 : cardData.display_value) || card,
-                                typ: (cardData === null || cardData === void 0 ? void 0 : cardData.typ) || "unknown",
-                                number: (cardData === null || cardData === void 0 ? void 0 : cardData.number) || null,
-                                points: (cardData === null || cardData === void 0 ? void 0 : cardData.points) || 0,
-                            };
-                        };
-                        // Fallback to individual requests or static data
-                        for (_a = 0, requestsToMake_1 = requestsToMake; _a < requestsToMake_1.length; _a++) {
-                            _b = requestsToMake_1[_a], card = _b.card, cacheKey = _b.cacheKey;
-                            _loop_1(card, cacheKey);
-                        }
-                        return [3 /*break*/, 4];
-                    case 4: return [2 /*return*/];
-                }
-            });
-        }); })();
-        // Store the promise and set up cleanup
-        markPrefillStarted(trump, prefillPromise);
-        // Clear the in-progress flag when done
-        prefillPromise.finally(function () {
-            markPrefillCompleted(trump);
-        });
-        return [2 /*return*/, prefillPromise];
-    });
-}); };
-// Create a cache key for explainScoring requests
-var getExplainScoringKey = function (params, smallerLandlordTeamSize, decks) {
-    // Create a stable key based on the request parameters
-    return JSON.stringify({
-        params: params,
-        smallerLandlordTeamSize: smallerLandlordTeamSize,
-        deckCount: decks.length,
-        // We assume deck configuration is the same for a given count
-    });
-};
-// Prefill explainScoring cache
-var prefillExplainScoringCache = function (engine, params, decks) { return __awaiter(void 0, void 0, void 0, function () {
-    var promises, _loop_2, _i, _a, smallerTeamSize;
-    return __generator(this, function (_b) {
-        switch (_b.label) {
-            case 0:
-                promises = [];
-                _loop_2 = function (smallerTeamSize) {
-                    var cacheKey = getExplainScoringKey(params, smallerTeamSize, decks);
-                    if (cacheKey in explainScoringCache) {
-                        return "continue";
-                    }
-                    var promise = engine
-                        .explainScoring({
-                        params: params,
-                        smaller_landlord_team_size: smallerTeamSize,
-                        decks: decks,
-                    })
-                        .then(function (result) {
-                        explainScoringCache[cacheKey] = result;
-                    })
-                        .catch(function (error) {
-                        console.error("Error prefilling explainScoring cache:", error);
-                        // Fallback to empty result
-                        explainScoringCache[cacheKey] = {
-                            results: [],
-                            step_size: 10,
-                            total_points: 100,
-                        };
-                    });
-                    promises.push(promise);
-                };
-                // Prefill both regular and bonus scoring
-                for (_i = 0, _a = [false, true]; _i < _a.length; _i++) {
-                    smallerTeamSize = _a[_i];
-                    _loop_2(smallerTeamSize);
-                }
-                return [4 /*yield*/, Promise.all(promises)];
-            case 1:
-                _b.sent();
-                return [2 /*return*/];
-        }
-    });
-}); };
-
-
-/***/ }),
-
-/***/ 3701:
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
-
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   A: () => (__WEBPACK_DEFAULT_EXPORT__)
-/* harmony export */ });
-/* unused harmony export WasmContext */
-/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(6540);
-
-var WasmContext = react__WEBPACK_IMPORTED_MODULE_0__.createContext({
-    decodeWireFormat: function (_) {
-        throw new Error("cannot decode wire format");
-    },
-});
-/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (WasmContext);
-
-
-/***/ }),
-
 /***/ 3904:
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
@@ -10852,9 +10968,9 @@ var Timeout = function (props) {
 /******/ 	// startup
 /******/ 	// Load entry module and return exports
 /******/ 	// This entry module depends on other loaded chunks and execution need to be delayed
-/******/ 	var __webpack_exports__ = __webpack_require__.O(undefined, [999], () => (__webpack_require__(1038)))
+/******/ 	var __webpack_exports__ = __webpack_require__.O(undefined, [999], () => (__webpack_require__(3798)))
 /******/ 	__webpack_exports__ = __webpack_require__.O(__webpack_exports__);
 /******/ 	
 /******/ })()
 ;
-//# sourceMappingURL=main.58965d12011878f4593a.js.map
+//# sourceMappingURL=main.d71ec9b567312a85a823.js.map
