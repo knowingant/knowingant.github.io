@@ -1,7 +1,6 @@
 import * as React from "react";
 import ChatInput from "./ChatInput";
 import ChatMessage, { Message } from "./ChatMessage";
-import { exportHtml, exportPlain } from "./chatExport";
 import { chatFilterRegex, visibleChat } from "./chatFilter";
 import { WebsocketContext } from "./WebsocketProvider";
 import { AppStateContext, SettingsContext } from "./AppStateProvider";
@@ -27,29 +26,23 @@ const lastRound = (messages: Message[]): Message[] | null => {
   return start < 0 ? null : messages.slice(start);
 };
 
-const exportRound = (messages: Message[], fourColor: boolean): void => {
-  const lines = messages.map(
-    (m) => `${m.from_game ? "GAME" : m.from}: ${m.message}`,
-  );
-  const text = exportPlain(lines);
-  // Rich copy (suit colours) for pasting into docs and chat apps; the plain
-  // flavour is the same text.
-  try {
-    void navigator.clipboard
-      .write([
-        new ClipboardItem({
-          "text/html": new Blob([exportHtml(lines, fourColor)], {
-            type: "text/html",
-          }),
-          "text/plain": new Blob([text], { type: "text/plain" }),
-        }),
-      ])
-      .catch(() => undefined);
-  } catch {
-    // Clipboard unavailable: the download below still works.
+/// Copy the rendered chat of a round (cards and suit colours as shown in
+/// the game) to the clipboard and download it as text.
+const exportRound = (el: HTMLElement | null): void => {
+  if (el === null) {
+    return;
+  }
+  const selection = window.getSelection();
+  if (selection !== null) {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    selection.removeAllRanges();
+    selection.addRange(range);
+    document.execCommand("copy");
+    selection.removeAllRanges();
   }
   const url = URL.createObjectURL(
-    new Blob([text + "\n"], { type: "text/plain" }),
+    new Blob([el.innerText.trim() + "\n"], { type: "text/plain" }),
   );
   const a = document.createElement("a");
   a.href = url;
@@ -60,6 +53,7 @@ const exportRound = (messages: Message[], fourColor: boolean): void => {
 
 const Chat = (props: IProps): JSX.Element => {
   const anchor = React.useRef<HTMLDivElement | null>(null);
+  const exportRef = React.useRef<HTMLDivElement | null>(null);
   const { send } = React.useContext(WebsocketContext);
   const settings = React.useContext(SettingsContext);
   const { state } = React.useContext(AppStateContext);
@@ -116,10 +110,21 @@ const Chat = (props: IProps): JSX.Element => {
             <div className="chat-anchor" ref={anchor} />
           </div>
           {finished !== null ? (
+            <div
+              ref={exportRef}
+              aria-hidden="true"
+              style={{ position: "fixed", left: "-10000px", width: "40em" }}
+            >
+              {finished.map((m, i) => (
+                <ChatMessage message={m} key={i} />
+              ))}
+            </div>
+          ) : null}
+          {finished !== null ? (
             <button
               type="button"
               className="normal"
-              onClick={() => exportRound(finished, settings.fourColor)}
+              onClick={() => exportRound(exportRef.current)}
             >
               Export round
             </button>
