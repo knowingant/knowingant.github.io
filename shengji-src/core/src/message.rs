@@ -131,6 +131,13 @@ pub enum MessageVariant {
     AutocounterSet {
         level: Autocounter,
     },
+    TimeControlSet {
+        time_control: crate::clock::TimeControl,
+    },
+    /// The actor's clock reached zero; from now on each play gets 5 seconds.
+    RanOutOfTime,
+    /// Nobody bid and there was no leader: the actor leads, picked at random.
+    LandlordChosenAtRandom,
     SetLandlord {
         landlord: Option<PlayerID>,
     },
@@ -449,6 +456,15 @@ impl MessageVariant {
                 Autocounter::Low => "low",
                 Autocounter::High => "high",
             }),
+            TimeControlSet { time_control } if !time_control.enabled => format!("{} turned time controls off", n?),
+            TimeControlSet { time_control } => format!(
+                "{} set time controls to {} per round{}",
+                n?,
+                time_control.seconds_per_round.map(crate::clock::format_secs).unwrap_or_else(|| "the default".to_string()),
+                if time_control.delay_seconds > 0 { format!(", {}s delay", time_control.delay_seconds) } else { String::new() },
+            ),
+            RanOutOfTime => format!("{} ran out of time", n?),
+            LandlordChosenAtRandom => format!("Nobody bid: {} was picked at random to lead", n?),
             SetLandlord { landlord: None } => format!("{} set the leader to the winner of the bid", n?),
             SetLandlord { landlord: Some(landlord) } => format!("{} set the leader to {}", n?, player_name(*landlord)?),
             SetLandlordEmoji { ref emoji } => format!("{} set landlord emoji to {}", n?, *emoji),

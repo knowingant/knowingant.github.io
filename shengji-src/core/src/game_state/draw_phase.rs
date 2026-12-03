@@ -7,6 +7,8 @@ use shengji_mechanics::deck::Deck;
 use shengji_mechanics::hands::Hands;
 use shengji_mechanics::types::{Card, PlayerID, Rank, Trump};
 
+use crate::clock::{StepKind, Timeout, WantedStep, DRAW_MS, PICKUP_MS};
+use crate::interactive::Action;
 use crate::message::MessageVariant;
 use crate::settings::{FirstLandlordSelectionPolicy, GameMode, KittyBidPolicy, PropagatedState};
 
@@ -135,6 +137,75 @@ impl DrawPhase {
             Ok(())
         } else {
             bail!("no cards left in deck")
+        }
+    }
+
+    /// Who picks up the bottom: the leader if there is one, otherwise the
+    /// winner (or first) bidder.
+    fn bottom_taker(&self) -> Option<PlayerID> {
+        self.propagated.landlord.or_else(|| {
+            let (first, winner) = Bid::first_and_winner(&self.bids, self.autobid).ok()?;
+            Some(match self.propagated.first_landlord_selection_policy {
+                FirstLandlordSelectionPolicy::ByWinningBid => winner.id,
+                FirstLandlordSelectionPolicy::ByFirstBid => first.id,
+            })
+        })
+    }
+
+    pub(crate) fn clock_step(&self) -> Option<WantedStep> {
+        if !self.deck.is_empty() {
+            return Some(WantedStep {
+                key: format!("draw:{}", self.deck.len()),
+                kind: StepKind::Draw,
+                actors: self.next_player().ok().into_iter().collect(),
+                duration_ms: DRAW_MS,
+            });
+        }
+        Some(WantedStep {
+            key: format!("pickup:{}", self.bids.len()),
+            kind: StepKind::Pickup,
+            actors: self.bottom_taker().into_iter().collect(),
+            duration_ms: PICKUP_MS,
+        })
+    }
+
+    /// Draw for whoever is slow; once the deck is out, reveal cards from the
+    /// bottom if nobody bid (picking a leader at random if there is none),
+    /// then pick up the bottom for the leader.
+    pub(crate) fn timeout_step(&mut self) -> Option<Timeout> {
+        if !self.deck.is_empty() {
+            return Some(Timeout::Act(self.next_player().ok()?, Action::DrawCard));
+        }
+        match self.bottom_taker() {
+            Some(leader) => {
+                let leader_rank = self
+                    .propagated
+                    .players
+                    .iter()
+                    .find(|p| p.id == leader)
+                    .map(|p| p.rank());
+                if self.bids.is_empty()
+                    && self.autobid.is_none()
+                    && leader_rank != Some(Rank::NoTrump)
+                {
+                    Some(Timeout::Act(leader, Action::RevealCard))
+                } else {
+                    Some(Timeout::Act(leader, Action::PickUpKitty))
+                }
+            }
+            None => {
+                use rand::seq::SliceRandom;
+                let chosen = self
+                    .propagated
+                    .players
+                    .choose(&mut rand::thread_rng())
+                    .map(|p| p.id)?;
+                self.propagated.landlord = Some(chosen);
+                Some(Timeout::Announce(
+                    chosen,
+                    MessageVariant::LandlordChosenAtRandom,
+                ))
+            }
         }
     }
 

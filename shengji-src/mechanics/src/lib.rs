@@ -4,6 +4,7 @@
 #![allow(clippy::new_without_default)]
 #![allow(clippy::upper_case_acronyms)]
 
+pub mod autoplay;
 pub mod bidding;
 pub mod deck;
 pub mod format_match;

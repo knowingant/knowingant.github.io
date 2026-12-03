@@ -13,6 +13,8 @@ use shengji_mechanics::trick::{
 };
 use shengji_mechanics::types::{Card, EffectiveSuit, PlayerID, Rank, Suit, Trump};
 
+use crate::clock::{StepKind, Timeout, WantedStep, FINISH_TRICK_MS};
+use crate::interactive::Action;
 use crate::message::MessageVariant;
 use crate::settings::{
     AdvancementPolicy, Autocounter, BackToTwoSetting, GameMode, KittyPenalty, MultipleJoinPolicy,
@@ -563,6 +565,52 @@ impl PlayPhase {
             }
         }
         (non_landlords_points, observed_points)
+    }
+
+    fn cards_in_hands(&self) -> usize {
+        self.propagated
+            .players
+            .iter()
+            .filter_map(|p| self.hands.get(p.id).ok())
+            .map(|h| h.values().sum::<usize>())
+            .sum()
+    }
+
+    pub(crate) fn clock_step(&self) -> Option<WantedStep> {
+        if self.game_finished() {
+            return None;
+        }
+        let left = self.cards_in_hands();
+        Some(match self.trick.next_player() {
+            Some(p) => WantedStep {
+                key: format!("play:{left}:{}", p.0),
+                kind: StepKind::Play,
+                actors: vec![p],
+                duration_ms: 0,
+            },
+            None => WantedStep {
+                key: format!("finish:{left}"),
+                kind: StepKind::FinishTrick,
+                actors: vec![],
+                duration_ms: FINISH_TRICK_MS,
+            },
+        })
+    }
+
+    /// The lowest legal play, or when leading the lowest card of a random
+    /// non-trump suit; a finished trick is cleared.
+    pub(crate) fn timeout_step(&self) -> Option<Timeout> {
+        let Some(p) = self.trick.next_player() else {
+            return Some(Timeout::Act(self.landlord, Action::EndTrick));
+        };
+        let cards = shengji_mechanics::autoplay::auto_play(
+            &self.trick,
+            self.hands.get(p).ok()?,
+            self.propagated.trick_draw_policy,
+            self.propagated.bomb_policy,
+            rand::random::<u8>() as usize,
+        )?;
+        Some(Timeout::Act(p, Action::PlayCards(cards)))
     }
 
     pub fn game_finished(&self) -> bool {

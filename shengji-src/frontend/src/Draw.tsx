@@ -154,11 +154,16 @@ class DrawInner extends React.Component<IDrawInnerProps, IDrawState> {
   /// update re-arms it and the draw self-recovers. A re-arm for a state we
   /// already sent a draw for uses a longer delay, so a re-render while the
   /// draw is in flight does not fire a duplicate.
+  /// Timed rooms always autodraw.
+  private timed(): boolean {
+    return this.props.state.propagated.time_control?.enabled !== false;
+  }
+
   private armAutodraw(): void {
     if (
       !showsSeat(this.props.part) ||
       !this.canDraw() ||
-      !this.state.autodraw
+      !(this.state.autodraw || this.timed())
     ) {
       // Nothing to draw (any more): drop a pending retry timer, otherwise it
       // could fire once it is our turn again with the deck already empty.
@@ -174,7 +179,9 @@ class DrawInner extends React.Component<IDrawInnerProps, IDrawState> {
       // with a timer at the normal speed.
       this.cancelTimer();
     }
-    const speed = this.props.autodrawSpeedMs ?? DEFAULT_AUTODRAW_SPEED_MS;
+    const chosen = this.props.autodrawSpeedMs ?? DEFAULT_AUTODRAW_SPEED_MS;
+    // Timed rooms: no slower than the slow setting.
+    const speed = this.timed() ? Math.min(chosen, 500) : chosen;
     const delay =
       key === this.lastSentKey ? Math.max(speed, AUTODRAW_RETRY_MS) : speed;
     this.timerKey = key;
@@ -324,7 +331,8 @@ class DrawInner extends React.Component<IDrawInnerProps, IDrawState> {
                   <input
                     type="checkbox"
                     name="autodraw"
-                    checked={this.state.autodraw}
+                    checked={this.state.autodraw || this.timed()}
+                    disabled={this.timed()}
                     onChange={this.onAutodrawClicked}
                   />
                 </label>

@@ -77,6 +77,10 @@ const ChangeLog = (): JSX.Element => {
             Rated matches start only with everyone at the same rank. The max
             rank and game start policy settings are gone.
           </li>
+          <li>
+            Time controls, on by default. Out of time, you get 5 seconds per
+            play. ✨ suggests the lowest legal play.
+          </li>
         </ul>
         <p>11/23/2026:</p>
         <ul>

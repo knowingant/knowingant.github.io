@@ -13,7 +13,7 @@ use shengji_types::wasm_rpc::{
     DecomposedTrickFormat, ExplainScoringRequest, ExplainScoringResponse, FindValidBidsRequest,
     FindValidBidsResult, FindViablePlaysRequest, FindViablePlaysResult, FoundViablePlay,
     NextThresholdReachableRequest, ScoreSegment, SortAndGroupCardsRequest,
-    SortAndGroupCardsResponse, SuitGroup,
+    SortAndGroupCardsResponse, SuggestPlayRequest, SuggestPlayResponse, SuitGroup,
 };
 
 pub fn find_viable_plays(req: FindViablePlaysRequest) -> FindViablePlaysResult {
@@ -272,6 +272,20 @@ pub fn get_card_info(req: CardInfoRequest) -> CardInfo {
         number: info.number.map(|s| s.to_string()),
         points: info.points,
         effective_suit,
+    }
+}
+
+pub fn suggest_play(req: SuggestPlayRequest) -> SuggestPlayResponse {
+    SuggestPlayResponse {
+        cards: req.hands.get(req.player_id).ok().and_then(|hand| {
+            shengji_mechanics::autoplay::auto_play(
+                &req.trick,
+                hand,
+                req.trick_draw_policy,
+                req.bomb_policy,
+                req.suit_choice,
+            )
+        }),
     }
 }
 

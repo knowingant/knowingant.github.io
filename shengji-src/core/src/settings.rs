@@ -403,6 +403,12 @@ pub struct PropagatedState {
     #[serde(default)]
     #[slog(skip)]
     pub(crate) ddz: shengji_ddz::Settings,
+    #[serde(default)]
+    #[slog(skip)]
+    pub(crate) time_control: crate::clock::TimeControl,
+    #[serde(default)]
+    #[slog(skip)]
+    pub(crate) clock: crate::clock::Clock,
 }
 
 impl Default for PropagatedState {
@@ -453,6 +459,8 @@ impl Default for PropagatedState {
             match_key: String::new(),
             start_votes: Vec::new(),
             ddz: shengji_ddz::Settings::default(),
+            time_control: crate::clock::TimeControl::default(),
+            clock: crate::clock::Clock::default(),
         }
     }
 }
@@ -991,6 +999,22 @@ impl PropagatedState {
         } else {
             Autocounter::Low
         })
+    }
+
+    pub fn time_control(&self) -> &crate::clock::TimeControl {
+        &self.time_control
+    }
+
+    pub fn set_time_control(
+        &mut self,
+        time_control: crate::clock::TimeControl,
+    ) -> Result<Vec<MessageVariant>, Error> {
+        time_control.validate()?;
+        if time_control == self.time_control {
+            return Ok(vec![]);
+        }
+        self.time_control = time_control.clone();
+        Ok(vec![MessageVariant::TimeControlSet { time_control }])
     }
 
     pub fn set_autocounter(&mut self, level: Autocounter) -> Result<MessageVariant, Error> {

@@ -9,7 +9,7 @@ use shengji_types::wasm_rpc::{
     DecomposedTrickFormat, ExplainScoringRequest, ExplainScoringResponse, FindValidBidsRequest,
     FindValidBidsResult, FindViablePlaysRequest, FindViablePlaysResult, FoundViablePlay,
     NextThresholdReachableRequest, ScoreSegment, SortAndGroupCardsRequest,
-    SortAndGroupCardsResponse, SuitGroup,
+    SortAndGroupCardsResponse, SuggestPlayRequest, SuggestPlayResponse, SuitGroup,
 };
 use shengji_types::GameMessage;
 use tempdir::TempDir;
@@ -43,6 +43,8 @@ pub struct _Combined {
     pub batch_card_info_response: BatchCardInfoResponse,
     pub ddz_plays_request: DdzPlaysRequest,
     pub ddz_plays_response: DdzPlaysResponse,
+    pub suggest_play_request: SuggestPlayRequest,
+    pub suggest_play_response: SuggestPlayResponse,
 }
 
 fn main() {

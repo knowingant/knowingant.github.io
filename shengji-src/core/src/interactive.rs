@@ -128,6 +128,7 @@ impl InteractiveGame {
         }
 
         let msgs = match (msg, &mut self.state) {
+            (Action::VotePause, _) => bail!("pausing is handled by the server"),
             (Action::ResetGame, _) => {
                 info!(logger, "Requesting game reset");
                 self.state.request_reset(id)?
@@ -351,6 +352,11 @@ impl InteractiveGame {
                 info!(logger, "Setting hide played cards"; "hide_played_cards" => hide_played_cards);
                 vec![state.hide_played_cards(hide_played_cards)?]
             }
+            (Action::SetTimeControl(tc), GameState::Initialize(ref mut state)) => {
+                info!(logger, "Setting time control"; "time_control" => format!("{tc:?}"));
+                state.assert_settings_unlocked()?;
+                state.set_time_control(tc)?
+            }
             (Action::SetAutocounter(level), GameState::Initialize(ref mut state)) => {
                 info!(logger, "Setting autocounter"; "autocounter" => level);
                 vec![state.set_autocounter(level)?]
@@ -554,6 +560,43 @@ impl InteractiveGame {
         self.hydrate_messages(id, msgs)
     }
 
+    /// Act for whoever let the clock run out (see `clock::Timeout`), if the
+    /// current step's deadline has passed at `now`.
+    pub fn time_out(
+        &mut self,
+        now: i64,
+        logger: &Logger,
+    ) -> Result<Vec<(BroadcastMessage, String)>, Error> {
+        if !self.state.clock_expired(now) {
+            return Ok(vec![]);
+        }
+        let Some(step) = self.state.clock().step.clone() else {
+            return Ok(vec![]);
+        };
+        let mut msgs = vec![];
+        if let (Some(owner), Some(actor)) = (step.owner.as_deref(), step.actors.first()) {
+            if self.state.clock().bank(owner).unwrap_or(0) > 0 {
+                msgs.extend(self.hydrate_messages(*actor, [MessageVariant::RanOutOfTime])?);
+            }
+        }
+        for _ in 0..64 {
+            if self.state.wanted_step().map(|w| w.key).as_ref() != Some(&step.key) {
+                break;
+            }
+            match self.state.timeout_step() {
+                None => break,
+                Some(crate::clock::Timeout::Act(id, action)) => {
+                    info!(logger, "Timed out"; "action" => format!("{action:?}"));
+                    msgs.extend(self.interact(action, id, logger)?);
+                }
+                Some(crate::clock::Timeout::Announce(id, variant)) => {
+                    msgs.extend(self.hydrate_messages(id, [variant])?);
+                }
+            }
+        }
+        Ok(msgs)
+    }
+
     fn hydrate_messages(
         &self,
         actor: PlayerID,
@@ -598,6 +641,9 @@ pub enum Action {
     SetHideLandlordsPoints(bool),
     SetHidePlayedCards(bool),
     SetAutocounter(Autocounter),
+    SetTimeControl(crate::clock::TimeControl),
+    /// Ask to pause the clock (or to resume it); handled by the server.
+    VotePause,
     ReorderPlayers(Vec<PlayerID>),
     SetRank(Rank),
     SetMetaRank(usize),

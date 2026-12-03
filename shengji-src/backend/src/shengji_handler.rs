@@ -17,6 +17,7 @@ use anyhow::{anyhow, bail};
 use slog::{debug, error, info, o, Logger};
 use tokio::sync::{mpsc, oneshot, Mutex};
 
+use shengji_core::clock::PauseVote;
 use shengji_core::game_state::GameState;
 use shengji_core::interactive::{Action, BroadcastMessage, InteractiveGame};
 use shengji_core::message::MessageVariant;
@@ -36,7 +37,7 @@ use crate::{
     },
     serving_types::{JoinRoom, UserMessage, VersionedGame},
     state_dump::InMemoryStats,
-    utils::{execute_immutable_operation, execute_operation},
+    utils::{execute_immutable_operation, execute_operation, now_ms},
     ZSTD_COMPRESSOR,
 };
 
@@ -1691,16 +1692,68 @@ async fn perform_action<S: Storage<VersionedGame, E>, E: Send>(
     seat: Option<PlayerID>,
     action: Action,
 ) -> Result<(), E> {
+    perform(session, Perform::User(seat, action))
+        .await
+        .map(|_| ())
+}
+
+/// A user's action, or acting for whoever let the clock run out.
+enum Perform {
+    User(Option<PlayerID>, Action),
+    TimeOut(i64),
+}
+
+/// Returns whether the operation succeeded.
+async fn perform<S: Storage<VersionedGame, E>, E: Send>(
+    session: &Session<S>,
+    what: Perform,
+) -> Result<bool, E> {
     let post: Arc<std::sync::Mutex<Option<PostAction>>> = Arc::new(std::sync::Mutex::new(None));
     let post_ = post.clone();
     let username = session.username.clone();
     let room = session.room.clone();
     let logger = session.logger.clone();
-    execute_operation(
+    let ok = execute_operation(
         session.ws_id,
         &session.room,
         session.backend_storage.clone(),
         move |game, _, associated_websockets, reset_votes| {
+            let (seat, action) = match what {
+                Perform::User(seat, action) => (seat, action),
+                Perform::TimeOut(now) => {
+                    let rated_before = game.state().rated();
+                    let drawing = matches!(game.state(), GameState::Draw(_));
+                    let msgs = game.time_out(now, &logger)?;
+                    if drawing {
+                        DRAW_ACTIVITY_AT
+                            .lock()
+                            .unwrap()
+                            .insert(room.clone(), Instant::now());
+                    }
+                    if matches!(game.state(), GameState::Initialize(_)) {
+                        reset_votes.clear();
+                    }
+                    let (ddz_round, ddz_match) = parse_ddz_outcomes(
+                        &room,
+                        rated_before,
+                        msgs.iter().map(|(b, _)| b.variant()),
+                    );
+                    let state = game.state();
+                    *post_.lock().unwrap() = Some(PostAction {
+                        round: None,
+                        match_finished: None,
+                        ddz_round,
+                        ddz_match,
+                        joined: vec![],
+                        all_names: room_names(state),
+                        player_mode: state.player_mode(),
+                    });
+                    return Ok(msgs
+                        .into_iter()
+                        .map(|(data, message)| GameMessage::Broadcast { data, message })
+                        .collect());
+                }
+            };
             let caller = match seat {
                 Some(id) => {
                     if !owns_seat(game.state(), &username, id) {
@@ -1711,6 +1764,22 @@ async fn perform_action<S: Storage<VersionedGame, E>, E: Send>(
                 None => first_seat(game.state(), &username)?,
             };
             guard_action(game.state(), caller, &action)?;
+            if matches!(action, Action::VotePause) {
+                if !game.state().is_player(caller) {
+                    bail!("only players can pause the clock");
+                }
+                let user = username_for_seat(&username).to_string();
+                let paused = game.state().clock().paused_at_ms.is_some();
+                let message = match game.state_mut().vote_pause(&user, now_ms())? {
+                    PauseVote::Waiting { votes } => format!(
+                        "{user} wants to {} the clock ({votes} of 2)",
+                        if paused { "resume" } else { "pause" }
+                    ),
+                    PauseVote::Paused => "The clock is paused".to_string(),
+                    PauseVote::Resumed => "The clock is running again".to_string(),
+                };
+                return Ok(vec![GameMessage::System { message }]);
+            }
             if matches!(action, Action::PickUpKitty) && matches!(game.state(), GameState::Draw(_)) {
                 let last = DRAW_ACTIVITY_AT.lock().unwrap().get(&room).copied();
                 if let Some(wait) = kitty_pickup_wait(last, Instant::now()) {
@@ -1802,6 +1871,9 @@ async fn perform_action<S: Storage<VersionedGame, E>, E: Send>(
     .await;
 
     let post = post.lock().unwrap().take();
+    if !ok {
+        return Ok(false);
+    }
     if let Some(post) = post {
         let seats_changed = !post.joined.is_empty();
         for (ws, msg) in post.joined {
@@ -1857,7 +1929,7 @@ async fn perform_action<S: Storage<VersionedGame, E>, E: Send>(
             .await?;
         }
     }
-    Ok(())
+    Ok(true)
 }
 
 /// The Fight the Landlord round and match that `variants` say have just finished.
@@ -2136,6 +2208,66 @@ pub async fn sweep_disconnected<S: Storage<VersionedGame, E>, E: Send>(
         }
     }
     offline.retain(|k, _| seen.contains(k));
+}
+
+/// How often the clocks are checked for steps that ran out.
+const CLOCK_TICK: Duration = Duration::from_millis(250);
+
+/// Act for players whose time ran out (`InteractiveGame::time_out`), in every
+/// room, for as long as the server lives. A step whose timeout failed is
+/// not retried until the room moves on.
+pub async fn run_clocks_forever<S: Storage<VersionedGame, E>, E: Send>(
+    storage: S,
+    services: SessionServices,
+    logger: Logger,
+) {
+    let mut failed: HashMap<String, String> = HashMap::new();
+    let mut interval = tokio::time::interval(CLOCK_TICK);
+    interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
+    loop {
+        interval.tick().await;
+        let now = now_ms();
+        let keys = storage.clone().get_all_keys().await.unwrap_or_default();
+        for key in keys {
+            let Ok(room) = String::from_utf8(key.clone()) else {
+                continue;
+            };
+            let Ok(versioned) = storage.clone().get(key).await else {
+                continue;
+            };
+            if !versioned.game.clock_expired(now) {
+                continue;
+            }
+            let step = versioned
+                .game
+                .clock()
+                .step
+                .as_ref()
+                .map(|s| s.key.clone())
+                .unwrap_or_default();
+            if failed.get(&room) == Some(&step) {
+                continue;
+            }
+            let session = Session {
+                logger: logger.new(o!("room" => room.clone())),
+                ws_id: usize::MAX,
+                username: String::new(),
+                room: room.clone(),
+                backend_storage: storage.clone(),
+                services: services.clone(),
+                shadow: Arc::new(std::sync::Mutex::new(None)),
+            };
+            match perform(&session, Perform::TimeOut(now)).await {
+                Ok(true) => {
+                    failed.remove(&room);
+                }
+                _ => {
+                    error!(session.logger, "Timeout failed"; "step" => &step);
+                    failed.insert(room, step);
+                }
+            }
+        }
+    }
 }
 
 /// Run [`sweep_disconnected`] for as long as the server lives.

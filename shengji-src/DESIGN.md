@@ -301,6 +301,44 @@ hand-watching, state dump, `rated` setting and start votes.
   picks them by room type. The leaderboard, account bar, account page, rated
   banner, match summary and chat take the third ladder.
 
+## Time controls
+
+`PropagatedState.time_control` (`TimeControl {enabled, seconds_per_round,
+delay_seconds}`, `Action::SetTimeControl`, locked during a match) is on by
+default. Each player has one clock (one per user in 1v1): Tractor 2 minutes
+per round (4 in 1v1), reset every round; Fight the Landlord 1 minute times the
+match's rounds, for the whole match. The first `delay_seconds` of each play
+are free (default 0). A player out of time gets 5 seconds per play.
+
+The running clock is `PropagatedState.clock` (`core/src/clock.rs`): the banks,
+the current `Step` (a key that changes whenever the room moves on, who is
+expected to act, start and deadline in Unix ms) and the pause state. The core
+never reads the time; `utils::execute_operation` calls
+`GameState::sync_clock(now)` after every operation, which starts a new step
+when the key changed and charges the last play to its owner.
+`shengji_handler::run_clocks_forever` checks every room each 250 ms and, past
+a deadline, runs `InteractiveGame::time_out`, which repeats the phase's
+`timeout_step` until the step changes:
+
+- Draw: a card not drawn within 3 s is drawn. 10 s after the last card or
+  bid the bottom is picked up for the leader; if nobody bid, cards are
+  revealed from the bottom first, and with no leader one is picked at random
+  (`LandlordChosenAtRandom`).
+- Exchange: 20 s (30 s in Finding Friends). A bottom of the wrong size goes
+  back to what was picked up (`ExchangePhase::kitty_at_start`), friends are
+  picked at random among the allowed cards, then the bottom is put down (or
+  play starts). With 炒地皮 others then get 10 s to outbid; the winner picks
+  up the bottom, otherwise play starts.
+- Play: the lowest legal play, or when leading the lowest card of a random
+  non-trump suit (`shengji_mechanics::autoplay`, also behind the ✨ button via
+  the `SuggestPlay` engine call). A finished trick is cleared after 3 s.
+- Fight the Landlord: 10 s to bid (pass), to double and to redouble (no);
+  in play, pass, or when leading play the lowest card.
+
+The first timeout of a clock posts `RanOutOfTime`. `Action::VotePause`
+(handled in `shengji_handler`) pauses or resumes once two different users
+ask; resuming shifts the deadline by the pause.
+
 ## Rated matches (backend semantics)
 
 When a `StartNewGame` (round end) produces `MatchFinished`, the handler

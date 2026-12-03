@@ -69,6 +69,10 @@ export type Action =
       SetAutocounter: Autocounter;
     }
   | {
+      SetTimeControl: TimeControl;
+    }
+  | "VotePause"
+  | {
       ReorderPlayers: number[];
     }
   | {
@@ -407,6 +411,19 @@ export type GameState =
   | {
       Ddz: DdzPhase;
     };
+export type StepKind =
+  | (
+      | "Draw"
+      | "Pickup"
+      | "Exchange"
+      | "Overbid"
+      | "FinishTrick"
+      | "DdzBid"
+      | "DdzDouble"
+      | "DdzRedouble"
+      | "DdzPlay"
+    )
+  | "Play";
 /**
  * The room type. Standard and OneVsOne play Tractor / Finding Friends with one seat per connection or two seats on the same team; DouDiZhu plays Fight the Landlord with exactly three seats. Switched from the lobby between matches.
  */
@@ -609,6 +626,19 @@ export type MessageVariant =
   | {
       level: Autocounter;
       type: "AutocounterSet";
+      [k: string]: unknown;
+    }
+  | {
+      time_control: TimeControl;
+      type: "TimeControlSet";
+      [k: string]: unknown;
+    }
+  | {
+      type: "RanOutOfTime";
+      [k: string]: unknown;
+    }
+  | {
+      type: "LandlordChosenAtRandom";
       [k: string]: unknown;
     }
   | {
@@ -898,6 +928,8 @@ export interface _Combined {
   score_segment: ScoreSegment;
   sort_and_group_cards_request: SortAndGroupCardsRequest;
   sort_and_group_cards_response: SortAndGroupCardsResponse;
+  suggest_play_request: SuggestPlayRequest;
+  suggest_play_response: SuggestPlayResponse;
   suit_group: SuitGroup;
   [k: string]: unknown;
 }
@@ -905,6 +937,21 @@ export interface Deck {
   exclude_big_joker: boolean;
   exclude_small_joker: boolean;
   min: Number;
+  [k: string]: unknown;
+}
+/**
+ * Room setting. On by default.
+ */
+export interface TimeControl {
+  /**
+   * The first this many seconds of each play do not count.
+   */
+  delay_seconds?: number;
+  enabled: boolean;
+  /**
+   * `None`: the mode's default (`TRACTOR_SECONDS_PER_ROUND`, `DDZ_SECONDS_PER_ROUND`).
+   */
+  seconds_per_round?: number | null;
   [k: string]: unknown;
 }
 export interface GameScoringParameters {
@@ -1214,6 +1261,7 @@ export interface PropagatedState {
   bid_takeback_policy?: BidTakebackPolicy & string;
   bomb_policy?: BombPolicy & string;
   chat_link?: string | null;
+  clock?: Clock;
   compound_formats?: CompoundFormats;
   /**
    * Fight the Landlord rooms: the match settings.
@@ -1271,8 +1319,56 @@ export interface PropagatedState {
   start_votes?: number[];
   throw_evaluation_policy?: ThrowEvaluationPolicy & string;
   throw_penalty?: ThrowPenalty & string;
+  time_control?: TimeControl;
   tractor_requirements?: TractorRequirements;
   trick_draw_policy?: TrickDrawPolicy & string;
+  [k: string]: unknown;
+}
+export interface Clock {
+  banks?: Bank[];
+  /**
+   * The round key (match key in Fight the Landlord) the banks belong to.
+   */
+  banks_for?: string;
+  /**
+   * The server's time when this state was produced, so clients can count down without trusting their own clock.
+   */
+  now_ms?: number;
+  /**
+   * Users asking to pause (or, while paused, to resume).
+   */
+  pause_votes?: string[];
+  paused_at_ms?: number | null;
+  step?: Step | null;
+  [k: string]: unknown;
+}
+/**
+ * One clock: a player's (a user's in 1v1) time left this round (this match in Fight the Landlord).
+ */
+export interface Bank {
+  owner: string;
+  remaining_ms: number;
+  [k: string]: unknown;
+}
+/**
+ * What the room is waiting for and until when.
+ */
+export interface Step {
+  /**
+   * Who is expected to act: one player, or both farmers while doubling.
+   */
+  actors: number[];
+  deadline_ms: number;
+  /**
+   * Changes whenever the room moves on (a new turn starts a new step).
+   */
+  key: string;
+  kind: StepKind;
+  /**
+   * Clock owner charged for a `Play` / `DdzPlay` step.
+   */
+  owner?: string | null;
+  started_ms: number;
   [k: string]: unknown;
 }
 export interface DrawPhase {
@@ -1309,6 +1405,10 @@ export interface ExchangePhase {
   game_mode: GameMode;
   hands: Hands;
   kitty: Card[];
+  /**
+   * The bottom as the current exchanger picked it up: what it goes back to if their time runs out mid-exchange.
+   */
+  kitty_at_start?: Card[];
   kitty_size: number;
   landlord: number;
   num_decks: number;
@@ -1556,5 +1656,24 @@ export interface SortAndGroupCardsResponse {
 export interface SuitGroup {
   cards: Card[];
   suit: EffectiveSuit;
+  [k: string]: unknown;
+}
+/**
+ * The play the suggest button picks, which is also what is played for a player who runs out of time (`shengji_mechanics::autoplay`).
+ */
+export interface SuggestPlayRequest {
+  bomb_policy?: BombPolicy & string;
+  hands: Hands;
+  player_id: number;
+  /**
+   * Leading: which non-trump suit (any number, taken modulo).
+   */
+  suit_choice?: number;
+  trick: Trick;
+  trick_draw_policy: TrickDrawPolicy;
+  [k: string]: unknown;
+}
+export interface SuggestPlayResponse {
+  cards?: Card[] | null;
   [k: string]: unknown;
 }

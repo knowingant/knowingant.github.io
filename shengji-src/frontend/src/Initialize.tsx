@@ -25,6 +25,7 @@ import { firstToRankOf, isRated, roundsFinishedOf } from "./RatedBanner";
 import Header from "./Header";
 import Players from "./Players";
 import { AutocounterSelect } from "./Autocounter";
+import { TimeControlSelect } from "./TimeControl";
 import { GameScoringSettings } from "./ScoringSettings";
 
 import type { JSX } from "react";
@@ -1183,6 +1184,9 @@ const Initialize = (props: IProps): JSX.Element => {
               },
             });
             break;
+          case "time_control":
+            send({ Action: { SetTimeControl: value } });
+            break;
           case "game_visibility":
             send({
               Action: {
@@ -1344,6 +1348,10 @@ const Initialize = (props: IProps): JSX.Element => {
             </select>
           </label>
         </div>
+        <TimeControlSelect
+          propagated={props.state.propagated}
+          disabled={matchInProgress}
+        />
         <div>
           <label>
             First to rank:{" "}

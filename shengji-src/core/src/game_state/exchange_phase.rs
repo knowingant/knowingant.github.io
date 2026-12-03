@@ -9,6 +9,8 @@ use shengji_mechanics::deck::Deck;
 use shengji_mechanics::hands::Hands;
 use shengji_mechanics::types::{Card, Number, PlayerID, Rank, Trump};
 
+use crate::clock::{StepKind, Timeout, WantedStep, EXCHANGE_FRIENDS_MS, EXCHANGE_MS, OVERBID_MS};
+use crate::interactive::Action;
 use crate::message::MessageVariant;
 use crate::settings::{
     Friend, FriendSelection, FriendSelectionPolicy, GameMode, KittyTheftPolicy, PropagatedState,
@@ -49,6 +51,10 @@ pub struct ExchangePhase {
     #[serde(default)]
     decks: Vec<Deck>,
     player_requested_reset: Option<PlayerID>,
+    /// The bottom as the current exchanger picked it up: what it goes back
+    /// to if their time runs out mid-exchange.
+    #[serde(default)]
+    kitty_at_start: Vec<Card>,
 }
 
 impl ExchangePhase {
@@ -67,6 +73,7 @@ impl ExchangePhase {
         decks: Vec<Deck>,
     ) -> Self {
         ExchangePhase {
+            kitty_at_start: kitty.clone(),
             kitty_size: kitty.len(),
             num_decks,
             game_mode,
@@ -120,6 +127,125 @@ impl ExchangePhase {
         } else {
             bail!("card not in the kitty")
         }
+    }
+
+    fn overbidding_allowed(&self) -> bool {
+        self.propagated.kitty_theft_policy == KittyTheftPolicy::AllowKittyTheft
+            && self.autobid.is_none()
+    }
+
+    fn needs_friends(&self) -> bool {
+        match &self.game_mode {
+            GameMode::FindingFriends {
+                num_friends,
+                friends,
+            } => friends.len() != *num_friends,
+            GameMode::Tractor => false,
+        }
+    }
+
+    /// Friends picked at random among the cards the room allows.
+    fn random_friends(&self) -> Option<Vec<FriendSelection>> {
+        use rand::seq::SliceRandom;
+        let num_friends = self.num_friends();
+        let mut allowed: Vec<FriendSelection> = shengji_mechanics::types::FULL_DECK
+            .iter()
+            .filter(|c| !c.is_joker())
+            .map(|c| FriendSelection {
+                card: *c,
+                initial_skip: 0,
+            })
+            .filter(|f| {
+                let mut probe = self.clone();
+                probe.game_mode = GameMode::FindingFriends {
+                    num_friends: 1,
+                    friends: vec![],
+                };
+                probe.set_friends(self.landlord, [*f]).is_ok()
+            })
+            .collect();
+        if allowed.len() < num_friends {
+            return None;
+        }
+        allowed.shuffle(&mut rand::thread_rng());
+        allowed.truncate(num_friends);
+        Some(allowed)
+    }
+
+    pub(crate) fn clock_step(&self) -> Option<WantedStep> {
+        if self.overbidding_allowed() && self.finalized {
+            let actor = Bid::first_and_winner(&self.bids, self.autobid)
+                .ok()
+                .map(|(_, w)| w.id)
+                .unwrap_or(self.landlord);
+            return Some(WantedStep {
+                key: format!("overbid:{}:{}", self.epoch, self.bids.len()),
+                kind: StepKind::Overbid,
+                actors: vec![actor],
+                duration_ms: OVERBID_MS,
+            });
+        }
+        Some(WantedStep {
+            key: format!("exchange:{}", self.epoch),
+            kind: StepKind::Exchange,
+            actors: vec![self.exchanger],
+            duration_ms: match self.game_mode {
+                GameMode::FindingFriends { .. } => EXCHANGE_FRIENDS_MS,
+                GameMode::Tractor => EXCHANGE_MS,
+            },
+        })
+    }
+
+    /// Out of time while exchanging: a bottom of the wrong size goes back to
+    /// what was picked up, friends are picked at random, and the bottom is
+    /// put down (play starts if nobody may outbid). Out of time to outbid:
+    /// the winning overbidder picks up the bottom, otherwise play starts.
+    pub(crate) fn timeout_step(&self) -> Option<Timeout> {
+        let begin = || {
+            if self.needs_friends() {
+                Some(Timeout::Act(
+                    self.landlord,
+                    Action::SetFriends(self.random_friends()?),
+                ))
+            } else {
+                Some(Timeout::Act(self.landlord, Action::BeginPlay))
+            }
+        };
+        if self.overbidding_allowed() && self.finalized {
+            if self.bids.last().map(|b| b.epoch) == Some(self.epoch) {
+                let (_, winner) = Bid::first_and_winner(&self.bids, self.autobid).ok()?;
+                return Some(Timeout::Act(winner.id, Action::PickUpKitty));
+            }
+            return begin();
+        }
+        if self.kitty.len() != self.kitty_size && !self.kitty_at_start.is_empty() {
+            let mut start = self.kitty_at_start.clone();
+            let mut extra = vec![];
+            for c in &self.kitty {
+                match start.iter().position(|s| s == c) {
+                    Some(i) => {
+                        start.remove(i);
+                    }
+                    None => extra.push(*c),
+                }
+            }
+            if let Some(c) = extra.first() {
+                return Some(Timeout::Act(self.exchanger, Action::MoveCardToHand(*c)));
+            }
+            if let Some(c) = start.first() {
+                return Some(Timeout::Act(self.exchanger, Action::MoveCardToKitty(*c)));
+            }
+        }
+        if self.overbidding_allowed() {
+            if self.exchanger == self.landlord && self.needs_friends() {
+                return Some(Timeout::Act(
+                    self.landlord,
+                    Action::SetFriends(self.random_friends()?),
+                ));
+            }
+            return Some(Timeout::Act(self.exchanger, Action::PutDownKitty));
+        }
+        begin()
     }
 
     pub fn num_friends(&self) -> usize {
@@ -257,6 +383,7 @@ impl ExchangePhase {
         self.finalized = false;
         self.epoch += 1;
         self.exchanger = winning_bid.id;
+        self.kitty_at_start = self.kitty.clone();
 
         Ok(())
     }

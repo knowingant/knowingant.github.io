@@ -57,6 +57,9 @@ fn process_request(request: WasmRpcRequest) -> Result<WasmRpcResponse, String> {
         WasmRpcRequest::DdzPlays(req) => {
             Ok(WasmRpcResponse::DdzPlays(wasm_rpc_impl::ddz_plays(req)))
         }
+        WasmRpcRequest::SuggestPlay(req) => Ok(WasmRpcResponse::SuggestPlay(
+            wasm_rpc_impl::suggest_play(req),
+        )),
     }
 }
 

@@ -9,6 +9,7 @@ use serde::{Deserialize, Serialize};
 use shengji_ddz::{Action, Event, Match, RoundResult, Stage};
 use shengji_mechanics::types::{Card, PlayerID};
 
+use crate::clock::{StepKind, Timeout, WantedStep, DDZ_BID_MS, DDZ_DOUBLE_MS};
 use crate::game_state::initialize_phase::InitializePhase;
 use crate::message::{DdzSeatResult, DdzStanding, MessageVariant};
 use crate::settings::{Autocounter, PropagatedState, UnseenGroup};
@@ -58,6 +59,81 @@ impl DdzPhase {
 
     pub fn game(&self) -> &Match {
         &self.game
+    }
+
+    pub(crate) fn clock_step(&self) -> Option<WantedStep> {
+        let r = &self.game.round;
+        let n = self.game.round_number;
+        let id = |seat: usize| self.game.seats[seat];
+        Some(match r.stage {
+            Stage::Bidding => WantedStep {
+                key: format!(
+                    "ddz:{n}:{}:bid:{:?}:{:?}:{}",
+                    r.dead_deals, r.turn, r.bids, r.stake
+                ),
+                kind: StepKind::DdzBid,
+                actors: r.turn.map(id).into_iter().collect(),
+                duration_ms: DDZ_BID_MS,
+            },
+            Stage::Doubling => match r.turn {
+                None => WantedStep {
+                    key: format!("ddz:{n}:double"),
+                    kind: StepKind::DdzDouble,
+                    actors: (0..shengji_ddz::SEATS)
+                        .filter(|s| Some(*s) != r.landlord && r.doubles[*s].is_none())
+                        .map(id)
+                        .collect(),
+                    duration_ms: DDZ_DOUBLE_MS,
+                },
+                Some(seat) => WantedStep {
+                    key: format!("ddz:{n}:redouble"),
+                    kind: StepKind::DdzRedouble,
+                    actors: vec![id(seat)],
+                    duration_ms: DDZ_DOUBLE_MS,
+                },
+            },
+            Stage::Playing => {
+                let left: usize = r.hands.iter().map(|h| h.len()).sum();
+                WantedStep {
+                    key: format!("ddz:{n}:play:{:?}:{left}:{:?}", r.turn, r.table),
+                    kind: StepKind::DdzPlay,
+                    actors: r.turn.map(id).into_iter().collect(),
+                    duration_ms: 0,
+                }
+            }
+            Stage::Finished => return None,
+        })
+    }
+
+    /// Out of time: pass the bid, don't double, pass the play, or when
+    /// leading play the lowest card.
+    pub(crate) fn timeout_step(&self) -> Option<Timeout> {
+        use crate::interactive::Action as RoomAction;
+        let r = &self.game.round;
+        let act = |seat: usize, a: Action| Timeout::Act(self.game.seats[seat], RoomAction::Ddz(a));
+        match r.stage {
+            Stage::Bidding => Some(act(r.turn?, Action::Bid(0))),
+            Stage::Doubling => {
+                let seat = match r.turn {
+                    Some(seat) => seat,
+                    None => (0..shengji_ddz::SEATS)
+                        .find(|s| Some(*s) != r.landlord && r.doubles[*s].is_none())?,
+                };
+                Some(act(seat, Action::Double(false)))
+            }
+            Stage::Playing => {
+                let seat = r.turn?;
+                match &r.last_play {
+                    Some(last) if last.seat != seat => Some(act(seat, Action::Pass)),
+                    _ => {
+                        let mut hand = r.hands[seat].clone();
+                        shengji_ddz::hand::sort_hand(&mut hand);
+                        Some(act(seat, Action::Play(vec![*hand.first()?])))
+                    }
+                }
+            }
+            Stage::Finished => None,
+        }
     }
 
     pub fn next_player(&self) -> Result<PlayerID, Error> {

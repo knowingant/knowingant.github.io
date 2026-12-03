@@ -29,6 +29,8 @@
     "score_segment",
     "sort_and_group_cards_request",
     "sort_and_group_cards_response",
+    "suggest_play_request",
+    "suggest_play_response",
     "suit_group"
   ],
   "properties": {
@@ -109,6 +111,12 @@
     },
     "sort_and_group_cards_response": {
       "$ref": "#/definitions/SortAndGroupCardsResponse"
+    },
+    "suggest_play_request": {
+      "$ref": "#/definitions/SuggestPlayRequest"
+    },
+    "suggest_play_response": {
+      "$ref": "#/definitions/SuggestPlayResponse"
     },
     "suit_group": {
       "$ref": "#/definitions/SuitGroup"
@@ -301,6 +309,21 @@
             }
           },
           "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["SetTimeControl"],
+          "properties": {
+            "SetTimeControl": {
+              "$ref": "#/definitions/TimeControl"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "Ask to pause the clock (or to resume it); handled by the server.",
+          "type": "string",
+          "enum": ["VotePause"]
         },
         {
           "type": "object",
@@ -717,6 +740,20 @@
       "type": "string",
       "enum": ["Disabled", "SingleJack"]
     },
+    "Bank": {
+      "description": "One clock: a player's (a user's in 1v1) time left this round (this match in Fight the Landlord).",
+      "type": "object",
+      "required": ["owner", "remaining_ms"],
+      "properties": {
+        "owner": {
+          "type": "string"
+        },
+        "remaining_ms": {
+          "type": "integer",
+          "format": "int64"
+        }
+      }
+    },
     "BatchCardInfoRequest": {
       "type": "object",
       "required": ["requests"],
@@ -931,6 +968,53 @@
         },
         "trump": {
           "$ref": "#/definitions/Trump"
+        }
+      }
+    },
+    "Clock": {
+      "type": "object",
+      "properties": {
+        "banks": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Bank"
+          }
+        },
+        "banks_for": {
+          "description": "The round key (match key in Fight the Landlord) the banks belong to.",
+          "default": "",
+          "type": "string"
+        },
+        "now_ms": {
+          "description": "The server's time when this state was produced, so clients can count down without trusting their own clock.",
+          "default": 0,
+          "type": "integer",
+          "format": "int64"
+        },
+        "pause_votes": {
+          "description": "Users asking to pause (or, while paused, to resume).",
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "paused_at_ms": {
+          "default": null,
+          "type": ["integer", "null"],
+          "format": "int64"
+        },
+        "step": {
+          "default": null,
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Step"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       }
     },
@@ -1775,6 +1859,14 @@
           "$ref": "#/definitions/Hands"
         },
         "kitty": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Card"
+          }
+        },
+        "kitty_at_start": {
+          "description": "The bottom as the current exchanger picked it up: what it goes back to if their time runs out mid-exchange.",
+          "default": [],
           "type": "array",
           "items": {
             "$ref": "#/definitions/Card"
@@ -3091,6 +3183,41 @@
         },
         {
           "type": "object",
+          "required": ["time_control", "type"],
+          "properties": {
+            "time_control": {
+              "$ref": "#/definitions/TimeControl"
+            },
+            "type": {
+              "type": "string",
+              "enum": ["TimeControlSet"]
+            }
+          }
+        },
+        {
+          "description": "The actor's clock reached zero; from now on each play gets 5 seconds.",
+          "type": "object",
+          "required": ["type"],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": ["RanOutOfTime"]
+            }
+          }
+        },
+        {
+          "description": "Nobody bid and there was no leader: the actor leads, picked at random.",
+          "type": "object",
+          "required": ["type"],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": ["LandlordChosenAtRandom"]
+            }
+          }
+        },
+        {
+          "type": "object",
           "required": ["type"],
           "properties": {
             "landlord": {
@@ -4150,6 +4277,21 @@
         "chat_link": {
           "type": ["string", "null"]
         },
+        "clock": {
+          "default": {
+            "banks": [],
+            "banks_for": "",
+            "now_ms": 0,
+            "pause_votes": [],
+            "paused_at_ms": null,
+            "step": null
+          },
+          "allOf": [
+            {
+              "$ref": "#/definitions/Clock"
+            }
+          ]
+        },
         "compound_formats": {
           "default": {
             "rainbows": null
@@ -4404,6 +4546,18 @@
             }
           ]
         },
+        "time_control": {
+          "default": {
+            "delay_seconds": 0,
+            "enabled": true,
+            "seconds_per_round": null
+          },
+          "allOf": [
+            {
+              "$ref": "#/definitions/TimeControl"
+            }
+          ]
+        },
         "tractor_requirements": {
           "default": {
             "min_count": 2,
@@ -4535,6 +4689,111 @@
         }
       }
     },
+    "Step": {
+      "description": "What the room is waiting for and until when.",
+      "type": "object",
+      "required": ["actors", "deadline_ms", "key", "kind", "started_ms"],
+      "properties": {
+        "actors": {
+          "description": "Who is expected to act: one player, or both farmers while doubling.",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "uint",
+            "minimum": 0.0
+          }
+        },
+        "deadline_ms": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "key": {
+          "description": "Changes whenever the room moves on (a new turn starts a new step).",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/definitions/StepKind"
+        },
+        "owner": {
+          "description": "Clock owner charged for a `Play` / `DdzPlay` step.",
+          "type": ["string", "null"]
+        },
+        "started_ms": {
+          "type": "integer",
+          "format": "int64"
+        }
+      }
+    },
+    "StepKind": {
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "Draw",
+            "Pickup",
+            "Exchange",
+            "Overbid",
+            "FinishTrick",
+            "DdzBid",
+            "DdzDouble",
+            "DdzRedouble",
+            "DdzPlay"
+          ]
+        },
+        {
+          "description": "A play on the player's own clock.",
+          "type": "string",
+          "enum": ["Play"]
+        }
+      ]
+    },
+    "SuggestPlayRequest": {
+      "description": "The play the suggest button picks, which is also what is played for a player who runs out of time (`shengji_mechanics::autoplay`).",
+      "type": "object",
+      "required": ["hands", "player_id", "trick", "trick_draw_policy"],
+      "properties": {
+        "bomb_policy": {
+          "default": "NoBombs",
+          "allOf": [
+            {
+              "$ref": "#/definitions/BombPolicy"
+            }
+          ]
+        },
+        "hands": {
+          "$ref": "#/definitions/Hands"
+        },
+        "player_id": {
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0.0
+        },
+        "suit_choice": {
+          "description": "Leading: which non-trump suit (any number, taken modulo).",
+          "default": 0,
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0.0
+        },
+        "trick": {
+          "$ref": "#/definitions/Trick"
+        },
+        "trick_draw_policy": {
+          "$ref": "#/definitions/TrickDrawPolicy"
+        }
+      }
+    },
+    "SuggestPlayResponse": {
+      "type": "object",
+      "properties": {
+        "cards": {
+          "type": ["array", "null"],
+          "items": {
+            "$ref": "#/definitions/Card"
+          }
+        }
+      }
+    },
     "Suit": {
       "type": "string"
     },
@@ -4560,6 +4819,30 @@
     "ThrowPenalty": {
       "type": "string",
       "enum": ["None", "TenPointsPerAttempt"]
+    },
+    "TimeControl": {
+      "description": "Room setting. On by default.",
+      "type": "object",
+      "required": ["enabled"],
+      "properties": {
+        "delay_seconds": {
+          "description": "The first this many seconds of each play do not count.",
+          "default": 0,
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0.0
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "seconds_per_round": {
+          "description": "`None`: the mode's default (`TRACTOR_SECONDS_PER_ROUND`, `DDZ_SECONDS_PER_ROUND`).",
+          "default": null,
+          "type": ["integer", "null"],
+          "format": "uint32",
+          "minimum": 0.0
+        }
+      }
     },
     "TractorRequirements": {
       "type": "object",

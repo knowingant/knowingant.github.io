@@ -151,6 +151,14 @@ async fn main() -> Result<(), anyhow::Error> {
     tokio::task::spawn(shengji_handler::remove_disconnected_forever(
         backend_storage.clone(),
     ));
+    tokio::task::spawn(shengji_handler::run_clocks_forever(
+        backend_storage.clone(),
+        shengji_handler::SessionServices {
+            db: db.clone(),
+            config: config.clone(),
+        },
+        ROOT_LOGGER.clone(),
+    ));
     tokio::task::spawn(periodically_dump_state(
         backend_storage.clone(),
         stats.clone(),

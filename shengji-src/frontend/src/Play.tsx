@@ -5,6 +5,8 @@ import ReactModal from "react-modal";
 import {
   PlayPhase,
   TrickFormat,
+  Trick as TrickState,
+  BombPolicy,
   Hands,
   TrickDrawPolicy,
   FoundViablePlay,
@@ -468,11 +470,12 @@ const Play = (props: IProps): JSX.Element => {
       )}
       {seat && !canFinish && (
         <>
-          {playPhase.trick.trick_format !== null &&
-          !isSpectator &&
+          {!isSpectator &&
           playPhase.trick.player_queue.includes(currentPlayer.id) ? (
             <TrickFormatHelper
-              format={playPhase.trick.trick_format!}
+              format={playPhase.trick.trick_format ?? null}
+              trick={playPhase.trick}
+              bombPolicy={playPhase.propagated.bomb_policy ?? "NoBombs"}
               hands={playPhase.hands}
               playerId={currentPlayer.id}
               trickDrawPolicy={playPhase.propagated.trick_draw_policy!}
@@ -779,7 +782,9 @@ const HelperContents = (props: {
 };
 
 const TrickFormatHelper = (props: {
-  format: TrickFormat;
+  format: TrickFormat | null;
+  trick: TrickState;
+  bombPolicy: BombPolicy;
   hands: Hands;
   playerId: number;
   trickDrawPolicy: TrickDrawPolicy;
@@ -794,39 +799,45 @@ const TrickFormatHelper = (props: {
     setMessage("");
   }, [props.hands]);
 
+  const format = props.format;
   return (
     <>
-      <Tooltip id="helpTip" place="top" />
-      <button
-        data-tooltip-id="helpTip"
-        data-tooltip-content="Get help on what you can play"
-        className="big"
-        onClick={(evt) => {
-          evt.preventDefault();
-          setModalOpen(true);
-        }}
-      >
-        ?
-      </button>
+      {format !== null && (
+        <>
+          <Tooltip id="helpTip" place="top" />
+          <button
+            data-tooltip-id="helpTip"
+            data-tooltip-content="Get help on what you can play"
+            className="big"
+            onClick={(evt) => {
+              evt.preventDefault();
+              setModalOpen(true);
+            }}
+          >
+            ?
+          </button>
+        </>
+      )}
       <Tooltip id="suggestTip" place="top" />
       <button
         data-tooltip-id="suggestTip"
-        data-tooltip-content="Suggest a play (not guaranteed to succeed)"
+        data-tooltip-content="Suggest a play"
         className="big"
         disabled={isLoading}
         onClick={async (evt) => {
           evt.preventDefault();
           setIsLoading(true);
           try {
-            const decomp = await engine.decomposeTrickFormat({
-              trick_format: props.format,
+            const { cards } = await engine.suggestPlay({
+              trick: props.trick,
               hands: props.hands,
               player_id: props.playerId,
               trick_draw_policy: props.trickDrawPolicy,
+              bomb_policy: props.bombPolicy,
+              suit_choice: Math.floor(Math.random() * 1000),
             });
-            const bestMatch = decomp.findIndex((d) => d.playable.length > 0);
-            if (bestMatch >= 0) {
-              props.setSelected(decomp[bestMatch].playable);
+            if (cards !== null && cards !== undefined && cards.length > 0) {
+              props.setSelected(cards);
               setMessage("success");
               setTimeout(() => setMessage(""), 500);
             } else {
@@ -854,9 +865,9 @@ const TrickFormatHelper = (props: {
         shouldCloseOnEsc
         style={{ content: contentStyle }}
       >
-        {modalOpen && (
+        {modalOpen && format !== null && (
           <HelperContents
-            format={props.format}
+            format={format}
             hands={props.hands}
             playerId={props.playerId}
             trickDrawPolicy={props.trickDrawPolicy}

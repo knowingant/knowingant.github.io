@@ -106,6 +106,14 @@ where
     }
 }
 
+/// Unix time in milliseconds (the clock's time base, see `shengji_core::clock`).
+pub fn now_ms() -> i64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_millis() as i64)
+        .unwrap_or(0)
+}
+
 pub async fn execute_operation<S, E, F>(
     ws_id: usize,
     room_name: &str,
@@ -144,6 +152,7 @@ where
                     &mut reset_votes,
                 )
                 .map_err(EitherError::E2)?;
+                g.state_mut().sync_clock(now_ms());
                 *logged_.lock().unwrap() = msgs.clone();
                 let game = g.into_state();
                 msgs.push(GameMessage::State {

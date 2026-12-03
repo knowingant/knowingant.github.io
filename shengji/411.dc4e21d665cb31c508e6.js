@@ -5,7 +5,7 @@
 /***/ ((module, exports, __webpack_require__) => {
 
 /* harmony import */ var WEBPACK_IMPORTED_MODULE_0 = __webpack_require__(9901);
-module.exports = __webpack_require__.v(exports, module.id, "4918ed7bd13ae80de2b5", {
+module.exports = __webpack_require__.v(exports, module.id, "ca0aec60e221ee224c89", {
 	"./shengji-core_bg.js": {
 		"__wbg_new_227d7c05414eb861": WEBPACK_IMPORTED_MODULE_0/* .__wbg_new_227d7c05414eb861 */ .mX,
 		"__wbg_stack_3b0d974bbf31e44f": WEBPACK_IMPORTED_MODULE_0/* .__wbg_stack_3b0d974bbf31e44f */ .b9,
@@ -39,6 +39,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   get_card_info: () => (/* reexport safe */ _shengji_core_bg_js__WEBPACK_IMPORTED_MODULE_0__.d$),
 /* harmony export */   next_threshold_reachable: () => (/* reexport safe */ _shengji_core_bg_js__WEBPACK_IMPORTED_MODULE_0__.cv),
 /* harmony export */   sort_and_group_cards: () => (/* reexport safe */ _shengji_core_bg_js__WEBPACK_IMPORTED_MODULE_0__.rM),
+/* harmony export */   suggest_play: () => (/* reexport safe */ _shengji_core_bg_js__WEBPACK_IMPORTED_MODULE_0__.qG),
 /* harmony export */   zstd_decompress: () => (/* reexport safe */ _shengji_core_bg_js__WEBPACK_IMPORTED_MODULE_0__.mo)
 /* harmony export */ });
 /* harmony import */ var _shengji_core_bg_wasm__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(1712);
@@ -82,6 +83,7 @@ __webpack_async_result__();
 /* harmony export */   mX: () => (/* binding */ __wbg_new_227d7c05414eb861),
 /* harmony export */   mo: () => (/* binding */ zstd_decompress),
 /* harmony export */   nz: () => (/* binding */ ddz_plays),
+/* harmony export */   qG: () => (/* binding */ suggest_play),
 /* harmony export */   qX: () => (/* binding */ explain_scoring),
 /* harmony export */   rM: () => (/* binding */ sort_and_group_cards),
 /* harmony export */   sq: () => (/* binding */ __wbg___wbindgen_throw_5d9e815e6fdf150f)
@@ -212,6 +214,18 @@ function next_threshold_reachable(req) {
  */
 function sort_and_group_cards(req) {
     const ret = wasm.sort_and_group_cards(req);
+    if (ret[2]) {
+        throw takeFromExternrefTable0(ret[1]);
+    }
+    return takeFromExternrefTable0(ret[0]);
+}
+
+/**
+ * @param {any} req
+ * @returns {any}
+ */
+function suggest_play(req) {
+    const ret = wasm.suggest_play(req);
     if (ret[2]) {
         throw takeFromExternrefTable0(ret[1]);
     }
@@ -429,4 +443,4 @@ function __wbg_set_wasm(val) {
 /***/ })
 
 }]);
-//# sourceMappingURL=411.af6b7a97d4e0aaab9fe1.js.map
+//# sourceMappingURL=411.dc4e21d665cb31c508e6.js.map

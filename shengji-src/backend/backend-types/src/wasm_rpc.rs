@@ -205,6 +205,27 @@ pub enum WasmRpcRequest {
     ComputeDeckLen(ComputeDeckLenRequest),
     BatchGetCardInfo(BatchCardInfoRequest),
     DdzPlays(DdzPlaysRequest),
+    SuggestPlay(SuggestPlayRequest),
+}
+
+/// The play the suggest button picks, which is also what is played for a
+/// player who runs out of time (`shengji_mechanics::autoplay`).
+#[derive(Clone, Debug, Deserialize, Serialize, JsonSchema)]
+pub struct SuggestPlayRequest {
+    pub trick: Trick,
+    pub hands: Hands,
+    pub player_id: PlayerID,
+    pub trick_draw_policy: TrickDrawPolicy,
+    #[serde(default)]
+    pub bomb_policy: shengji_mechanics::trick::BombPolicy,
+    /// Leading: which non-trump suit (any number, taken modulo).
+    #[serde(default)]
+    pub suit_choice: usize,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize, JsonSchema)]
+pub struct SuggestPlayResponse {
+    pub cards: Option<Vec<Card>>,
 }
 
 /// Fight the Landlord: is `selected` playable over `last` (any hand when leading),
@@ -245,5 +266,6 @@ pub enum WasmRpcResponse {
     ComputeDeckLen(ComputeDeckLenResponse),
     BatchGetCardInfo(BatchCardInfoResponse),
     DdzPlays(DdzPlaysResponse),
+    SuggestPlay(SuggestPlayResponse),
     Error(String),
 }

@@ -1032,3 +1032,20 @@ label {
   visibility: hidden;
   font-weight: bold;
 }
+
+.clock-bar {
+  margin: 4px 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.clock-bar .clock.active {
+  font-weight: bold;
+}
+
+.clock-bar .clock-out {
+  color: #c0392b;
+}
+
+.clock-bar.paused {
+  opacity: 0.7;
+}

@@ -30,6 +30,8 @@ import {
   FindViablePlaysResult,
   DdzPlaysRequest,
   DdzPlaysResponse,
+  SuggestPlayRequest,
+  SuggestPlayResponse,
 } from "./gen-types";
 
 import type { JSX } from "react";
@@ -53,7 +55,8 @@ type WasmRpcRequest =
   | ({ type: "NextThresholdReachable" } & NextThresholdReachableRequest)
   | { type: "ComputeDeckLen"; decks: Deck[] }
   | ({ type: "BatchGetCardInfo" } & BatchCardInfoRequest)
-  | ({ type: "DdzPlays" } & DdzPlaysRequest);
+  | ({ type: "DdzPlays" } & DdzPlaysRequest)
+  | ({ type: "SuggestPlay" } & SuggestPlayRequest);
 
 // Helper to make RPC calls to the server
 async function callRpc<T>(request: WasmRpcRequest): Promise<T> {
@@ -177,6 +180,11 @@ const createAsyncFunctions = (
       ddzPlays: async (req: DdzPlaysRequest): Promise<DdzPlaysResponse> => {
         return wasmModule.ddz_plays(req);
       },
+      suggestPlay: async (
+        req: SuggestPlayRequest,
+      ): Promise<SuggestPlayResponse> => {
+        return wasmModule.suggest_play(req);
+      },
     };
   } else {
     // WASM not available, use RPC calls
@@ -275,6 +283,14 @@ const createAsyncFunctions = (
           ...req,
         });
       },
+      suggestPlay: async (
+        req: SuggestPlayRequest,
+      ): Promise<SuggestPlayResponse> => {
+        return await callRpc<SuggestPlayResponse>({
+          type: "SuggestPlay",
+          ...req,
+        });
+      },
     };
   }
 };
@@ -305,6 +321,7 @@ export interface EngineContext {
     req: BatchCardInfoRequest,
   ) => Promise<BatchCardInfoResponse>;
   ddzPlays: (req: DdzPlaysRequest) => Promise<DdzPlaysResponse>;
+  suggestPlay: (req: SuggestPlayRequest) => Promise<SuggestPlayResponse>;
   decodeWireFormat: (req: Uint8Array) => unknown;
   isUsingWasm: boolean;
 }

@@ -13,6 +13,7 @@ import DebugInfo from "./DebugInfo";
 import TitleHandler from "./TitleHandler";
 import ResetButton from "./ResetButton";
 import RatedBanner from "./RatedBanner";
+import { ClockBar } from "./TimeControl";
 import MatchSummaryModal from "./MatchSummaryModal";
 import WatchHand, { isSpectator, WatchProvider } from "./WatchHand";
 import SeatProvider from "./SeatProvider";
@@ -206,6 +207,7 @@ const Game = (props: IProps): JSX.Element => {
             />
           )}
           <RatedBanner />
+          <ClockBar gameState={gameState} />
           {phase}
           {state.settings.showDebugInfo ? <DebugInfo /> : null}
         </div>

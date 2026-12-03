@@ -8,6 +8,7 @@ import { isRated } from "../RatedBanner";
 import { DdzSettings, InitializePhase } from "../gen-types";
 
 import { AutocounterSelect } from "../Autocounter";
+import { TimeControlSelect } from "../TimeControl";
 
 import type { JSX } from "react";
 
@@ -137,6 +138,7 @@ const DdzLobby = (props: IProps): JSX.Element => {
         </div>
         <div>
           <AutocounterSelect propagated={props.state.propagated} />
+          <TimeControlSelect propagated={props.state.propagated} />
         </div>
         <div>
           <label>

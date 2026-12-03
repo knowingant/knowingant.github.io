@@ -4,6 +4,7 @@
 #![allow(clippy::new_without_default)]
 #![allow(clippy::upper_case_acronyms)]
 
+pub mod clock;
 pub mod settings;
 
 pub mod game_state;

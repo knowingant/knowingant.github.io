@@ -9,7 +9,7 @@ use shengji_types::wasm_rpc::{
     CanPlayCardsRequest, CardInfoRequest, ComputeDeckLenRequest, ComputeScoreRequest,
     DdzPlaysRequest, DecomposeTrickFormatRequest, ExplainScoringRequest, FindValidBidsRequest,
     FindViablePlaysRequest, NextThresholdReachableRequest, NextThresholdReachableResponse,
-    SortAndGroupCardsRequest,
+    SortAndGroupCardsRequest, SuggestPlayRequest,
 };
 use shengji_types::ZSTD_ZSTD_DICT;
 use wasm_bindgen::prelude::*;
@@ -109,6 +109,13 @@ pub fn get_card_info(req: JsValue) -> Result<JsValue, JsValue> {
 pub fn ddz_plays(req: JsValue) -> Result<JsValue, JsValue> {
     let request: DdzPlaysRequest = req.into_serde().map_err(|e| e.to_string())?;
     let result = wasm_rpc_impl::ddz_plays(request);
+    Ok(JsValue::from_serde(&result).map_err(|e| e.to_string())?)
+}
+
+#[wasm_bindgen]
+pub fn suggest_play(req: JsValue) -> Result<JsValue, JsValue> {
+    let request: SuggestPlayRequest = req.into_serde().map_err(|e| e.to_string())?;
+    let result = wasm_rpc_impl::suggest_play(request);
     Ok(JsValue::from_serde(&result).map_err(|e| e.to_string())?)
 }
 
