@@ -9,7 +9,7 @@ use shengji_mechanics::deck::Deck;
 use shengji_mechanics::hands::Hands;
 use shengji_mechanics::types::{Card, Number, PlayerID, Rank, Trump};
 
-use crate::clock::{StepKind, Timeout, WantedStep, EXCHANGE_FRIENDS_MS, EXCHANGE_MS, OVERBID_MS};
+use crate::clock::{StepKind, Timeout, WantedStep, EXCHANGE_MS, OVERBID_MS};
 use crate::interactive::Action;
 use crate::message::MessageVariant;
 use crate::settings::{
@@ -189,10 +189,7 @@ impl ExchangePhase {
             key: format!("exchange:{}", self.epoch),
             kind: StepKind::Exchange,
             actors: vec![self.exchanger],
-            duration_ms: match self.game_mode {
-                GameMode::FindingFriends { .. } => EXCHANGE_FRIENDS_MS,
-                GameMode::Tractor => EXCHANGE_MS,
-            },
+            duration_ms: EXCHANGE_MS,
         })
     }
 

@@ -3924,12 +3924,31 @@ var TimeControl_assign = (undefined && undefined.__assign) || function () {
 
 
 var DEFAULT = {
-    enabled: true,
+    enabled: false,
     seconds_per_round: null,
     delay_seconds: 0,
 };
-var minutes = function (secs) {
-    return secs % 60 === 0 ? "".concat(secs / 60, " min") : "".concat(secs, "s");
+/// A whole number in `[min, max]`, sent when the field loses focus or on
+/// Enter; anything else snaps back to the room's value.
+var IntegerField = function (props) {
+    var _a = react.useState(String(props.value)), text = _a[0], setText = _a[1];
+    react.useEffect(function () { return setText(String(props.value)); }, [props.value]);
+    var commit = function () {
+        var n = Number(text);
+        if (Number.isInteger(n) && n >= props.min && n <= props.max) {
+            if (n !== props.value) {
+                props.onCommit(n);
+            }
+        }
+        else {
+            setText(String(props.value));
+        }
+    };
+    return (react.createElement("input", { type: "number", min: props.min, max: props.max, step: 1, style: { width: "4em" }, value: text, disabled: props.disabled, onChange: function (evt) { return setText(evt.target.value); }, onBlur: commit, onKeyDown: function (evt) {
+            if (evt.key === "Enter") {
+                commit();
+            }
+        } }));
 };
 /// The room setting, in the Tractor / 1v1 and Fight the Landlord lobbies.
 var TimeControlSelect = function (props) {
@@ -3937,12 +3956,10 @@ var TimeControlSelect = function (props) {
     var send = react.useContext(WebsocketProvider_WebsocketContext).send;
     var tc = (_a = props.propagated.time_control) !== null && _a !== void 0 ? _a : DEFAULT;
     var mode = props.propagated.player_mode;
-    var ddz = mode === "DouDiZhu";
     var set = function (patch) {
         return send({ Action: { SetTimeControl: TimeControl_assign(TimeControl_assign({}, tc), patch) } });
     };
-    var choices = ddz ? [30, 60, 90, 120, 180] : [60, 120, 180, 300, 600];
-    var fallback = ddz ? 60 : 120;
+    var fallback = mode === "DouDiZhu" ? 60 : 120;
     return (react.createElement("div", null,
         react.createElement("label", null,
             "Time controls:",
@@ -3953,33 +3970,16 @@ var TimeControlSelect = function (props) {
         tc.enabled && (react.createElement(react.Fragment, null,
             " ",
             react.createElement("label", null,
-                "Time per round",
-                mode === "OneVsOne" ? " (doubled in 1v1)" : "",
-                ":",
+                "Time per round (min",
+                mode === "OneVsOne" ? ", doubled in 1v1" : "",
+                "):",
                 " ",
-                react.createElement("select", { value: (_b = tc.seconds_per_round) !== null && _b !== void 0 ? _b : "", disabled: props.disabled, onChange: function (evt) {
-                        return set({
-                            seconds_per_round: evt.target.value === ""
-                                ? null
-                                : parseInt(evt.target.value, 10),
-                        });
-                    } },
-                    react.createElement("option", { value: "" },
-                        minutes(fallback),
-                        " (default)"),
-                    choices
-                        .filter(function (c) { return c !== fallback; })
-                        .map(function (c) { return (react.createElement("option", { key: c, value: c }, minutes(c))); }))),
+                react.createElement(IntegerField, { value: Math.round(((_b = tc.seconds_per_round) !== null && _b !== void 0 ? _b : fallback) / 60), min: 1, max: 60, disabled: props.disabled, onCommit: function (n) { return set({ seconds_per_round: n * 60 }); } })),
             " ",
             react.createElement("label", null,
-                "Delay per play:",
+                "Delay per play (s):",
                 " ",
-                react.createElement("select", { value: (_c = tc.delay_seconds) !== null && _c !== void 0 ? _c : 0, disabled: props.disabled, onChange: function (evt) {
-                        return set({ delay_seconds: parseInt(evt.target.value, 10) });
-                    } }, [0, 1, 2, 3, 5].map(function (d) { return (react.createElement("option", { key: d, value: d },
-                    d,
-                    "s",
-                    d === 0 ? " (default)" : "")); })))))));
+                react.createElement(IntegerField, { value: (_c = tc.delay_seconds) !== null && _c !== void 0 ? _c : 0, min: 0, max: 60, disabled: props.disabled, onCommit: function (n) { return set({ delay_seconds: n }); } }))))));
 };
 var TimeControl_propagatedOf = function (gameState) {
     return Object.values(gameState)[0].propagated;
@@ -6403,7 +6403,7 @@ var ChangeLog = function () {
                 react.createElement("li", null, "Spectators watching a hand see it below the table, with the autocounter on high. In 1v1, watching a player shows both of their hands."),
                 react.createElement("li", null, "Autodraw is slower."),
                 react.createElement("li", null, "Rated matches start only with everyone at the same rank. The max rank and game start policy settings are gone."),
-                react.createElement("li", null, "Time controls, on by default. Out of time, you get 5 seconds per play. \u2728 suggests the lowest legal play.")),
+                react.createElement("li", null, "Time controls (off by default). Out of time, you get 5 seconds per play. \u2728 suggests the lowest legal play.")),
             react.createElement("p", null, "11/23/2026:"),
             react.createElement("ul", null,
                 react.createElement("li", null, "The leaderboards have a page of their own (linked from the lobby), with the best average rank gain / loss per round in Tractor and the best average points per round in Fight the Landlord."),
@@ -11131,4 +11131,4 @@ var Timeout = function (props) {
 /******/ 	
 /******/ })()
 ;
-//# sourceMappingURL=main.656858615403b8424f0c.js.map
+//# sourceMappingURL=main.cc54f91d37e5aa90f1c1.js.map

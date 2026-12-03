@@ -78,7 +78,7 @@ const ChangeLog = (): JSX.Element => {
             rank and game start policy settings are gone.
           </li>
           <li>
-            Time controls, on by default. Out of time, you get 5 seconds per
+            Time controls (off by default). Out of time, you get 5 seconds per
             play. ✨ suggests the lowest legal play.
           </li>
         </ul>

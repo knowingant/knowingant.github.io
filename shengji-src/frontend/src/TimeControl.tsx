@@ -12,13 +12,51 @@ import type {
 import type { JSX } from "react";
 
 const DEFAULT: TimeControl = {
-  enabled: true,
+  enabled: false,
   seconds_per_round: null,
   delay_seconds: 0,
 };
 
-const minutes = (secs: number): string =>
-  secs % 60 === 0 ? `${secs / 60} min` : `${secs}s`;
+/// A whole number in `[min, max]`, sent when the field loses focus or on
+/// Enter; anything else snaps back to the room's value.
+const IntegerField = (props: {
+  value: number;
+  min: number;
+  max: number;
+  disabled?: boolean;
+  onCommit: (n: number) => void;
+}): JSX.Element => {
+  const [text, setText] = React.useState(String(props.value));
+  React.useEffect(() => setText(String(props.value)), [props.value]);
+  const commit = (): void => {
+    const n = Number(text);
+    if (Number.isInteger(n) && n >= props.min && n <= props.max) {
+      if (n !== props.value) {
+        props.onCommit(n);
+      }
+    } else {
+      setText(String(props.value));
+    }
+  };
+  return (
+    <input
+      type="number"
+      min={props.min}
+      max={props.max}
+      step={1}
+      style={{ width: "4em" }}
+      value={text}
+      disabled={props.disabled}
+      onChange={(evt) => setText(evt.target.value)}
+      onBlur={commit}
+      onKeyDown={(evt) => {
+        if (evt.key === "Enter") {
+          commit();
+        }
+      }}
+    />
+  );
+};
 
 /// The room setting, in the Tractor / 1v1 and Fight the Landlord lobbies.
 export const TimeControlSelect = (props: {
@@ -28,11 +66,9 @@ export const TimeControlSelect = (props: {
   const { send } = React.useContext(WebsocketContext);
   const tc = props.propagated.time_control ?? DEFAULT;
   const mode = props.propagated.player_mode;
-  const ddz = mode === "DouDiZhu";
   const set = (patch: Partial<TimeControl>): void =>
     send({ Action: { SetTimeControl: { ...tc, ...patch } } });
-  const choices = ddz ? [30, 60, 90, 120, 180] : [60, 120, 180, 300, 600];
-  const fallback = ddz ? 60 : 120;
+  const fallback = mode === "DouDiZhu" ? 60 : 120;
   return (
     <div>
       <label>
@@ -50,45 +86,25 @@ export const TimeControlSelect = (props: {
         <>
           {" "}
           <label>
-            Time per round
-            {mode === "OneVsOne" ? " (doubled in 1v1)" : ""}:{" "}
-            <select
-              value={tc.seconds_per_round ?? ""}
+            Time per round (min{mode === "OneVsOne" ? ", doubled in 1v1" : ""}
+            ):{" "}
+            <IntegerField
+              value={Math.round((tc.seconds_per_round ?? fallback) / 60)}
+              min={1}
+              max={60}
               disabled={props.disabled}
-              onChange={(evt) =>
-                set({
-                  seconds_per_round:
-                    evt.target.value === ""
-                      ? null
-                      : parseInt(evt.target.value, 10),
-                })
-              }
-            >
-              <option value="">{minutes(fallback)} (default)</option>
-              {choices
-                .filter((c) => c !== fallback)
-                .map((c) => (
-                  <option key={c} value={c}>
-                    {minutes(c)}
-                  </option>
-                ))}
-            </select>
+              onCommit={(n) => set({ seconds_per_round: n * 60 })}
+            />
           </label>{" "}
           <label>
-            Delay per play:{" "}
-            <select
+            Delay per play (s):{" "}
+            <IntegerField
               value={tc.delay_seconds ?? 0}
+              min={0}
+              max={60}
               disabled={props.disabled}
-              onChange={(evt) =>
-                set({ delay_seconds: parseInt(evt.target.value, 10) })
-              }
-            >
-              {[0, 1, 2, 3, 5].map((d) => (
-                <option key={d} value={d}>
-                  {d}s{d === 0 ? " (default)" : ""}
-                </option>
-              ))}
-            </select>
+              onCommit={(n) => set({ delay_seconds: n })}
+            />
           </label>
         </>
       )}

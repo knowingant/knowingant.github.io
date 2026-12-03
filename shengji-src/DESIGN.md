@@ -304,11 +304,12 @@ hand-watching, state dump, `rated` setting and start votes.
 ## Time controls
 
 `PropagatedState.time_control` (`TimeControl {enabled, seconds_per_round,
-delay_seconds}`, `Action::SetTimeControl`, locked during a match) is on by
+delay_seconds}`, `Action::SetTimeControl`, locked during a match) is off by
 default. Each player has one clock (one per user in 1v1): Tractor 2 minutes
 per round (4 in 1v1), reset every round; Fight the Landlord 1 minute times the
 match's rounds, for the whole match. The first `delay_seconds` of each play
-are free (default 0). A player out of time gets 5 seconds per play.
+are free (default 0). A player out of time gets 5 seconds per play, the play
+during which the clock runs out included (`run_out_bank`).
 
 The running clock is `PropagatedState.clock` (`core/src/clock.rs`): the banks,
 the current `Step` (a key that changes whenever the room moves on, who is
@@ -322,19 +323,19 @@ a deadline, runs `InteractiveGame::time_out`, which repeats the phase's
 
 - Draw: clients in a timed room always autodraw (at most 500 ms a card,
   except while paused); a card not drawn within 600 ms is drawn by the
-  server, so the deal goes on for disconnected players. 10 s after the last card or
+  server, so the deal goes on for disconnected players. 20 s after the last card or
   bid the bottom is picked up for the leader; if nobody bid, cards are
   revealed from the bottom first, and with no leader one is picked at random
   (`LandlordChosenAtRandom`).
-- Exchange: 20 s (30 s in Finding Friends). A bottom of the wrong size goes
+- Exchange: 40 s (friends included in Finding Friends). A bottom of the wrong size goes
   back to what was picked up (`ExchangePhase::kitty_at_start`), friends are
   picked at random among the allowed cards, then the bottom is put down (or
-  play starts). With 炒地皮 others then get 10 s to outbid; the winner picks
+  play starts). With 炒地皮 others then get 20 s to outbid; the winner picks
   up the bottom, otherwise play starts.
 - Play: the lowest legal play, or when leading the lowest card of a random
   non-trump suit (`shengji_mechanics::autoplay`, also behind the ✨ button via
   the `SuggestPlay` engine call). A finished trick is cleared after 3 s.
-- Fight the Landlord: 10 s to bid (pass), to double and to redouble (no);
+- Fight the Landlord: 20 s to bid (pass), 10 s to double and to redouble (no);
   in play, pass, or when leading play the lowest card.
 
 The first timeout of a clock posts `RanOutOfTime`. `Action::VotePause`

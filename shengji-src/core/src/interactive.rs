@@ -573,12 +573,12 @@ impl InteractiveGame {
         let Some(step) = self.state.clock().step.clone() else {
             return Ok(vec![]);
         };
-        let mut msgs = vec![];
-        if let (Some(owner), Some(actor)) = (step.owner.as_deref(), step.actors.first()) {
-            if self.state.clock().bank(owner).unwrap_or(0) > 0 {
-                msgs.extend(self.hydrate_messages(*actor, [MessageVariant::RanOutOfTime])?);
+        if let Some(actor) = step.actors.first() {
+            if self.state.run_out_bank() {
+                return self.hydrate_messages(*actor, [MessageVariant::RanOutOfTime]);
             }
         }
+        let mut msgs = vec![];
         for _ in 0..64 {
             if self.state.wanted_step().map(|w| w.key).as_ref() != Some(&step.key) {
                 break;

@@ -35,19 +35,18 @@ pub const OUT_OF_TIME_MS: i64 = 5_000;
 pub const DRAW_MS: i64 = 600;
 /// After the last card is drawn (or the last bid), the bottom is picked up
 /// for the leader this long later (it can be picked up by hand after 5 s).
-pub const PICKUP_MS: i64 = 10_000;
-pub const EXCHANGE_MS: i64 = 20_000;
-/// Finding Friends: the exchange also picks the friends.
-pub const EXCHANGE_FRIENDS_MS: i64 = 30_000;
+pub const PICKUP_MS: i64 = 20_000;
+/// The exchange (in Finding Friends it also picks the friends).
+pub const EXCHANGE_MS: i64 = 40_000;
 /// After the bottom is put down, for others to outbid (炒地皮).
-pub const OVERBID_MS: i64 = 10_000;
+pub const OVERBID_MS: i64 = 20_000;
 /// A finished trick is cleared this long after the last card.
 pub const FINISH_TRICK_MS: i64 = 3_000;
-pub const DDZ_BID_MS: i64 = 10_000;
+pub const DDZ_BID_MS: i64 = 20_000;
 pub const DDZ_DOUBLE_MS: i64 = 10_000;
 
-/// Room setting. On by default.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+/// Room setting. Off by default.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct TimeControl {
     pub enabled: bool,
     /// `None`: the mode's default (`TRACTOR_SECONDS_PER_ROUND`,
@@ -57,16 +56,6 @@ pub struct TimeControl {
     /// The first this many seconds of each play do not count.
     #[serde(default)]
     pub delay_seconds: u32,
-}
-
-impl Default for TimeControl {
-    fn default() -> Self {
-        TimeControl {
-            enabled: true,
-            seconds_per_round: None,
-            delay_seconds: 0,
-        }
-    }
 }
 
 impl TimeControl {
@@ -333,6 +322,24 @@ impl GameState {
         });
     }
 
+    /// The current step's owner has just used up their clock: it goes to
+    /// zero and this play gets `OUT_OF_TIME_MS` more, like every later one.
+    /// Whether that happened (otherwise the step is acted on).
+    pub(crate) fn run_out_bank(&mut self) -> bool {
+        let clock = &mut self.propagated_mut_for_clock().clock;
+        let Some(owner) = clock.step.as_ref().and_then(|s| s.owner.clone()) else {
+            return false;
+        };
+        match clock.bank_mut(&owner) {
+            Some(bank) if *bank > 0 => *bank = 0,
+            _ => return false,
+        }
+        if let Some(step) = clock.step.as_mut() {
+            step.deadline_ms += OUT_OF_TIME_MS;
+        }
+        true
+    }
+
     /// The next thing to do for whoever let the current step run out.
     pub fn timeout_step(&mut self) -> Option<Timeout> {
         match self {
@@ -402,6 +409,7 @@ mod tests {
             let p = init.propagated_mut();
             p.player_mode = mode;
             p.game_mode = game_mode;
+            p.time_control.enabled = true;
             for n in names {
                 ids.push(p.add_player(n.to_string()).unwrap().0);
             }
@@ -426,8 +434,12 @@ mod tests {
             lines.extend(msgs.into_iter().map(|(_, s)| s));
             g.state_mut().sync_clock(now);
             assert_ne!(
-                g.state().clock().step.as_ref().map(|s| &s.key),
-                Some(&step.key),
+                g.state()
+                    .clock()
+                    .step
+                    .as_ref()
+                    .map(|s| (&s.key, s.deadline_ms)),
+                Some((&step.key, step.deadline_ms)),
                 "stuck at {:?}",
                 step
             );
@@ -525,13 +537,44 @@ mod tests {
         }
         let step = g.state().clock().step.clone().unwrap();
         let owner = step.owner.clone().unwrap();
-        // Five seconds later the play is made (by the clock, for the test).
-        if let Some(c) = g.state_mut().propagated_mut_for_clock().clock.step.as_mut() {
-            c.deadline_ms = now + 5_000;
-        }
-        g.time_out(now + 5_000, &logger()).unwrap();
+        // Five seconds later the play is made.
+        let Some(Timeout::Act(id, action)) = g.state_mut().timeout_step() else {
+            panic!("no play")
+        };
+        g.interact(action, id, &logger()).unwrap();
         g.state_mut().sync_clock(now + 5_000);
         assert_eq!(g.state().clock().bank(&owner), Some(120_000 - 3_000));
+    }
+
+    #[test]
+    fn running_out_leaves_five_seconds_for_the_play() {
+        let mut g = room(
+            &["a", "b", "c", "d"],
+            PlayerMode::Standard,
+            GameModeSettings::Tractor,
+        );
+        let mut now = 0;
+        let step = loop {
+            g.state_mut().sync_clock(now);
+            let step = g.state().clock().step.clone().unwrap();
+            if step.kind == StepKind::Play {
+                break step;
+            }
+            now = step.deadline_ms;
+            g.time_out(now, &logger()).unwrap();
+        };
+        let owner = step.owner.clone().unwrap();
+        let lines = g.time_out(step.deadline_ms, &logger()).unwrap();
+        assert!(lines.iter().any(|(_, l)| l.ends_with("ran out of time")));
+        g.state_mut().sync_clock(step.deadline_ms);
+        let after = g.state().clock().step.clone().unwrap();
+        assert_eq!(after.key, step.key);
+        assert_eq!(after.deadline_ms, step.deadline_ms + OUT_OF_TIME_MS);
+        assert_eq!(g.state().clock().bank(&owner), Some(0));
+        assert!(!g.state().clock_expired(step.deadline_ms + 4_999));
+        g.time_out(after.deadline_ms, &logger()).unwrap();
+        g.state_mut().sync_clock(after.deadline_ms);
+        assert_ne!(g.state().clock().step.as_ref().unwrap().key, step.key);
     }
 
     #[test]
@@ -588,6 +631,17 @@ mod tests {
             other => panic!("{:?}", other),
         }
         assert!(lines.iter().any(|l| l.contains("ran out of time")));
+    }
+
+    #[test]
+    fn new_rooms_are_untimed() {
+        assert!(
+            !InteractiveGame::new()
+                .state()
+                .propagated()
+                .time_control()
+                .enabled
+        );
     }
 
     #[test]
