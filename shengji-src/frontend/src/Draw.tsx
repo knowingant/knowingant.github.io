@@ -154,9 +154,13 @@ class DrawInner extends React.Component<IDrawInnerProps, IDrawState> {
   /// update re-arms it and the draw self-recovers. A re-arm for a state we
   /// already sent a draw for uses a longer delay, so a re-render while the
   /// draw is in flight does not fire a duplicate.
-  /// Timed rooms always autodraw.
+  /// Timed rooms always autodraw, unless the clock is paused.
   private timed(): boolean {
-    return this.props.state.propagated.time_control?.enabled !== false;
+    const p = this.props.state.propagated;
+    return (
+      p.time_control?.enabled !== false &&
+      (p.clock?.paused_at_ms === null || p.clock?.paused_at_ms === undefined)
+    );
   }
 
   private armAutodraw(): void {

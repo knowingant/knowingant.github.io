@@ -29,8 +29,10 @@ pub const DDZ_SECONDS_PER_ROUND: u32 = 60;
 
 /// Once a player's time is used up, each of their plays gets this long.
 pub const OUT_OF_TIME_MS: i64 = 5_000;
-/// A card not drawn for this long is drawn for the player.
-pub const DRAW_MS: i64 = 3_000;
+/// A card not drawn for this long is drawn for the player (connected
+/// clients autodraw at 500 ms at most, so this mostly draws for players who
+/// are disconnected). Nothing is drawn while the clock is paused.
+pub const DRAW_MS: i64 = 600;
 /// After the last card is drawn (or the last bid), the bottom is picked up
 /// for the leader this long later (it can be picked up by hand after 5 s).
 pub const PICKUP_MS: i64 = 10_000;

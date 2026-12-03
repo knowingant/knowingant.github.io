@@ -320,7 +320,9 @@ when the key changed and charges the last play to its owner.
 a deadline, runs `InteractiveGame::time_out`, which repeats the phase's
 `timeout_step` until the step changes:
 
-- Draw: a card not drawn within 3 s is drawn. 10 s after the last card or
+- Draw: clients in a timed room always autodraw (at most 500 ms a card,
+  except while paused); a card not drawn within 600 ms is drawn by the
+  server, so the deal goes on for disconnected players. 10 s after the last card or
   bid the bottom is picked up for the leader; if nobody bid, cards are
   revealed from the bottom first, and with no leader one is picked at random
   (`LandlordChosenAtRandom`).

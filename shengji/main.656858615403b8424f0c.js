@@ -5789,10 +5789,12 @@ var DrawInner = /** @class */ (function (_super) {
     /// update re-arms it and the draw self-recovers. A re-arm for a state we
     /// already sent a draw for uses a longer delay, so a re-render while the
     /// draw is in flight does not fire a duplicate.
-    /// Timed rooms always autodraw.
+    /// Timed rooms always autodraw, unless the clock is paused.
     DrawInner.prototype.timed = function () {
-        var _a;
-        return ((_a = this.props.state.propagated.time_control) === null || _a === void 0 ? void 0 : _a.enabled) !== false;
+        var _a, _b, _c;
+        var p = this.props.state.propagated;
+        return (((_a = p.time_control) === null || _a === void 0 ? void 0 : _a.enabled) !== false &&
+            (((_b = p.clock) === null || _b === void 0 ? void 0 : _b.paused_at_ms) === null || ((_c = p.clock) === null || _c === void 0 ? void 0 : _c.paused_at_ms) === undefined));
     };
     DrawInner.prototype.armAutodraw = function () {
         var _this = this;
@@ -11129,4 +11131,4 @@ var Timeout = function (props) {
 /******/ 	
 /******/ })()
 ;
-//# sourceMappingURL=main.51388c72809e9560aa58.js.map
+//# sourceMappingURL=main.656858615403b8424f0c.js.map
