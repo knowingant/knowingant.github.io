@@ -7752,6 +7752,7 @@ var TrickTable = function (props) {
         return null;
     }
     var team = (_a = props.team) !== null && _a !== void 0 ? _a : [];
+    var showPoints = props.showPoints !== false;
     var joinedAt = {};
     tricks.forEach(function (t, ti) {
         return t.joined.forEach(function (id) {
@@ -7765,42 +7766,50 @@ var TrickTable = function (props) {
             react.createElement("colgroup", null,
                 react.createElement("col", { className: "tt-num-col" }),
                 players.map(function (p) { return (react.createElement("col", { key: p.id })); }),
-                react.createElement("col", { className: "tt-pts-col" })),
+                showPoints ? react.createElement("col", { className: "tt-pts-col" }) : null),
             react.createElement("thead", null,
                 react.createElement("tr", null,
                     react.createElement("th", null),
                     players.map(function (p) { return (react.createElement("th", { key: p.id, title: p.name, className: classnames_default()({ "tt-team": team.includes(p.id) }) }, p.name)); }),
-                    react.createElement("th", { className: "tt-pts" }, "\u5206"))),
-            react.createElement("tbody", null, tricks.map(function (t, ti) { return (react.createElement("tr", { key: ti },
-                react.createElement("td", { className: "tt-num" }, ti + 1),
-                players.map(function (p) {
-                    var _a;
-                    var play = t.plays.find(function (x) { return x.id === p.id; });
-                    var isCurrent = current !== undefined &&
-                        current !== null &&
-                        current.trick === ti &&
-                        current.player === p.id;
-                    return (react.createElement("td", { key: p.id, ref: isCurrent ? currentRef : undefined, className: classnames_default()({
-                            "tt-team": onTeam(p.id, ti),
-                            "tt-lead": ((_a = t.plays[0]) === null || _a === void 0 ? void 0 : _a.id) === p.id,
-                            "tt-won": t.winner === p.id && t.plays.length === players.length,
-                            "tt-current": isCurrent,
-                            "tt-clickable": play !== undefined && props.onSelect !== undefined,
-                        }), onClick: play !== undefined && props.onSelect !== undefined
-                            ? function () { return props.onSelect({ trick: ti, player: p.id }); }
-                            : undefined }, play !== undefined ? react.createElement(PlayCards, { play: play }) : null));
-                }),
-                react.createElement("td", { className: "tt-pts" }, t.points !== null && t.points > 0 ? t.points : null))); })))));
+                    showPoints ? react.createElement("th", { className: "tt-pts" }, "\u5206") : null)),
+            react.createElement("tbody", null, tricks.map(function (t, ti) {
+                var _a;
+                return (react.createElement("tr", { key: ti, className: classnames_default()({
+                        "tt-trick-start": t.startsTrick === true && ti > 0,
+                    }) },
+                    react.createElement("td", { className: "tt-num" }, t.num !== undefined ? ((_a = t.num) !== null && _a !== void 0 ? _a : "") : ti + 1),
+                    players.map(function (p) {
+                        var _a, _b;
+                        var play = t.plays.find(function (x) { return x.id === p.id; });
+                        var isCurrent = current !== undefined &&
+                            current !== null &&
+                            current.trick === ti &&
+                            current.player === p.id;
+                        return (react.createElement("td", { key: p.id, ref: isCurrent ? currentRef : undefined, className: classnames_default()({
+                                "tt-team": onTeam(p.id, ti),
+                                "tt-lead": ((_a = t.plays[0]) === null || _a === void 0 ? void 0 : _a.id) === p.id && t.startsTrick !== false,
+                                "tt-won": t.winner === p.id &&
+                                    ((_b = t.done) !== null && _b !== void 0 ? _b : t.plays.length === players.length),
+                                "tt-current": isCurrent,
+                                "tt-clickable": play !== undefined && props.onSelect !== undefined,
+                            }), onClick: play !== undefined && props.onSelect !== undefined
+                                ? function () { return props.onSelect({ trick: ti, player: p.id }); }
+                                : undefined }, play === undefined ? null : play.pass === true ? (react.createElement("span", { className: "tt-pass" }, "pass")) : (react.createElement(PlayCards, { play: play }))));
+                    }),
+                    showPoints ? (react.createElement("td", { className: "tt-pts" }, t.points !== null && t.points > 0 ? t.points : null)) : null));
+            })))));
 };
 /* harmony default export */ const src_TrickTable = (TrickTable);
 
 ;// ./src/trickBrowse.ts
 
 /// While someone steps back through the live trick table with the arrow
-/// keys: the trick to show on the board instead of the live one (null when
-/// live).
+/// keys: what to show on the board instead of the live one (null when
+/// live). Tractor: the trick; Fight the Landlord: each seat's latest action
+/// in the trick, by seat (cards, empty for a pass, null for none yet).
 var TrickBrowseContext = react.createContext({
     trick: null,
+    ddzTable: null,
 });
 
 ;// ./src/trickTableData.ts
@@ -7963,6 +7972,172 @@ var roundPlayers = function (messages) {
     }
     return seen;
 };
+/// Fight the Landlord actions as table rows: a row goes once round the
+/// table, a trick ends after two passes in a row (or when the round does)
+/// and its winner is whoever played last. Also the cell of each action.
+var ddzRows = function (actions, finished) {
+    var _a;
+    var rows = [];
+    var cells = [];
+    var trickNo = 0;
+    var trickStart = 0;
+    var passes = 0;
+    var lastPlayer = null;
+    var newTrick = true;
+    var endTrick = function () {
+        for (var ri = rows.length - 1; ri >= trickStart; ri--) {
+            if (rows[ri].plays.some(function (p) { return p.id === lastPlayer && p.pass !== true; })) {
+                rows[ri].winner = lastPlayer;
+                rows[ri].done = true;
+                break;
+            }
+        }
+        newTrick = true;
+        passes = 0;
+    };
+    var _loop_2 = function (a) {
+        var row = rows[rows.length - 1];
+        if (newTrick || row === undefined || row.plays.some(function (p) { return p.id === a.id; })) {
+            row = {
+                plays: [],
+                winner: null,
+                points: null,
+                joined: [],
+                num: newTrick ? ++trickNo : null,
+                startsTrick: newTrick,
+                done: false,
+            };
+            if (newTrick) {
+                trickStart = rows.length;
+            }
+            rows.push(row);
+            newTrick = false;
+        }
+        row.plays.push({
+            id: a.id,
+            cards: (_a = a.cards) !== null && _a !== void 0 ? _a : [],
+            units: [],
+            pass: a.cards === null,
+        });
+        cells.push({ trick: rows.length - 1, player: a.id });
+        if (a.cards === null) {
+            passes += 1;
+            if (passes === 2) {
+                endTrick();
+            }
+        }
+        else {
+            passes = 0;
+            lastPlayer = a.id;
+        }
+    };
+    for (var _i = 0, actions_1 = actions; _i < actions_1.length; _i++) {
+        var a = actions_1[_i];
+        _loop_2(a);
+    }
+    if (finished && !newTrick && lastPlayer !== null) {
+        endTrick();
+    }
+    return { rows: rows, cells: cells };
+};
+var DDZ_ROUND_STARTS = ["DdzMatchStarted", "DdzNextRound"];
+/// The latest Fight the Landlord round in the chat as table rows, or null
+/// before any round.
+var ddzRowsFromChat = function (messages) {
+    var _a;
+    var start = -1;
+    messages.forEach(function (m, i) {
+        var _a;
+        var type = (_a = m.data) === null || _a === void 0 ? void 0 : _a.variant.type;
+        if (type !== undefined && DDZ_ROUND_STARTS.includes(type)) {
+            start = i;
+        }
+    });
+    if (start < 0) {
+        return null;
+    }
+    var actions = [];
+    var finished = false;
+    for (var _i = 0, _b = messages.slice(start + 1); _i < _b.length; _i++) {
+        var m = _b[_i];
+        var variant = (_a = m.data) === null || _a === void 0 ? void 0 : _a.variant;
+        if (variant === undefined || m.data === undefined) {
+            continue;
+        }
+        if (variant.type === "PlayedCards") {
+            actions.push({ id: m.data.actor, cards: variant.cards });
+        }
+        else if (variant.type === "DdzPassed") {
+            actions.push({ id: m.data.actor, cards: null });
+        }
+        else if (variant.type === "DdzRoundFinished") {
+            finished = true;
+        }
+    }
+    return ddzRows(actions, finished).rows;
+};
+/// Everyone who played in the latest Fight the Landlord round, in the
+/// order they first acted.
+var ddzRoundPlayers = function (messages) {
+    var _a;
+    var start = -1;
+    messages.forEach(function (m, i) {
+        var _a;
+        var type = (_a = m.data) === null || _a === void 0 ? void 0 : _a.variant.type;
+        if (type !== undefined && DDZ_ROUND_STARTS.includes(type)) {
+            start = i;
+        }
+    });
+    var seen = [];
+    var _loop_3 = function (m) {
+        var type = (_a = m.data) === null || _a === void 0 ? void 0 : _a.variant.type;
+        if (m.data !== undefined &&
+            (type === "PlayedCards" || type === "DdzPassed") &&
+            !seen.some(function (p) { return p.id === m.data.actor; })) {
+            seen.push({ id: m.data.actor, name: m.data.actor_name });
+        }
+    };
+    for (var _i = 0, _b = start < 0 ? [] : messages.slice(start + 1); _i < _b.length; _i++) {
+        var m = _b[_i];
+        _loop_3(m);
+    }
+    return seen;
+};
+/// For a Fight the Landlord replay: the rows, and the cell each step
+/// played (steps are `Ddz` states, the first at the start of play, then
+/// one per play or pass; see `replay.rs`).
+var ddzRowsFromSteps = function (steps) {
+    var actions = [];
+    var stepOf = [];
+    var finished = false;
+    steps.forEach(function (step, i) {
+        var prev = steps[i - 1];
+        if (i === 0 || !("Ddz" in step) || prev === undefined || !("Ddz" in prev)) {
+            return;
+        }
+        var seat = prev.Ddz.game.round.turn;
+        if (seat === null || seat === undefined) {
+            return;
+        }
+        var shown = step.Ddz.game.round.table[seat];
+        actions.push({
+            id: step.Ddz.game.seats[seat],
+            cards: shown === null || shown === undefined || shown.length === 0
+                ? null
+                : shown,
+        });
+        stepOf.push(i);
+        if (step.Ddz.game.round.stage === "Finished") {
+            finished = true;
+        }
+    });
+    var _a = ddzRows(actions, finished), rows = _a.rows, cells = _a.cells;
+    var cellOf = steps.map(function () { return null; });
+    stepOf.forEach(function (s, k) {
+        cellOf[s] = cells[k];
+    });
+    return { tricks: rows, cellOf: cellOf };
+};
 
 ;// ./src/LiveTrickTable.tsx
 
@@ -7971,27 +8146,41 @@ var roundPlayers = function (messages) {
 
 
 
-/// The current (or just finished) round of a Tractor room as a trick table,
-/// and whether the room shows one at all.
+/// The current (or just finished) round of a room as a trick table, and
+/// whether the room shows one at all.
 var useLiveTable = function () {
     var state = react.useContext(AppStateContext).state;
     var gameState = state.gameState;
     var messages = state.messages;
-    // Tractor rooms show the plays as a table instead of chat lines, unless
-    // the autocounter hides played cards.
+    // Rooms show the plays as a table instead of chat lines, unless the
+    // autocounter hides played cards.
     var propagated = propagatedOf(gameState);
     var inRound = gameState !== null &&
         ("Draw" in gameState || "Exchange" in gameState || "Play" in gameState);
+    var ddz = gameState !== null &&
+        ("Ddz" in gameState || (propagated === null || propagated === void 0 ? void 0 : propagated.player_mode) === "DouDiZhu");
     var showTable = propagated !== null &&
-        propagated.player_mode !== "DouDiZhu" &&
         gameState !== null &&
-        !("Ddz" in gameState) &&
         propagated.autocounter !== "Off" &&
         propagated.hide_played_cards !== true;
     var table = react.useMemo(function () {
         var _a;
         if (!showTable) {
             return null;
+        }
+        if (ddz) {
+            // In a match its seats; after it, whoever played the last round.
+            var players_1 = gameState !== null && "Ddz" in gameState
+                ? gameState.Ddz.game.seats.map(function (id) {
+                    var _a, _b;
+                    return ({
+                        id: id,
+                        name: (_b = (_a = gameState.Ddz.propagated.players.find(function (p) { return p.id === id; })) === null || _a === void 0 ? void 0 : _a.name) !== null && _b !== void 0 ? _b : "",
+                    });
+                })
+                : ddzRoundPlayers(messages);
+            var rows = ddzRowsFromChat(messages);
+            return rows === null ? null : { players: players_1, tricks: rows };
         }
         // During a round its players are the room's; afterwards (the lobby may
         // have changed) whoever played in it, in the order they first played.
@@ -8000,7 +8189,7 @@ var useLiveTable = function () {
             : roundPlayers(messages);
         var t = tricksFromChat(messages, players.length);
         return t === null ? null : { players: players, tricks: t };
-    }, [messages, showTable, inRound, propagated, gameState]);
+    }, [messages, showTable, inRound, propagated, gameState, ddz]);
     var lastTeam = react.useRef([]);
     if (gameState !== null && "Play" in gameState) {
         lastTeam.current = gameState.Play.landlords_team;
@@ -8008,7 +8197,20 @@ var useLiveTable = function () {
     else if (inRound) {
         lastTeam.current = [];
     }
-    return { showTable: showTable, table: table, team: lastTeam.current };
+    else if (gameState !== null && "Ddz" in gameState) {
+        var seat = gameState.Ddz.game.round.landlord;
+        lastTeam.current =
+            seat === null || seat === undefined
+                ? []
+                : [gameState.Ddz.game.seats[seat]];
+    }
+    return { showTable: showTable, table: table, ddz: ddz, team: lastTeam.current };
+};
+/// Whether a round is being played (the arrow keys browse only then).
+var isPlaying = function (gameState) {
+    return gameState !== null &&
+        ("Play" in gameState ||
+            ("Ddz" in gameState && gameState.Ddz.game.round.stage === "Playing"));
 };
 /// Where the live table is browsed to: an index into its plays in order,
 /// or null to follow the game.
@@ -8022,12 +8224,12 @@ var flatten = function (tricks) {
 /// Only while the round is being played: not between rounds.
 var TrickBrowseProvider = function (props) {
     var state = react.useContext(AppStateContext).state;
-    var table = useLiveTable().table;
-    var _a = react.useState(null), cursor = _a[0], setCursor = _a[1];
+    var _a = useLiveTable(), table = _a.table, ddz = _a.ddz;
+    var _b = react.useState(null), cursor = _b[0], setCursor = _b[1];
     var cells = react.useMemo(function () { return (table === null ? [] : flatten(table.tricks)); }, [table]);
     var n = cells.length;
     var gameState = state.gameState;
-    var playing = gameState !== null && "Play" in gameState;
+    var playing = isPlaying(gameState);
     react.useEffect(function () {
         if (!playing) {
             setCursor(null);
@@ -8042,10 +8244,11 @@ var TrickBrowseProvider = function (props) {
         prevN.current = n;
     }, [n]);
     var lastTrick = table === null || table === void 0 ? void 0 : table.tricks[table.tricks.length - 1];
-    // The live board shows the newest play unless its trick is complete.
+    // The live board shows the newest play unless its trick is complete
+    // (Fight the Landlord: always, until the next play).
     var liveShowsLast = table !== null &&
         lastTrick !== undefined &&
-        lastTrick.plays.length < table.players.length;
+        (ddz || lastTrick.plays.length < table.players.length);
     react.useEffect(function () {
         var onKey = function (evt) {
             var target = evt.target;
@@ -8100,22 +8303,48 @@ var TrickBrowseProvider = function (props) {
             trump: gameState.Play.trump,
         };
     }, [cursor, cells, table, gameState]);
+    var ddzTable = react.useMemo(function () {
+        if (cursor === null ||
+            table === null ||
+            cells[cursor] === undefined ||
+            gameState === null ||
+            !("Ddz" in gameState)) {
+            return null;
+        }
+        var cell = cells[cursor];
+        var seats = gameState.Ddz.game.seats;
+        var start = cell.trick;
+        while (start > 0 && table.tricks[start].startsTrick !== true) {
+            start -= 1;
+        }
+        var out = seats.map(function () { return null; });
+        for (var ri = start; ri <= cell.trick; ri++) {
+            for (var _i = 0, _a = table.tricks[ri].plays; _i < _a.length; _i++) {
+                var p = _a[_i];
+                out[seats.indexOf(p.id)] = p.pass === true ? [] : p.cards;
+                if (ri === cell.trick && p.id === cell.player) {
+                    return out;
+                }
+            }
+        }
+        return out;
+    }, [cursor, cells, table, gameState]);
     return (react.createElement(CursorContext.Provider, { value: { cursor: cursor, setCursor: setCursor } },
-        react.createElement(TrickBrowseContext.Provider, { value: { trick: trick } }, props.children)));
+        react.createElement(TrickBrowseContext.Provider, { value: { trick: trick, ddzTable: ddzTable } }, props.children)));
 };
 /// The table of the live room. It sits in the chat column, or under the
 /// game on touch screens (`tt-side` / `tt-inline`, see style.css).
 var LiveTrickTable = function (props) {
-    var _a = useLiveTable(), table = _a.table, team = _a.team;
+    var _a = useLiveTable(), table = _a.table, team = _a.team, ddz = _a.ddz;
     var _b = react.useContext(CursorContext), cursor = _b.cursor, setCursor = _b.setCursor;
     var state = react.useContext(AppStateContext).state;
-    var playing = state.gameState !== null && "Play" in state.gameState;
+    var playing = isPlaying(state.gameState);
     var cells = react.useMemo(function () { return (table === null ? [] : flatten(table.tricks)); }, [table]);
     if (table === null || table.tricks.length === 0) {
         return null;
     }
     return (react.createElement("div", { className: props.className },
-        react.createElement(src_TrickTable, { players: table.players, tricks: table.tricks, follow: cursor === null, team: team, current: cursor === null ? null : cells[cursor], onSelect: playing
+        react.createElement(src_TrickTable, { players: table.players, tricks: table.tricks, follow: cursor === null, team: team, showPoints: !ddz, current: cursor === null ? null : cells[cursor], onSelect: playing
                 ? function (c) {
                     var i = cells.findIndex(function (x) { return x.trick === c.trick && x.player === c.player; });
                     setCursor(i < 0 || i === cells.length - 1 ? null : i);
@@ -8190,7 +8419,8 @@ var Chat = function (props) {
             var type = (_a = m.data) === null || _a === void 0 ? void 0 : _a.variant.type;
             return (type !== "PlayedCards" &&
                 type !== "TookBackPlay" &&
-                type !== "TrickWon");
+                type !== "TrickWon" &&
+                type !== "DdzPassed");
         })
         : props.messages;
     react.useEffect(function () {
@@ -9656,6 +9886,7 @@ var DdzTable_spreadArray = (undefined && undefined.__spreadArray) || function (t
 
 
 
+
 var DdzTable_LANDLORD = " (地主)";
 /// A row of small cards that overlap more as they get crowded, so a seat's
 /// box keeps its size whatever is played into it.
@@ -9667,6 +9898,8 @@ var DdzTable = function (props) {
     var _a, _b, _c, _d;
     var send = react.useContext(WebsocketProvider_WebsocketContext).send;
     var watchChoice = react.useContext(WatchContext).choice;
+    // Stepping back through the trick table: each seat as it stood then.
+    var browsed = react.useContext(TrickBrowseContext).ddzTable;
     var engine = useEngine();
     var _e = react.useState([]), selected = _e[0], setSelected = _e[1];
     var _f = react.useState(false), canPlay = _f[0], setCanPlay = _f[1];
@@ -9680,6 +9913,10 @@ var DdzTable = function (props) {
     var myTurn = mySeat >= 0 && round.turn === mySeat;
     var hand = mySeat >= 0 ? round.hands[mySeat] : [];
     var last = (_b = round.last_play) !== null && _b !== void 0 ? _b : null;
+    var browsing = browsed !== null && round.stage === "Playing";
+    var onTable = function (seat) {
+        return browsing ? browsed[seat] : round.table[seat];
+    };
     var act = function (action) { return send({ Action: { Ddz: action } }); };
     // Cards that left the hand can't stay selected.
     var handKey = sortDdz(hand).join("");
@@ -9746,7 +9983,7 @@ var DdzTable = function (props) {
             var word = seat === landlord ? "Redouble" : "Double";
             return d ? word : "No ".concat(word.toLowerCase());
         }
-        var shown = round.table[seat];
+        var shown = onTable(seat);
         return shown !== null && shown !== undefined && shown.length === 0
             ? "Pass"
             : "";
@@ -9762,7 +9999,7 @@ var DdzTable = function (props) {
         if (round.stage !== "Playing") {
             return [];
         }
-        return (_b = round.table[seat]) !== null && _b !== void 0 ? _b : [];
+        return (_b = onTable(seat)) !== null && _b !== void 0 ? _b : [];
     };
     var result = (_d = round.result) !== null && _d !== void 0 ? _d : null;
     var seats = game.seats.map(function (id, seat) {
@@ -9831,7 +10068,7 @@ var DdzTable = function (props) {
         react.createElement(src_Players, { players: players, observers: propagated.observers, landlord: landlord === null ? null : game.seats[landlord], next: round.turn === null || round.turn === undefined
                 ? null
                 : game.seats[round.turn], name: props.name, hideRank: true, scores: scores, landlordLabel: DdzTable_LANDLORD }),
-        react.createElement("div", { className: "ddz-table" },
+        react.createElement("div", { className: classnames_default()("ddz-table", { "trick-browsing": browsing }) },
             seats,
             react.createElement("div", { className: "labeled-play ddz-seat" },
                 react.createElement(Fan, { cards: sortDdz(round.bottom) }),
@@ -9844,8 +10081,9 @@ var DdzTable = function (props) {
                 round.turn !== undefined &&
                 round.turn !== mySeat ? (react.createElement(src_BeepButton, null)) : null)) : null,
         mySeat >= 0 && round.stage !== "Finished" ? (react.createElement(ddz_DdzHand, { cards: hand, selected: selected, onSelect: setSelected })) : null,
-        react.createElement(src_WatchHand, { gameState: { Ddz: props.state } }),
-        mySeat < 0 && watchChoice.hideCounter ? null : (react.createElement(src_Autocounter, { groups: props.state.unseen }))));
+        props.replay === true ? null : (react.createElement(react.Fragment, null,
+            react.createElement(src_WatchHand, { gameState: { Ddz: props.state } }),
+            mySeat < 0 && watchChoice.hideCounter ? null : (react.createElement(src_Autocounter, { groups: props.state.unseen }))))));
 };
 /* harmony default export */ const ddz_DdzTable = (DdzTable);
 
@@ -10416,6 +10654,8 @@ var Replay_spreadArray = (undefined && undefined.__spreadArray) || function (to,
 
 
 
+
+
 /// The round as the chat used to show it ("GAME: alice played ..."): the
 /// bids, then every play and who won each trick, for "Export round
 /// (legacy)".
@@ -10448,6 +10688,83 @@ var legacyLines = function (bids, players, tricks) {
                 ? "".concat(name(t.winner), " wins the trick, but gets no points :(")
                 : "".concat(name(t.winner), " wins the trick and gets ").concat(pts, " points")));
         }
+    });
+    return out;
+};
+/// Fight the Landlord: each seat's bid, in bidding order ("alice pass,
+/// bob 2"; grab bidding: call / grab), from a state after the bidding.
+var ddzBidWords = function (ddz) {
+    var game = ddz.game;
+    var round = game.round;
+    var name = function (seat) { var _a, _b; return (_b = (_a = ddz.propagated.players.find(function (p) { return p.id === game.seats[seat]; })) === null || _a === void 0 ? void 0 : _a.name) !== null && _b !== void 0 ? _b : "?"; };
+    var out = [];
+    for (var i = 0; i < game.seats.length; i++) {
+        var seat = (round.first_bidder + i) % game.seats.length;
+        var bid = round.bids[seat];
+        if (bid === null || bid === undefined) {
+            continue;
+        }
+        var word = bid === 0
+            ? "pass"
+            : game.settings.bidding === "CallScore"
+                ? String(bid)
+                : round.caller === seat
+                    ? "call"
+                    : "grab";
+        out.push("".concat(name(seat), " ").concat(word));
+    }
+    return out;
+};
+/// Fight the Landlord "Export round (legacy)": the bids, the landlord, the
+/// bottom, then every play and pass, as the chat used to show them.
+var ddzLegacyLines = function (ddz, players, rows) {
+    var name = function (id) { var _a, _b; return (_b = (_a = players.find(function (p) { return p.id === id; })) === null || _a === void 0 ? void 0 : _a.name) !== null && _b !== void 0 ? _b : "?"; };
+    var text = function (message) { return ({
+        from: "GAME",
+        message: message,
+        from_game: true,
+    }); };
+    var line = function (actor, variant) { return ({
+        from: "GAME",
+        message: "",
+        from_game: true,
+        data: { actor: actor, actor_name: name(actor), variant: variant },
+    }); };
+    var round = ddz.game.round;
+    var out = ddzBidWords(ddz).map(function (w) {
+        var _a = [
+            w.slice(0, w.lastIndexOf(" ")),
+            w.slice(w.lastIndexOf(" ") + 1),
+        ], who = _a[0], word = _a[1];
+        return text(word === "pass"
+            ? "".concat(who, " passed")
+            : word === "call"
+                ? "".concat(who, " called")
+                : word === "grab"
+                    ? "".concat(who, " grabbed")
+                    : "".concat(who, " bid ").concat(word));
+    });
+    if (round.landlord !== null && round.landlord !== undefined) {
+        var id = ddz.game.seats[round.landlord];
+        out.push(text("".concat(name(id), " is the landlord at ").concat(round.stake)));
+        if (ddz.game.settings.doubling) {
+            var doubled = ddz.game.seats.filter(function (_, seat) { return seat !== round.landlord && round.doubles[seat] === true; });
+            out.push(text(doubled.length === 0
+                ? "Nobody doubled"
+                : "".concat(doubled.map(name).join(" and "), " doubled")));
+            var redoubled = round.doubles[round.landlord];
+            if (doubled.length > 0 && redoubled !== null && redoubled !== undefined) {
+                out.push(text("".concat(name(id), " ").concat(redoubled ? "redoubled" : "did not redouble")));
+            }
+        }
+        out.push(line(id, { type: "DdzBottom", cards: round.bottom }));
+    }
+    rows.forEach(function (r) {
+        return r.plays.forEach(function (p) {
+            return out.push(p.pass === true
+                ? text("".concat(name(p.id), " passed"))
+                : line(p.id, { type: "PlayedCards", cards: p.cards, units: [] }));
+        });
     });
     return out;
 };
@@ -10525,7 +10842,13 @@ var Replay = function (props) {
         window.addEventListener("keydown", onKey);
         return function () { return window.removeEventListener("keydown", onKey); };
     }, [last]);
-    var table = react.useMemo(function () { return (file === null ? null : tricksFromSteps(file.steps)); }, [file]);
+    var table = react.useMemo(function () {
+        return file === null
+            ? null
+            : file.steps[0] !== undefined && "Ddz" in file.steps[0]
+                ? ddzRowsFromSteps(file.steps)
+                : tricksFromSteps(file.steps);
+    }, [file]);
     if (error !== null) {
         return react.createElement("p", { className: "replay-error" }, error);
     }
@@ -10533,40 +10856,100 @@ var Replay = function (props) {
         return react.createElement("p", null, "Loading\u2026");
     }
     var current = file.steps[step];
-    if (current === undefined || !("Play" in current)) {
+    if (current === undefined || !("Play" in current || "Ddz" in current)) {
         return react.createElement("p", { className: "replay-error" }, "This replay cannot be shown.");
     }
-    // On the last play of a trick, credit its points to the winner already:
-    // the server only counts them once the trick is collected.
-    var raw = current.Play;
-    var winner = raw.trick.current_winner;
-    var playPhase = raw.trick.played_cards.length === raw.propagated.players.length &&
-        winner !== undefined &&
-        winner !== null
-        ? Replay_assign(Replay_assign({}, raw), { points: Replay_assign(Replay_assign({}, raw.points), (_a = {}, _a[winner] = Replay_spreadArray(Replay_spreadArray([], ((_b = raw.points[winner]) !== null && _b !== void 0 ? _b : []), true), raw.trick.played_cards
-                .flatMap(function (pc) { return pc.cards; })
-                .filter(function (c) { var _a, _b; return ((_b = (_a = cardLookup[c]) === null || _a === void 0 ? void 0 : _a.points) !== null && _b !== void 0 ? _b : 0) > 0; }), true), _a)) }) : raw;
     // The tricks played up to this step, the current one cut at this play.
-    var cell = (_c = table.cellOf[step]) !== null && _c !== void 0 ? _c : null;
-    var shownCell = (_d = cell !== null && cell !== void 0 ? cell : table.cellOf
+    var cell = (_b = table.cellOf[step]) !== null && _b !== void 0 ? _b : null;
+    var shownCell = (_c = cell !== null && cell !== void 0 ? cell : table.cellOf
         .slice(0, step + 1)
         .reverse()
-        .find(function (c) { return c !== null; })) !== null && _d !== void 0 ? _d : null;
+        .find(function (c) { return c !== null; })) !== null && _c !== void 0 ? _c : null;
     var played = table.cellOf.slice(1, step + 1).filter(function (c) { return c !== null; });
-    var tricks = table.tricks
-        .map(function (t, ti) { return (Replay_assign(Replay_assign({}, t), { plays: t.plays.filter(function (p) {
+    var shown = table.tricks.map(function (t, ti) { return (Replay_assign(Replay_assign({}, t), { plays: t.plays.filter(function (p) {
             return played.some(function (c) { return c.trick === ti && c.player === p.id; });
-        }) })); })
+        }) })); });
+    var tricks = shown
+        .map(function (t, ti) {
+        if (t.done !== true || step === last) {
+            return t;
+        }
+        // Fight the Landlord: a trick is over once the next one has begun.
+        var next = shown.findIndex(function (n, ni) { return ni > ti && n.startsTrick === true; });
+        return next >= 0 && shown[next].plays.length > 0
+            ? t
+            : Replay_assign(Replay_assign({}, t), { done: false });
+    })
         .filter(function (t) { return t.plays.length > 0; });
     var cellStep = function (trick, player) {
         return table.cellOf.findIndex(function (c) { return c !== null && c.trick === trick && c.player === player; });
     };
-    var players = playPhase.propagated.players;
-    var oneVsOne = playPhase.propagated.player_mode === "OneVsOne";
-    var choices = oneVsOne
-        ? players.filter(function (p) { return ownerOf(p.name) === p.name; })
-        : players;
-    var watchedName = (_e = players.find(function (p) { return String(p.id) === watch; })) === null || _e === void 0 ? void 0 : _e.name;
+    var players;
+    var choices;
+    var oneVsOne = false;
+    var team;
+    var board;
+    var footer = null;
+    var handOf;
+    var bidsLine = null;
+    var legacy;
+    if ("Ddz" in current) {
+        var ddz_1 = current.Ddz;
+        var game_1 = ddz_1.game;
+        var round_1 = game_1.round;
+        var nameOf_1 = function (id) { var _a, _b; return (_b = (_a = ddz_1.propagated.players.find(function (p) { return p.id === id; })) === null || _a === void 0 ? void 0 : _a.name) !== null && _b !== void 0 ? _b : "?"; };
+        players = game_1.seats.map(function (id) { return ({ id: id, name: nameOf_1(id) }); });
+        choices = players;
+        team =
+            round_1.landlord === null || round_1.landlord === undefined
+                ? []
+                : [game_1.seats[round_1.landlord]];
+        board = react.createElement(ddz_DdzTable, { state: ddz_1, name: "", replay: true });
+        handOf = function (id) {
+            var _a;
+            return (react.createElement(ddz_DdzHand, { cards: (_a = round_1.hands[game_1.seats.indexOf(id)]) !== null && _a !== void 0 ? _a : [], smaller: true }));
+        };
+        var words = ddzBidWords(ddz_1);
+        bidsLine =
+            words.length > 0 ? (react.createElement("p", { className: "replay-bids" },
+                "Bids: ",
+                words.join(", "))) : null;
+        legacy = ddzLegacyLines(ddz_1, players, table.tricks);
+    }
+    else {
+        // On the last play of a trick, credit its points to the winner
+        // already: the server only counts them once the trick is collected.
+        var raw = current.Play;
+        var winner = raw.trick.current_winner;
+        var playPhase_1 = raw.trick.played_cards.length === raw.propagated.players.length &&
+            winner !== undefined &&
+            winner !== null
+            ? Replay_assign(Replay_assign({}, raw), { points: Replay_assign(Replay_assign({}, raw.points), (_a = {}, _a[winner] = Replay_spreadArray(Replay_spreadArray([], ((_d = raw.points[winner]) !== null && _d !== void 0 ? _d : []), true), raw.trick.played_cards
+                    .flatMap(function (pc) { return pc.cards; })
+                    .filter(function (c) { var _a, _b; return ((_b = (_a = cardLookup[c]) === null || _a === void 0 ? void 0 : _a.points) !== null && _b !== void 0 ? _b : 0) > 0; }), true), _a)) }) : raw;
+        var all_1 = playPhase_1.propagated.players;
+        players = all_1;
+        oneVsOne = playPhase_1.propagated.player_mode === "OneVsOne";
+        choices = oneVsOne ? all_1.filter(function (p) { return ownerOf(p.name) === p.name; }) : all_1;
+        team = playPhase_1.landlords_team;
+        var playPart = function (part) { return (react.createElement(src_Play, { playPhase: playPhase_1, name: "", showLastTrick: part === "footer", unsetAutoPlayWhenWinnerChanges: false, showTrickInPlayerOrder: state.settings.showTrickInPlayerOrder, beepOnTurn: false, part: part })); };
+        board = playPart("board");
+        footer = playPart("footer");
+        handOf = function (id) { return (react.createElement(src_Cards, { hands: playPhase_1.hands, playerId: id, trump: playPhase_1.trump })); };
+        bidsLine =
+            file.bids !== undefined && file.bids.length > 0 ? (react.createElement("p", { className: "replay-bids" },
+                "Bids:",
+                " ",
+                file.bids.map(function (b, i) {
+                    var _a, _b;
+                    return (react.createElement("span", { key: i },
+                        i > 0 ? ", " : null, (_b = (_a = all_1.find(function (p) { return p.id === b.id; })) === null || _a === void 0 ? void 0 : _a.name) !== null && _b !== void 0 ? _b : "?",
+                        " ",
+                        Array.from({ length: b.count }, function (_, j) { return (react.createElement(src_InlineCard, { card: b.card, key: j })); })));
+                }))) : null;
+        legacy = legacyLines((_e = file.bids) !== null && _e !== void 0 ? _e : [], all_1, table.tricks);
+    }
+    var watchedName = (_f = players.find(function (p) { return String(p.id) === watch; })) === null || _f === void 0 ? void 0 : _f.name;
     var watched = watch === ""
         ? []
         : watch === "all"
@@ -10582,7 +10965,7 @@ var Replay = function (props) {
             react.createElement("div", { className: "game" },
                 react.createElement("div", { className: "leave-block" },
                     react.createElement("a", { href: window.location.pathname }, "Lobby")),
-                react.createElement(src_Play, { playPhase: playPhase, name: "", showLastTrick: false, unsetAutoPlayWhenWinnerChanges: false, showTrickInPlayerOrder: state.settings.showTrickInPlayerOrder, beepOnTurn: false, part: "board" }),
+                board,
                 react.createElement("div", { className: "watch-hand" },
                     react.createElement("label", null,
                         "Watch:",
@@ -10597,28 +10980,18 @@ var Replay = function (props) {
                             choices.map(function (p) { return (react.createElement("option", { key: p.id, value: String(p.id) }, p.name)); }))),
                     watched.map(function (p) { return (react.createElement("div", { className: "watch-hand-cards", key: p.id },
                         watch !== "all" && !oneVsOne ? null : react.createElement("div", null, p.name),
-                        react.createElement(src_Cards, { hands: playPhase.hands, playerId: p.id, trump: playPhase.trump }))); })),
-                react.createElement(src_Play, { playPhase: playPhase, name: "", showLastTrick: true, unsetAutoPlayWhenWinnerChanges: false, showTrickInPlayerOrder: state.settings.showTrickInPlayerOrder, beepOnTurn: false, part: "footer" })),
+                        handOf(p.id))); })),
+                footer),
             react.createElement("div", { className: "chat replay-moves" },
-                file.bids !== undefined && file.bids.length > 0 ? (react.createElement("p", { className: "replay-bids" },
-                    "Bids:",
-                    " ",
-                    file.bids.map(function (b, i) {
-                        var _a, _b;
-                        return (react.createElement("span", { key: i },
-                            i > 0 ? ", " : null, (_b = (_a = players.find(function (p) { return p.id === b.id; })) === null || _a === void 0 ? void 0 : _a.name) !== null && _b !== void 0 ? _b : "?",
-                            " ",
-                            Array.from({ length: b.count }, function (_, j) { return (react.createElement(src_InlineCard, { card: b.card, key: j })); })));
-                    }))) : null,
-                react.createElement(src_TrickTable, { players: players, tricks: tricks, current: shownCell, team: playPhase.landlords_team, onSelect: function (c) { return go(cellStep(c.trick, c.player)); } }),
+                bidsLine,
+                react.createElement(src_TrickTable, { players: players, tricks: tricks, current: shownCell, team: team, showPoints: !("Ddz" in current), onSelect: function (c) { return go(cellStep(c.trick, c.player)); } }),
                 react.createElement("div", { className: "replay-nav" },
                     react.createElement("button", { className: "normal", onClick: function () { return go(0); }, title: "Start" }, "\u00AB"),
                     react.createElement("button", { className: "normal", onClick: function () { return go(step - 1); }, title: "Previous" }, "\u2039"),
                     react.createElement("button", { className: "normal", onClick: function () { return go(step + 1); }, title: "Next" }, "\u203A"),
                     react.createElement("button", { className: "normal", onClick: function () { return go(last); }, title: "End" }, "\u00BB")),
-                react.createElement(react.Fragment, null,
-                    react.createElement("div", { ref: exportRef, "aria-hidden": "true", style: { position: "fixed", left: "-10000px", width: "40em" } }, legacyLines((_f = file.bids) !== null && _f !== void 0 ? _f : [], players, table.tricks).map(function (m, i) { return (react.createElement(src_ChatMessage, { message: m, key: i })); })),
-                    react.createElement("button", { type: "button", className: "normal", onClick: function () { return exportRound(exportRef.current); } }, "Export round (legacy)"))))));
+                react.createElement("div", { ref: exportRef, "aria-hidden": "true", style: { position: "fixed", left: "-10000px", width: "40em" } }, legacy.map(function (m, i) { return (react.createElement(src_ChatMessage, { message: m, key: i })); })),
+                react.createElement("button", { type: "button", className: "normal", onClick: function () { return exportRound(exportRef.current); } }, "Export round (legacy)")))));
 };
 /* harmony default export */ const src_Replay = (Replay);
 
@@ -11904,4 +12277,4 @@ var Timeout = function (props) {
 /******/ 	
 /******/ })()
 ;
-//# sourceMappingURL=main.c9af61ef66850bf2daf2.js.map
+//# sourceMappingURL=main.3cbf46e8964d232c5173.js.map

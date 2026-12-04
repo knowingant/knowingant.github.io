@@ -1894,6 +1894,7 @@ async fn perform<S: Storage<VersionedGame, E>, E: Send>(
             save_replay(session, &round_key, &match_key).await?;
         }
         if let Some(outcome) = post.ddz_round {
+            let (round_key, match_key) = (outcome.round_key.clone(), outcome.match_key.clone());
             let db = session.services.db.clone();
             let key = outcome.round_key.clone();
             match tokio::task::spawn_blocking(move || ratings::record_ddz_round(&db, &outcome))
@@ -1904,6 +1905,7 @@ async fn perform<S: Storage<VersionedGame, E>, E: Send>(
                     error!(session.logger, "Failed to record round"; "error" => format!("{other:?}"), "round_key" => key)
                 }
             }
+            save_replay(session, &round_key, &match_key).await?;
         }
         if let Some(outcome) = post.match_finished {
             let (rated, key, mode) = (

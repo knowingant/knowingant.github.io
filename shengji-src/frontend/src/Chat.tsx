@@ -78,7 +78,8 @@ const Chat = (props: IProps): JSX.Element => {
         return (
           type !== "PlayedCards" &&
           type !== "TookBackPlay" &&
-          type !== "TrickWon"
+          type !== "TrickWon" &&
+          type !== "DdzPassed"
         );
       })
     : props.messages;

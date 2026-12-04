@@ -1221,3 +1221,13 @@ label {
 .replay-bids {
   margin: 0 0 6px;
 }
+
+/* Fight the Landlord: a trick can take several rows; a line between tricks. */
+.trick-table tr.tt-trick-start td {
+  border-top: 1px solid rgba(128, 128, 128, 0.45);
+}
+
+.trick-table .tt-pass {
+  color: #888;
+  font-style: italic;
+}

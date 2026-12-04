@@ -12,12 +12,16 @@ import WatchHand, { WatchContext } from "../WatchHand";
 import Autocounter from "../Autocounter";
 import { DdzTitle } from "./DdzLobby";
 import { DDZ_TRUMP, sortDdz } from "./ddzCards";
+import { TrickBrowseContext } from "../trickBrowse";
 
 import type { JSX } from "react";
 
 interface IProps {
   state: DdzPhase;
   name: string;
+  /// A replay: no spectator picker or counter (the replay page has its
+  /// own).
+  replay?: boolean;
 }
 
 const LANDLORD = " (地主)";
@@ -39,6 +43,8 @@ const Fan = (props: { cards: string[] }): JSX.Element => (
 const DdzTable = (props: IProps): JSX.Element => {
   const { send } = React.useContext(WebsocketContext);
   const { choice: watchChoice } = React.useContext(WatchContext);
+  // Stepping back through the trick table: each seat as it stood then.
+  const { ddzTable: browsed } = React.useContext(TrickBrowseContext);
   const engine = useEngine();
   const [selected, setSelected] = React.useState<string[]>([]);
   const [canPlay, setCanPlay] = React.useState<boolean>(false);
@@ -54,6 +60,9 @@ const DdzTable = (props: IProps): JSX.Element => {
   const myTurn = mySeat >= 0 && round.turn === mySeat;
   const hand = mySeat >= 0 ? round.hands[mySeat] : [];
   const last = round.last_play ?? null;
+  const browsing = browsed !== null && round.stage === "Playing";
+  const onTable = (seat: number): string[] | null | undefined =>
+    browsing ? browsed[seat] : round.table[seat];
   const act = (action: unknown): void => send({ Action: { Ddz: action } });
 
   // Cards that left the hand can't stay selected.
@@ -123,7 +132,7 @@ const DdzTable = (props: IProps): JSX.Element => {
       const word = seat === landlord ? "Redouble" : "Double";
       return d ? word : `No ${word.toLowerCase()}`;
     }
-    const shown = round.table[seat];
+    const shown = onTable(seat);
     return shown !== null && shown !== undefined && shown.length === 0
       ? "Pass"
       : "";
@@ -139,7 +148,7 @@ const DdzTable = (props: IProps): JSX.Element => {
     if (round.stage !== "Playing") {
       return [];
     }
-    return round.table[seat] ?? [];
+    return onTable(seat) ?? [];
   };
 
   const result = round.result ?? null;
@@ -282,7 +291,7 @@ const DdzTable = (props: IProps): JSX.Element => {
         scores={scores}
         landlordLabel={LANDLORD}
       />
-      <div className="ddz-table">
+      <div className={classNames("ddz-table", { "trick-browsing": browsing })}>
         {seats}
         <div className="labeled-play ddz-seat">
           <Fan cards={sortDdz(round.bottom)} />
@@ -306,9 +315,13 @@ const DdzTable = (props: IProps): JSX.Element => {
       {mySeat >= 0 && round.stage !== "Finished" ? (
         <DdzHand cards={hand} selected={selected} onSelect={setSelected} />
       ) : null}
-      <WatchHand gameState={{ Ddz: props.state }} />
-      {mySeat < 0 && watchChoice.hideCounter ? null : (
-        <Autocounter groups={props.state.unseen} />
+      {props.replay === true ? null : (
+        <>
+          <WatchHand gameState={{ Ddz: props.state }} />
+          {mySeat < 0 && watchChoice.hideCounter ? null : (
+            <Autocounter groups={props.state.unseen} />
+          )}
+        </>
       )}
     </div>
   );

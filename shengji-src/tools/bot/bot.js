@@ -622,7 +622,9 @@ class Connection {
         // arrived while an RPC was in flight (e.g. the other seat's turn in
         // 1v1), `dirty` is set and the loop evaluates it next.
         this.actedVersion = version;
-        if (actions.length && this.bot.opts.playDelay > 0 && "Play" in state) {
+        const playing =
+          "Play" in state || ("Ddz" in state && state.Ddz.game.round.stage === "Playing");
+        if (actions.length && this.bot.opts.playDelay > 0 && playing) {
           await new Promise((r) => setTimeout(r, this.bot.opts.playDelay));
         }
         if (actions.length) {

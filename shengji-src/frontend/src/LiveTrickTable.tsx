@@ -3,8 +3,10 @@ import { AppStateContext } from "./AppStateProvider";
 import { propagatedOf } from "./RatedBanner";
 import TrickTable from "./TrickTable";
 import { TrickBrowseContext } from "./trickBrowse";
-import type { Trick } from "./gen-types";
+import type { GameState, Trick } from "./gen-types";
 import {
+  ddzRoundPlayers,
+  ddzRowsFromChat,
   roundPlayers,
   tricksFromChat,
   TableCell,
@@ -14,33 +16,50 @@ import {
 
 import type { JSX } from "react";
 
-/// The current (or just finished) round of a Tractor room as a trick table,
-/// and whether the room shows one at all.
+/// The current (or just finished) round of a room as a trick table, and
+/// whether the room shows one at all.
 export const useLiveTable = (): {
   showTable: boolean;
   table: { players: TablePlayer[]; tricks: TableTrick[] } | null;
+  /// A Fight the Landlord room (passes, no points column).
+  ddz: boolean;
   /// The landlord's team (kept from the last Play state between rounds).
   team: number[];
 } => {
   const { state } = React.useContext(AppStateContext);
   const gameState = state.gameState;
   const messages = state.messages;
-  // Tractor rooms show the plays as a table instead of chat lines, unless
-  // the autocounter hides played cards.
+  // Rooms show the plays as a table instead of chat lines, unless the
+  // autocounter hides played cards.
   const propagated = propagatedOf(gameState);
   const inRound =
     gameState !== null &&
     ("Draw" in gameState || "Exchange" in gameState || "Play" in gameState);
+  const ddz =
+    gameState !== null &&
+    ("Ddz" in gameState || propagated?.player_mode === "DouDiZhu");
   const showTable =
     propagated !== null &&
-    propagated.player_mode !== "DouDiZhu" &&
     gameState !== null &&
-    !("Ddz" in gameState) &&
     propagated.autocounter !== "Off" &&
     propagated.hide_played_cards !== true;
   const table = React.useMemo(() => {
     if (!showTable) {
       return null;
+    }
+    if (ddz) {
+      // In a match its seats; after it, whoever played the last round.
+      const players: TablePlayer[] =
+        gameState !== null && "Ddz" in gameState
+          ? gameState.Ddz.game.seats.map((id) => ({
+              id,
+              name:
+                gameState.Ddz.propagated.players.find((p) => p.id === id)
+                  ?.name ?? "",
+            }))
+          : ddzRoundPlayers(messages);
+      const rows = ddzRowsFromChat(messages);
+      return rows === null ? null : { players, tricks: rows };
     }
     // During a round its players are the room's; afterwards (the lobby may
     // have changed) whoever played in it, in the order they first played.
@@ -49,15 +68,27 @@ export const useLiveTable = (): {
       : roundPlayers(messages);
     const t = tricksFromChat(messages, players.length);
     return t === null ? null : { players, tricks: t };
-  }, [messages, showTable, inRound, propagated, gameState]);
+  }, [messages, showTable, inRound, propagated, gameState, ddz]);
   const lastTeam = React.useRef<number[]>([]);
   if (gameState !== null && "Play" in gameState) {
     lastTeam.current = gameState.Play.landlords_team;
   } else if (inRound) {
     lastTeam.current = [];
+  } else if (gameState !== null && "Ddz" in gameState) {
+    const seat = gameState.Ddz.game.round.landlord;
+    lastTeam.current =
+      seat === null || seat === undefined
+        ? []
+        : [gameState.Ddz.game.seats[seat]];
   }
-  return { showTable, table, team: lastTeam.current };
+  return { showTable, table, ddz, team: lastTeam.current };
 };
+
+/// Whether a round is being played (the arrow keys browse only then).
+const isPlaying = (gameState: GameState | null): boolean =>
+  gameState !== null &&
+  ("Play" in gameState ||
+    ("Ddz" in gameState && gameState.Ddz.game.round.stage === "Playing"));
 
 /// Where the live table is browsed to: an index into its plays in order,
 /// or null to follow the game.
@@ -77,7 +108,7 @@ export const TrickBrowseProvider = (props: {
   children: React.ReactNode;
 }): JSX.Element => {
   const { state } = React.useContext(AppStateContext);
-  const { table } = useLiveTable();
+  const { table, ddz } = useLiveTable();
   const [cursor, setCursor] = React.useState<number | null>(null);
   const cells = React.useMemo(
     () => (table === null ? [] : flatten(table.tricks)),
@@ -85,7 +116,7 @@ export const TrickBrowseProvider = (props: {
   );
   const n = cells.length;
   const gameState = state.gameState;
-  const playing = gameState !== null && "Play" in gameState;
+  const playing = isPlaying(gameState);
   React.useEffect(() => {
     if (!playing) {
       setCursor(null);
@@ -101,11 +132,12 @@ export const TrickBrowseProvider = (props: {
   }, [n]);
 
   const lastTrick = table?.tricks[table.tricks.length - 1];
-  // The live board shows the newest play unless its trick is complete.
+  // The live board shows the newest play unless its trick is complete
+  // (Fight the Landlord: always, until the next play).
   const liveShowsLast =
     table !== null &&
     lastTrick !== undefined &&
-    lastTrick.plays.length < table.players.length;
+    (ddz || lastTrick.plays.length < table.players.length);
 
   React.useEffect(() => {
     const onKey = (evt: KeyboardEvent): void => {
@@ -169,9 +201,37 @@ export const TrickBrowseProvider = (props: {
     };
   }, [cursor, cells, table, gameState]);
 
+  const ddzTable = React.useMemo((): (string[] | null)[] | null => {
+    if (
+      cursor === null ||
+      table === null ||
+      cells[cursor] === undefined ||
+      gameState === null ||
+      !("Ddz" in gameState)
+    ) {
+      return null;
+    }
+    const cell = cells[cursor];
+    const seats = gameState.Ddz.game.seats;
+    let start = cell.trick;
+    while (start > 0 && table.tricks[start].startsTrick !== true) {
+      start -= 1;
+    }
+    const out: (string[] | null)[] = seats.map(() => null);
+    for (let ri = start; ri <= cell.trick; ri++) {
+      for (const p of table.tricks[ri].plays) {
+        out[seats.indexOf(p.id)] = p.pass === true ? [] : p.cards;
+        if (ri === cell.trick && p.id === cell.player) {
+          return out;
+        }
+      }
+    }
+    return out;
+  }, [cursor, cells, table, gameState]);
+
   return (
     <CursorContext.Provider value={{ cursor, setCursor }}>
-      <TrickBrowseContext.Provider value={{ trick }}>
+      <TrickBrowseContext.Provider value={{ trick, ddzTable }}>
         {props.children}
       </TrickBrowseContext.Provider>
     </CursorContext.Provider>
@@ -181,10 +241,10 @@ export const TrickBrowseProvider = (props: {
 /// The table of the live room. It sits in the chat column, or under the
 /// game on touch screens (`tt-side` / `tt-inline`, see style.css).
 const LiveTrickTable = (props: { className: string }): JSX.Element | null => {
-  const { table, team } = useLiveTable();
+  const { table, team, ddz } = useLiveTable();
   const { cursor, setCursor } = React.useContext(CursorContext);
   const { state } = React.useContext(AppStateContext);
-  const playing = state.gameState !== null && "Play" in state.gameState;
+  const playing = isPlaying(state.gameState);
   const cells = React.useMemo(
     () => (table === null ? [] : flatten(table.tricks)),
     [table],
@@ -199,6 +259,7 @@ const LiveTrickTable = (props: { className: string }): JSX.Element | null => {
         tricks={table.tricks}
         follow={cursor === null}
         team={team}
+        showPoints={!ddz}
         current={cursor === null ? null : cells[cursor]}
         onSelect={
           playing

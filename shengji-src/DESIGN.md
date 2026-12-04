@@ -494,8 +494,11 @@ renders this; `AccountBar`, leaderboard rows and player names link to it.
 
 ## Replays
 
-`backend/src/replay.rs`. `execute_operation` hands every Tractor / 1v1 /
-Finding Friends state to `replay::observe`, which keeps, per room and in
+`backend/src/replay.rs`. `execute_operation` hands every state to
+`replay::observe`. Fight the Landlord: a step at the start of play and one
+per play or pass (each `Ddz` state already holds the round's bids,
+doubles and bottom), saved when `DdzRoundFinished` is recorded. Tractor /
+1v1 / Finding Friends: `observe` which keeps, per room and in
 memory, the bids of the latest Draw / Exchange state and one full (unredacted) `GameState` per play: the start of
 play, one step per play (keyed by the cards still in hands, so a play taken
 back drops the steps after it) and the state after the last trick is
@@ -526,6 +529,15 @@ the end. "Bids:" lists who bid what above the table. "Export round
 (legacy)" copies the round as the old chat lines ("GAME: alice bid ...",
 "... played ...", "... wins the trick ...", rebuilt from the bids and the
 table, not stored) and downloads them as `round-chat.txt`.
+
+Fight the Landlord in the table (`ddzRows`): a row goes once round the
+table, so a long trick takes several rows (its number on the first, a line
+above it); a pass shows as "pass"; a trick ends after two passes in a row
+(or with the round) and its last play is marked as the winner; no points
+column; the landlord is shaded. The live board, while browsing, shows each
+seat's latest action in that trick. The replay page shows the
+Fight the Landlord board, "Bids:" (each seat's bid in bidding order), and
+its legacy export adds the landlord, doubles and bottom.
 
 Trick table (`TrickTable.tsx`, `trickTableData.ts`, `LiveTrickTable.tsx`):
 built from the chat's `PlayedCards` / `TookBackPlay` / `TrickWon` lines

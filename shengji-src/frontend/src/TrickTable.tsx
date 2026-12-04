@@ -45,6 +45,8 @@ interface IProps {
   /// The landlord's team, shaded as in the player list; a Finding Friends
   /// friend from the trick they joined in.
   team?: number[];
+  /// The points column (not in Fight the Landlord).
+  showPoints?: boolean;
 }
 
 /// The round so far as a table: a row per trick, a column per player. Long
@@ -80,6 +82,7 @@ const TrickTable = (props: IProps): JSX.Element | null => {
     return null;
   }
   const team = props.team ?? [];
+  const showPoints = props.showPoints !== false;
   const joinedAt: { [id: number]: number } = {};
   tricks.forEach((t, ti) =>
     t.joined.forEach((id) => {
@@ -96,7 +99,7 @@ const TrickTable = (props: IProps): JSX.Element | null => {
           {players.map((p) => (
             <col key={p.id} />
           ))}
-          <col className="tt-pts-col" />
+          {showPoints ? <col className="tt-pts-col" /> : null}
         </colgroup>
         <thead>
           <tr>
@@ -110,13 +113,20 @@ const TrickTable = (props: IProps): JSX.Element | null => {
                 {p.name}
               </th>
             ))}
-            <th className="tt-pts">分</th>
+            {showPoints ? <th className="tt-pts">分</th> : null}
           </tr>
         </thead>
         <tbody>
           {tricks.map((t, ti) => (
-            <tr key={ti}>
-              <td className="tt-num">{ti + 1}</td>
+            <tr
+              key={ti}
+              className={classNames({
+                "tt-trick-start": t.startsTrick === true && ti > 0,
+              })}
+            >
+              <td className="tt-num">
+                {t.num !== undefined ? (t.num ?? "") : ti + 1}
+              </td>
               {players.map((p) => {
                 const play = t.plays.find((x) => x.id === p.id);
                 const isCurrent =
@@ -130,9 +140,11 @@ const TrickTable = (props: IProps): JSX.Element | null => {
                     ref={isCurrent ? currentRef : undefined}
                     className={classNames({
                       "tt-team": onTeam(p.id, ti),
-                      "tt-lead": t.plays[0]?.id === p.id,
+                      "tt-lead":
+                        t.plays[0]?.id === p.id && t.startsTrick !== false,
                       "tt-won":
-                        t.winner === p.id && t.plays.length === players.length,
+                        t.winner === p.id &&
+                        (t.done ?? t.plays.length === players.length),
                       "tt-current": isCurrent,
                       "tt-clickable":
                         play !== undefined && props.onSelect !== undefined,
@@ -143,13 +155,19 @@ const TrickTable = (props: IProps): JSX.Element | null => {
                         : undefined
                     }
                   >
-                    {play !== undefined ? <PlayCards play={play} /> : null}
+                    {play === undefined ? null : play.pass === true ? (
+                      <span className="tt-pass">pass</span>
+                    ) : (
+                      <PlayCards play={play} />
+                    )}
                   </td>
                 );
               })}
-              <td className="tt-pts">
-                {t.points !== null && t.points > 0 ? t.points : null}
-              </td>
+              {showPoints ? (
+                <td className="tt-pts">
+                  {t.points !== null && t.points > 0 ? t.points : null}
+                </td>
+              ) : null}
             </tr>
           ))}
         </tbody>

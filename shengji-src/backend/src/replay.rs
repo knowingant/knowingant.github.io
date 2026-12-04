@@ -1,5 +1,5 @@
 //! Round replays (DESIGN.md, "Replays"): every Tractor / 1v1 / Finding
-//! Friends round is recorded play by play in memory and saved, gzipped, when
+//! Friends / Fight the Landlord round is recorded play by play in memory and saved, gzipped, when
 //! it finishes. Anyone with the link can watch it (`GET /api/replays/:id`),
 //! with every hand face up.
 
@@ -18,7 +18,9 @@ use flate2::{write::GzEncoder, Compression};
 use rand::{distributions::Alphanumeric, Rng};
 use serde::Serialize;
 use shengji_core::game_state::GameState;
+use shengji_ddz::Stage as DdzStage;
 use shengji_mechanics::bidding::Bid;
+use shengji_mechanics::types::Card;
 
 use crate::db::{self, Db};
 
@@ -56,17 +58,38 @@ fn cards_in_hands(state: &GameState) -> Option<usize> {
     )
 }
 
+/// A Fight the Landlord state's place in its round: cards left in hands,
+/// whose turn it is and what is on the table. Every play or pass changes
+/// it. None before play starts.
+type DdzPosition = (usize, Option<usize>, Vec<Option<Vec<Card>>>);
+
+fn ddz_position(state: &GameState) -> Option<DdzPosition> {
+    let GameState::Ddz(d) = state else {
+        return None;
+    };
+    let r = &d.game().round;
+    matches!(r.stage, DdzStage::Playing | DdzStage::Finished).then(|| {
+        (
+            r.hands.iter().map(|h| h.len()).sum(),
+            r.turn,
+            r.table.clone(),
+        )
+    })
+}
+
 /// Note the room's state after an operation. Draw / Exchange states give
 /// the bids; Play states are the steps: one for each play, and one more
 /// once the last trick is collected. A play that was taken back drops the
-/// steps after it.
+/// steps after it. Fight the Landlord: a step at the start of play and one
+/// per play or pass (each state holds the round's bids itself).
 pub fn observe(room: &str, state: &GameState) {
     let bids = match state {
         GameState::Draw(d) => Some(d.bids()),
         GameState::Exchange(e) => Some(e.bids()),
         _ => None,
     };
-    if bids.is_none() && !matches!(state, GameState::Play(_)) {
+    let ddz = ddz_position(state);
+    if bids.is_none() && ddz.is_none() && !matches!(state, GameState::Play(_)) {
         return;
     }
     let key = state.round_key();
@@ -85,6 +108,12 @@ pub fn observe(room: &str, state: &GameState) {
     }
     if let Some(bids) = bids {
         rec.bids = bids.to_vec();
+        return;
+    }
+    if let Some(pos) = ddz {
+        if rec.steps.last().and_then(|(_, s)| ddz_position(s)) != Some(pos.clone()) {
+            rec.steps.push((pos.0, state.clone()));
+        }
         return;
     }
     let (Some(left), GameState::Play(p)) = (cards_in_hands(state), state) else {
@@ -119,6 +148,12 @@ pub fn take(room: &str, round_key: &str) -> Option<Recording> {
     }
     let started = match &rec.steps[0].1 {
         GameState::Play(p) => p.trick().played_cards().is_empty(),
+        GameState::Ddz(d) => {
+            let r = &d.game().round;
+            r.stage == DdzStage::Playing
+                && r.plays.iter().all(|n| *n == 0)
+                && r.table.iter().all(Option::is_none)
+        }
         _ => false,
     };
     started.then(|| Recording {
@@ -319,5 +354,55 @@ mod tests {
             .read_to_string(&mut back)
             .unwrap();
         assert_eq!(back.len(), json.len());
+    }
+
+    #[test]
+    fn records_a_fight_the_landlord_round_one_step_per_play_or_pass() {
+        use shengji_core::game_state::ddz_phase::DdzPhase;
+        use shengji_ddz::{Action, Match, Settings};
+        use shengji_mechanics::types::FULL_DECK;
+
+        let room = "replay-test-ddz";
+        let mut init = InitializePhase::new();
+        let ids: Vec<PlayerID> = ["a", "b", "c"]
+            .iter()
+            .map(|n| init.propagated_mut().add_player(n.to_string()).unwrap().0)
+            .collect();
+        let settings = Settings {
+            doubling: false,
+            ..Settings::default()
+        };
+        let game = Match::with_deck(settings, ids.clone(), FULL_DECK.to_vec(), 0).unwrap();
+        let mut phase = DdzPhase::from_parts(init.propagated().clone(), game);
+        let mut actions = 0;
+        loop {
+            let r = &phase.game().round;
+            let Some(seat) = r.turn else { break };
+            let id = phase.game().seats[seat];
+            let action = match r.stage {
+                DdzStage::Bidding => Action::Bid(3),
+                _ => match &r.last_play {
+                    Some(last) if last.seat != seat => Action::Pass,
+                    _ => {
+                        let mut hand = r.hands[seat].clone();
+                        shengji_ddz::hand::sort_hand(&mut hand);
+                        Action::Play(vec![hand[0]])
+                    }
+                },
+            };
+            let playing = r.stage == DdzStage::Playing;
+            phase.act(id, action).unwrap();
+            if playing {
+                actions += 1;
+            }
+            // Repeats (clock ticks, votes) add nothing.
+            observe(room, &GameState::Ddz(phase.clone()));
+            observe(room, &GameState::Ddz(phase.clone()));
+        }
+        assert_eq!(phase.game().round.stage, DdzStage::Finished);
+        let key = GameState::Ddz(phase.clone()).round_key().to_string();
+        let rec = take(room, &key).unwrap();
+        // The start of play, then one per play or pass.
+        assert_eq!(rec.steps.len(), actions + 1);
     }
 }

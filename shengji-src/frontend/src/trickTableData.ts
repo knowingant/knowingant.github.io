@@ -7,6 +7,8 @@ export interface TablePlay {
   cards: string[];
   /// The units of a lead that was split ("AA + K"), else empty.
   units: string[][];
+  /// Fight the Landlord: a pass (no cards).
+  pass?: boolean;
 }
 
 export interface TableTrick {
@@ -17,6 +19,13 @@ export interface TableTrick {
   points: number | null;
   /// Who joined the landlord's team in this trick (Finding Friends).
   joined: number[];
+  /// Fight the Landlord, where a trick can go round the table more than
+  /// once and so take several rows: the trick's number on its first row
+  /// (null on the others), whether this row starts a trick, and whether
+  /// the trick is over (its winner's cell is then marked).
+  num?: number | null;
+  startsTrick?: boolean;
+  done?: boolean;
 }
 
 /// A column of the table.
@@ -185,4 +194,172 @@ export const roundPlayers = (messages: Message[]): TablePlayer[] => {
     }
   }
   return seen;
+};
+
+/// A Fight the Landlord play (`cards`) or pass (`cards` null).
+export interface DdzAction {
+  id: number;
+  cards: string[] | null;
+}
+
+/// Fight the Landlord actions as table rows: a row goes once round the
+/// table, a trick ends after two passes in a row (or when the round does)
+/// and its winner is whoever played last. Also the cell of each action.
+export const ddzRows = (
+  actions: DdzAction[],
+  finished: boolean,
+): { rows: TableTrick[]; cells: TableCell[] } => {
+  const rows: TableTrick[] = [];
+  const cells: TableCell[] = [];
+  let trickNo = 0;
+  let trickStart = 0;
+  let passes = 0;
+  let lastPlayer: number | null = null;
+  let newTrick = true;
+  const endTrick = (): void => {
+    for (let ri = rows.length - 1; ri >= trickStart; ri--) {
+      if (rows[ri].plays.some((p) => p.id === lastPlayer && p.pass !== true)) {
+        rows[ri].winner = lastPlayer;
+        rows[ri].done = true;
+        break;
+      }
+    }
+    newTrick = true;
+    passes = 0;
+  };
+  for (const a of actions) {
+    let row = rows[rows.length - 1];
+    if (newTrick || row === undefined || row.plays.some((p) => p.id === a.id)) {
+      row = {
+        plays: [],
+        winner: null,
+        points: null,
+        joined: [],
+        num: newTrick ? ++trickNo : null,
+        startsTrick: newTrick,
+        done: false,
+      };
+      if (newTrick) {
+        trickStart = rows.length;
+      }
+      rows.push(row);
+      newTrick = false;
+    }
+    row.plays.push({
+      id: a.id,
+      cards: a.cards ?? [],
+      units: [],
+      pass: a.cards === null,
+    });
+    cells.push({ trick: rows.length - 1, player: a.id });
+    if (a.cards === null) {
+      passes += 1;
+      if (passes === 2) {
+        endTrick();
+      }
+    } else {
+      passes = 0;
+      lastPlayer = a.id;
+    }
+  }
+  if (finished && !newTrick && lastPlayer !== null) {
+    endTrick();
+  }
+  return { rows, cells };
+};
+
+const DDZ_ROUND_STARTS = ["DdzMatchStarted", "DdzNextRound"];
+
+/// The latest Fight the Landlord round in the chat as table rows, or null
+/// before any round.
+export const ddzRowsFromChat = (messages: Message[]): TableTrick[] | null => {
+  let start = -1;
+  messages.forEach((m, i) => {
+    const type = m.data?.variant.type;
+    if (type !== undefined && DDZ_ROUND_STARTS.includes(type)) {
+      start = i;
+    }
+  });
+  if (start < 0) {
+    return null;
+  }
+  const actions: DdzAction[] = [];
+  let finished = false;
+  for (const m of messages.slice(start + 1)) {
+    const variant = m.data?.variant;
+    if (variant === undefined || m.data === undefined) {
+      continue;
+    }
+    if (variant.type === "PlayedCards") {
+      actions.push({ id: m.data.actor, cards: variant.cards });
+    } else if (variant.type === "DdzPassed") {
+      actions.push({ id: m.data.actor, cards: null });
+    } else if (variant.type === "DdzRoundFinished") {
+      finished = true;
+    }
+  }
+  return ddzRows(actions, finished).rows;
+};
+
+/// Everyone who played in the latest Fight the Landlord round, in the
+/// order they first acted.
+export const ddzRoundPlayers = (messages: Message[]): TablePlayer[] => {
+  let start = -1;
+  messages.forEach((m, i) => {
+    const type = m.data?.variant.type;
+    if (type !== undefined && DDZ_ROUND_STARTS.includes(type)) {
+      start = i;
+    }
+  });
+  const seen: TablePlayer[] = [];
+  for (const m of start < 0 ? [] : messages.slice(start + 1)) {
+    const type = m.data?.variant.type;
+    if (
+      m.data !== undefined &&
+      (type === "PlayedCards" || type === "DdzPassed") &&
+      !seen.some((p) => p.id === m.data!.actor)
+    ) {
+      seen.push({ id: m.data.actor, name: m.data.actor_name });
+    }
+  }
+  return seen;
+};
+
+/// For a Fight the Landlord replay: the rows, and the cell each step
+/// played (steps are `Ddz` states, the first at the start of play, then
+/// one per play or pass; see `replay.rs`).
+export const ddzRowsFromSteps = (
+  steps: GameState[],
+): { tricks: TableTrick[]; cellOf: (TableCell | null)[] } => {
+  const actions: DdzAction[] = [];
+  const stepOf: number[] = [];
+  let finished = false;
+  steps.forEach((step, i) => {
+    const prev = steps[i - 1];
+    if (i === 0 || !("Ddz" in step) || prev === undefined || !("Ddz" in prev)) {
+      return;
+    }
+    const seat = prev.Ddz.game.round.turn;
+    if (seat === null || seat === undefined) {
+      return;
+    }
+    const shown = step.Ddz.game.round.table[seat];
+    actions.push({
+      id: step.Ddz.game.seats[seat],
+      cards:
+        shown === null || shown === undefined || shown.length === 0
+          ? null
+          : shown,
+    });
+    stepOf.push(i);
+    if (step.Ddz.game.round.stage === "Finished") {
+      finished = true;
+    }
+  });
+  const { rows, cells } = ddzRows(actions, finished);
+  const cellOf: (TableCell | null)[] = steps.map(() => null);
+  stepOf.forEach((s, k) => {
+    cellOf[s] = cells[k];
+  });
+  return { tricks: rows, cellOf };
 };

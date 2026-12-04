@@ -4,7 +4,9 @@ import Play from "./Play";
 import Cards from "./Cards";
 import { ownerOf } from "./WatchHand";
 import TrickTable from "./TrickTable";
-import { tricksFromSteps } from "./trickTableData";
+import { ddzRowsFromSteps, tricksFromSteps } from "./trickTableData";
+import DdzTable from "./ddz/DdzTable";
+import DdzHand from "./ddz/DdzHand";
 import { WebsocketContext } from "./WebsocketProvider";
 import { AppStateContext } from "./AppStateProvider";
 import { apiUrl } from "./api";
@@ -12,7 +14,7 @@ import { cardLookup } from "./util/cardHelpers";
 import InlineCard from "./InlineCard";
 import ChatMessage, { Message } from "./ChatMessage";
 import { exportRound } from "./Chat";
-import type { Bid, GameState, MessageVariant } from "./gen-types";
+import type { Bid, DdzPhase, GameState, MessageVariant } from "./gen-types";
 import type { TablePlayer, TableTrick } from "./trickTableData";
 
 import type { JSX } from "react";
@@ -71,6 +73,104 @@ const legacyLines = (
       );
     }
   });
+  return out;
+};
+
+/// Fight the Landlord: each seat's bid, in bidding order ("alice pass,
+/// bob 2"; grab bidding: call / grab), from a state after the bidding.
+const ddzBidWords = (ddz: DdzPhase): string[] => {
+  const { game } = ddz;
+  const round = game.round;
+  const name = (seat: number): string =>
+    ddz.propagated.players.find((p) => p.id === game.seats[seat])?.name ?? "?";
+  const out: string[] = [];
+  for (let i = 0; i < game.seats.length; i++) {
+    const seat = (round.first_bidder + i) % game.seats.length;
+    const bid = round.bids[seat];
+    if (bid === null || bid === undefined) {
+      continue;
+    }
+    const word =
+      bid === 0
+        ? "pass"
+        : game.settings.bidding === "CallScore"
+          ? String(bid)
+          : round.caller === seat
+            ? "call"
+            : "grab";
+    out.push(`${name(seat)} ${word}`);
+  }
+  return out;
+};
+
+/// Fight the Landlord "Export round (legacy)": the bids, the landlord, the
+/// bottom, then every play and pass, as the chat used to show them.
+const ddzLegacyLines = (
+  ddz: DdzPhase,
+  players: TablePlayer[],
+  rows: TableTrick[],
+): Message[] => {
+  const name = (id: number): string =>
+    players.find((p) => p.id === id)?.name ?? "?";
+  const text = (message: string): Message => ({
+    from: "GAME",
+    message,
+    from_game: true,
+  });
+  const line = (actor: number, variant: MessageVariant): Message => ({
+    from: "GAME",
+    message: "",
+    from_game: true,
+    data: { actor, actor_name: name(actor), variant },
+  });
+  const round = ddz.game.round;
+  const out: Message[] = ddzBidWords(ddz).map((w) => {
+    const [who, word] = [
+      w.slice(0, w.lastIndexOf(" ")),
+      w.slice(w.lastIndexOf(" ") + 1),
+    ];
+    return text(
+      word === "pass"
+        ? `${who} passed`
+        : word === "call"
+          ? `${who} called`
+          : word === "grab"
+            ? `${who} grabbed`
+            : `${who} bid ${word}`,
+    );
+  });
+  if (round.landlord !== null && round.landlord !== undefined) {
+    const id = ddz.game.seats[round.landlord];
+    out.push(text(`${name(id)} is the landlord at ${round.stake}`));
+    if (ddz.game.settings.doubling) {
+      const doubled = ddz.game.seats.filter(
+        (_, seat) => seat !== round.landlord && round.doubles[seat] === true,
+      );
+      out.push(
+        text(
+          doubled.length === 0
+            ? "Nobody doubled"
+            : `${doubled.map(name).join(" and ")} doubled`,
+        ),
+      );
+      const redoubled = round.doubles[round.landlord];
+      if (doubled.length > 0 && redoubled !== null && redoubled !== undefined) {
+        out.push(
+          text(`${name(id)} ${redoubled ? "redoubled" : "did not redouble"}`),
+        );
+      }
+    }
+    out.push(line(id, { type: "DdzBottom", cards: round.bottom }));
+  }
+  rows.forEach((r) =>
+    r.plays.forEach((p) =>
+      out.push(
+        p.pass === true
+          ? text(`${name(p.id)} passed`)
+          : line(p.id, { type: "PlayedCards", cards: p.cards, units: [] }),
+      ),
+    ),
+  );
   return out;
 };
 
@@ -150,7 +250,12 @@ const Replay = (props: { id: string }): JSX.Element => {
   }, [last]);
 
   const table = React.useMemo(
-    () => (file === null ? null : tricksFromSteps(file.steps)),
+    () =>
+      file === null
+        ? null
+        : file.steps[0] !== undefined && "Ddz" in file.steps[0]
+          ? ddzRowsFromSteps(file.steps)
+          : tricksFromSteps(file.steps),
     [file],
   );
 
@@ -161,30 +266,9 @@ const Replay = (props: { id: string }): JSX.Element => {
     return <p>Loading…</p>;
   }
   const current = file.steps[step];
-  if (current === undefined || !("Play" in current)) {
+  if (current === undefined || !("Play" in current || "Ddz" in current)) {
     return <p className="replay-error">This replay cannot be shown.</p>;
   }
-  // On the last play of a trick, credit its points to the winner already:
-  // the server only counts them once the trick is collected.
-  const raw = current.Play;
-  const winner = raw.trick.current_winner;
-  const playPhase =
-    raw.trick.played_cards.length === raw.propagated.players.length &&
-    winner !== undefined &&
-    winner !== null
-      ? {
-          ...raw,
-          points: {
-            ...raw.points,
-            [winner]: [
-              ...(raw.points[winner] ?? []),
-              ...raw.trick.played_cards
-                .flatMap((pc) => pc.cards)
-                .filter((c) => (cardLookup[c]?.points ?? 0) > 0),
-            ],
-          },
-        }
-      : raw;
   // The tricks played up to this step, the current one cut at this play.
   const cell = table.cellOf[step] ?? null;
   const shownCell =
@@ -195,23 +279,127 @@ const Replay = (props: { id: string }): JSX.Element => {
       .find((c) => c !== null) ??
     null;
   const played = table.cellOf.slice(1, step + 1).filter((c) => c !== null);
-  const tricks = table.tricks
-    .map((t, ti) => ({
-      ...t,
-      plays: t.plays.filter((p) =>
-        played.some((c) => c!.trick === ti && c!.player === p.id),
-      ),
-    }))
+  const shown = table.tricks.map((t, ti) => ({
+    ...t,
+    plays: t.plays.filter((p) =>
+      played.some((c) => c!.trick === ti && c!.player === p.id),
+    ),
+  }));
+  const tricks = shown
+    .map((t, ti) => {
+      if (t.done !== true || step === last) {
+        return t;
+      }
+      // Fight the Landlord: a trick is over once the next one has begun.
+      const next = shown.findIndex(
+        (n, ni) => ni > ti && n.startsTrick === true,
+      );
+      return next >= 0 && shown[next].plays.length > 0
+        ? t
+        : { ...t, done: false };
+    })
     .filter((t) => t.plays.length > 0);
   const cellStep = (trick: number, player: number): number =>
     table.cellOf.findIndex(
       (c) => c !== null && c.trick === trick && c.player === player,
     );
-  const players = playPhase.propagated.players;
-  const oneVsOne = playPhase.propagated.player_mode === "OneVsOne";
-  const choices = oneVsOne
-    ? players.filter((p) => ownerOf(p.name) === p.name)
-    : players;
+
+  let players: TablePlayer[];
+  let choices: TablePlayer[];
+  let oneVsOne = false;
+  let team: number[];
+  let board: JSX.Element;
+  let footer: JSX.Element | null = null;
+  let handOf: (id: number) => JSX.Element;
+  let bidsLine: JSX.Element | null = null;
+  let legacy: Message[];
+
+  if ("Ddz" in current) {
+    const ddz = current.Ddz;
+    const { game } = ddz;
+    const round = game.round;
+    const nameOf = (id: number): string =>
+      ddz.propagated.players.find((p) => p.id === id)?.name ?? "?";
+    players = game.seats.map((id) => ({ id, name: nameOf(id) }));
+    choices = players;
+    team =
+      round.landlord === null || round.landlord === undefined
+        ? []
+        : [game.seats[round.landlord]];
+    board = <DdzTable state={ddz} name="" replay={true} />;
+    handOf = (id) => (
+      <DdzHand
+        cards={round.hands[game.seats.indexOf(id)] ?? []}
+        smaller={true}
+      />
+    );
+    const words = ddzBidWords(ddz);
+    bidsLine =
+      words.length > 0 ? (
+        <p className="replay-bids">Bids: {words.join(", ")}</p>
+      ) : null;
+    legacy = ddzLegacyLines(ddz, players, table.tricks);
+  } else {
+    // On the last play of a trick, credit its points to the winner
+    // already: the server only counts them once the trick is collected.
+    const raw = current.Play;
+    const winner = raw.trick.current_winner;
+    const playPhase =
+      raw.trick.played_cards.length === raw.propagated.players.length &&
+      winner !== undefined &&
+      winner !== null
+        ? {
+            ...raw,
+            points: {
+              ...raw.points,
+              [winner]: [
+                ...(raw.points[winner] ?? []),
+                ...raw.trick.played_cards
+                  .flatMap((pc) => pc.cards)
+                  .filter((c) => (cardLookup[c]?.points ?? 0) > 0),
+              ],
+            },
+          }
+        : raw;
+    const all = playPhase.propagated.players;
+    players = all;
+    oneVsOne = playPhase.propagated.player_mode === "OneVsOne";
+    choices = oneVsOne ? all.filter((p) => ownerOf(p.name) === p.name) : all;
+    team = playPhase.landlords_team;
+    const playPart = (part: "board" | "footer"): JSX.Element => (
+      <Play
+        playPhase={playPhase}
+        name=""
+        showLastTrick={part === "footer"}
+        unsetAutoPlayWhenWinnerChanges={false}
+        showTrickInPlayerOrder={state.settings.showTrickInPlayerOrder}
+        beepOnTurn={false}
+        part={part}
+      />
+    );
+    board = playPart("board");
+    footer = playPart("footer");
+    handOf = (id) => (
+      <Cards hands={playPhase.hands} playerId={id} trump={playPhase.trump} />
+    );
+    bidsLine =
+      file.bids !== undefined && file.bids.length > 0 ? (
+        <p className="replay-bids">
+          Bids:{" "}
+          {file.bids.map((b, i) => (
+            <span key={i}>
+              {i > 0 ? ", " : null}
+              {all.find((p) => p.id === b.id)?.name ?? "?"}{" "}
+              {Array.from({ length: b.count }, (_, j) => (
+                <InlineCard card={b.card} key={j} />
+              ))}
+            </span>
+          ))}
+        </p>
+      ) : null;
+    legacy = legacyLines(file.bids ?? [], all, table.tricks);
+  }
+
   const watchedName = players.find((p) => String(p.id) === watch)?.name;
   const watched =
     watch === ""
@@ -238,15 +426,7 @@ const Replay = (props: { id: string }): JSX.Element => {
           <div className="leave-block">
             <a href={window.location.pathname}>Lobby</a>
           </div>
-          <Play
-            playPhase={playPhase}
-            name=""
-            showLastTrick={false}
-            unsetAutoPlayWhenWinnerChanges={false}
-            showTrickInPlayerOrder={state.settings.showTrickInPlayerOrder}
-            beepOnTurn={false}
-            part="board"
-          />
+          {board}
           <div className="watch-hand">
             <label>
               Watch:{" "}
@@ -270,44 +450,20 @@ const Replay = (props: { id: string }): JSX.Element => {
             {watched.map((p) => (
               <div className="watch-hand-cards" key={p.id}>
                 {watch !== "all" && !oneVsOne ? null : <div>{p.name}</div>}
-                <Cards
-                  hands={playPhase.hands}
-                  playerId={p.id}
-                  trump={playPhase.trump}
-                />
+                {handOf(p.id)}
               </div>
             ))}
           </div>
-          <Play
-            playPhase={playPhase}
-            name=""
-            showLastTrick={true}
-            unsetAutoPlayWhenWinnerChanges={false}
-            showTrickInPlayerOrder={state.settings.showTrickInPlayerOrder}
-            beepOnTurn={false}
-            part="footer"
-          />
+          {footer}
         </div>
         <div className="chat replay-moves">
-          {file.bids !== undefined && file.bids.length > 0 ? (
-            <p className="replay-bids">
-              Bids:{" "}
-              {file.bids.map((b, i) => (
-                <span key={i}>
-                  {i > 0 ? ", " : null}
-                  {players.find((p) => p.id === b.id)?.name ?? "?"}{" "}
-                  {Array.from({ length: b.count }, (_, j) => (
-                    <InlineCard card={b.card} key={j} />
-                  ))}
-                </span>
-              ))}
-            </p>
-          ) : null}
+          {bidsLine}
           <TrickTable
             players={players}
             tricks={tricks}
             current={shownCell}
-            team={playPhase.landlords_team}
+            team={team}
+            showPoints={!("Ddz" in current)}
             onSelect={(c) => go(cellStep(c.trick, c.player))}
           />
           <div className="replay-nav">
@@ -332,28 +488,22 @@ const Replay = (props: { id: string }): JSX.Element => {
               »
             </button>
           </div>
-          {
-            <>
-              <div
-                ref={exportRef}
-                aria-hidden="true"
-                style={{ position: "fixed", left: "-10000px", width: "40em" }}
-              >
-                {legacyLines(file.bids ?? [], players, table.tricks).map(
-                  (m, i) => (
-                    <ChatMessage message={m} key={i} />
-                  ),
-                )}
-              </div>
-              <button
-                type="button"
-                className="normal"
-                onClick={() => exportRound(exportRef.current)}
-              >
-                Export round (legacy)
-              </button>
-            </>
-          }
+          <div
+            ref={exportRef}
+            aria-hidden="true"
+            style={{ position: "fixed", left: "-10000px", width: "40em" }}
+          >
+            {legacy.map((m, i) => (
+              <ChatMessage message={m} key={i} />
+            ))}
+          </div>
+          <button
+            type="button"
+            className="normal"
+            onClick={() => exportRound(exportRef.current)}
+          >
+            Export round (legacy)
+          </button>
         </div>
       </div>
     </WebsocketContext.Provider>
