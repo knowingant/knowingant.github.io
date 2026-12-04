@@ -19,6 +19,8 @@ export interface Message {
   from_game?: boolean;
   /// Set for `MatchRated` server messages.
   ratings?: MatchRatedUpdate;
+  /// Set for `ReplaySaved`: the id of the round's replay.
+  replay?: string;
 }
 
 export interface MatchRatedUpdate {
@@ -28,6 +30,13 @@ export interface MatchRatedUpdate {
 }
 
 const renderMessage = (message: Message): JSX.Element => {
+  if (message.replay !== undefined) {
+    return (
+      <a href={`#replay/${message.replay}`} target="_blank" rel="noreferrer">
+        Replay
+      </a>
+    );
+  }
   const variant = message.data?.variant;
   switch (variant?.type) {
     case "StartVote":

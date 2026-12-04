@@ -1,0 +1,79 @@
+\ProvidesPackage{mathteam}
+\usepackage{algpseudocode}
+\usepackage{comment}
+\usepackage{CJKutf8}
+\usepackage{float}
+\usepackage{listings}
+\usepackage{quiver}
+\usepackage[normalem]{ulem}
+\usepackage[boxsize=1.4em]{ytableau}
+\usepackage{stmaryrd}
+
+% Keep the surrounding style in math mode, while retaining amsmath's
+% convenience of allowing \boxed directly in text.
+\makeatletter
+\renewcommand{\boxed}[1]{%
+  \ifmmode
+    \mathpalette\mathteam@boxed{#1}%
+  \else
+    \mathteam@boxed\textstyle{#1}%
+  \fi
+}
+\newcommand{\mathteam@boxed}[2]{\fbox{$\m@th#1#2$}}
+
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\spa}{span}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\normalpdf}{normalpdf}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\sort}{sort}
+
+\renewcommand{\floor}[1]{\lfloor #1 \rfloor}
+\newcommand{\ceil}[1]{\lceil #1 \rceil}
+\renewcommand{\AA}{\mathbb A}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\HH}{\mathbb H}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\pdiff}[2]{\frac{\partial #1}{\partial #2}}
+\newcommand{\mat}[1]{\begin{pmatrix} #1 \end{pmatrix}}
+\newcommand{\deter}[1]{\begin{vmatrix} #1 \end{vmatrix}}
+\newcommand{\imat}[4]{\begin{psmallmatrix}#1 & #2 \\ #3 & #4\end{psmallmatrix}}
+\newcommand{\tab}[1]{\vcenter{\hbox{\begin{ytableau}
+    #1
+\end{ytableau}}}}
+\newcommand{\idof}{\trianglelefteq}
+\newcommand{\cn}[1]{\begin{CJK*}{UTF8}{gbsn}
+	#1
+\end{CJK*}}
+\newcommand{\til}{\raisebox{0.5ex}{\texttildelow}}
+
+\evan@thm{joke}{thminline}
+\evan@thm{game}{thminline}
+\Crefname{joke}{Joke}{Jokes}
+\Crefname{game}{Game}{Games}
+
+\newenvironment{walkthrough}{\noindent\textbf{\color{green!40!black}Walkthrough.}}{}
+\renewlist{walk}{enumerate}{3}
+\setlist[walk]{label=\bfseries (\alph*)}
+
+\newenvironment{solution}[1]{
+    \renewcommand\qedsymbol{$\blacksquare$}
+    \if\relax\detokenize{#1}\relax
+        \begin{proof}[Solution]
+    \else
+        \begin{proof}[Solution to #1]
+    \fi
+}{\end{proof}}
+
+\author{Minnetonka Math Team}
+\date{\today}
+
+\RequirePackage{xkeyval}
+\newif\ifmathteam@usegeometry
+\mathteam@usegeometryfalse  % Default: don't load geometry
+\DeclareOptionX{print}{\mathteam@usegeometrytrue}
+\ProcessOptionsX
+\ifmathteam@usegeometry
+	\RequirePackage[letterpaper,margin=1in,footskip=0.25in]{geometry} % tiny margins to make printing easier
+\fi
+\makeatother

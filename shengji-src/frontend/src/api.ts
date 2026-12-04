@@ -116,6 +116,8 @@ export interface ProfileMatch {
   /// Unix seconds.
   finished_at: number;
   rounds: number;
+  /// Replay ids of the rounds, in order (`#replay/<id>`).
+  replays?: string[];
   players: ProfileMatchPlayer[];
   /// This user's own levels / result / rating movement.
   levels: number;

@@ -38,6 +38,11 @@ pub struct DrawPhase {
 }
 
 impl DrawPhase {
+    /// The bids made so far, in order.
+    pub fn bids(&self) -> &[Bid] {
+        &self.bids
+    }
+
     #[allow(clippy::too_many_arguments)]
     pub fn new(
         propagated: PropagatedState,

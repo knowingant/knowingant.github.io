@@ -31,6 +31,7 @@ mod chat_log;
 mod config;
 mod db;
 mod ratings;
+mod replay;
 mod serving_types;
 mod shengji_handler;
 mod state_dump;
@@ -190,6 +191,7 @@ async fn main() -> Result<(), anyhow::Error> {
             db.clone(),
             config.clone(),
         )))
+        .merge(replay::router(db.clone()))
         .route(
             "/default_settings.json",
             get(|| async { Json(settings::PropagatedState::default()) }),

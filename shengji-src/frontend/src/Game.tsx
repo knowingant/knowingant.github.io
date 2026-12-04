@@ -8,6 +8,7 @@ import { AppStateContext, leaveRoom } from "./AppStateProvider";
 import { TimerContext } from "./TimerProvider";
 import Credits from "./Credits";
 import Chat from "./Chat";
+import LiveTrickTable, { TrickBrowseProvider } from "./LiveTrickTable";
 import Play from "./Play";
 import DebugInfo from "./DebugInfo";
 import TitleHandler from "./TitleHandler";
@@ -185,34 +186,37 @@ const Game = (props: IProps): JSX.Element => {
           />
         </React.Suspense>
       ) : null}
-      <WatchProvider>
-        <div className="game">
-          <div className="leave-block">
-            <a
-              href={window.location.pathname}
-              onClick={(evt) => {
-                evt.preventDefault();
-                leaveRoom();
-              }}
-              title="Leave this room and go back to the lobby"
-            >
-              Leave room
-            </a>
+      <TrickBrowseProvider>
+        <WatchProvider>
+          <div className="game">
+            <div className="leave-block">
+              <a
+                href={window.location.pathname}
+                onClick={(evt) => {
+                  evt.preventDefault();
+                  leaveRoom();
+                }}
+                title="Leave this room and go back to the lobby"
+              >
+                Leave room
+              </a>
+            </div>
+            {"Initialize" in gameState ? null : (
+              <ResetButton
+                state={gameState}
+                name={seatNames[0]}
+                names={seatNames}
+              />
+            )}
+            <RatedBanner />
+            <ClockBar gameState={gameState} />
+            {phase}
+            <LiveTrickTable className="tt-inline" />
+            {state.settings.showDebugInfo ? <DebugInfo /> : null}
           </div>
-          {"Initialize" in gameState ? null : (
-            <ResetButton
-              state={gameState}
-              name={seatNames[0]}
-              names={seatNames}
-            />
-          )}
-          <RatedBanner />
-          <ClockBar gameState={gameState} />
-          {phase}
-          {state.settings.showDebugInfo ? <DebugInfo /> : null}
-        </div>
-      </WatchProvider>
-      <Chat messages={state.messages} />
+        </WatchProvider>
+        <Chat messages={state.messages} />
+      </TrickBrowseProvider>
       <hr />
       <Credits />
       <TitleHandler playerName={state.name} />

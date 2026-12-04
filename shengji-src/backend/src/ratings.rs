@@ -940,6 +940,7 @@ pub fn match_view(m: &db::MatchSummary, me: Option<&str>) -> Value {
         "first_to_rank": m.first_to_rank,
         "finished_at": m.finished_at,
         "rounds": m.rounds,
+        "replays": m.replays,
         "players": m.players.iter().map(|p| json!({
             "username": p.username,
             "side": p.side,

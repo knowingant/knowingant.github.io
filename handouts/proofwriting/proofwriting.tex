@@ -10,7 +10,7 @@
 \maketitle
 
 \begin{abstract}
-    Proof-writing practice. Written for my little brother. These are not meant to be interesting problems.
+    Proofwriting practice. Solve as many as you can. The problems in each section are approximately arranged in increasing order of difficulty. Write up your proofs in \LaTeX{} and email them to me. You are not allowed to use any outside assistance. You are allowed to ask me for hints and clarification.
 \end{abstract}
 
 \section{Algebra}
@@ -58,7 +58,7 @@
 
 \begin{problem}
     Let $\pi: \{1,\dots,n\} \to \{1,\dots,n\}$ be a permutation.
-    \begin{enumerate}
+    \begin{enumerate}[(a)]
         \ii Show that for all $i \in \{1,\dots,n\}$, there some positive integer $k$ such that $\pi^k(i) = i$.
         \ii Show that there is some positive integer $k$ such that $\pi^k(i) = i$ for all $i$.
     \end{enumerate}
@@ -74,6 +74,17 @@
     Conclude that $\binom{2n}n = \sum_i\binom ni^2$.
 \end{problem}
 
+\begin{problem}
+    Define the \emph{expected value} of a random variable $X$ to be the sum
+    \[\EE(X) = \sum_xx\PP(X = x).\]
+    Let $\Var(X) = \EE(X^2) - \EE(X)^2$. Two random variables $X$ and $Y$ are said to be \emph{independent} if $\mathbb P(X = x,Y = y) = \mathbb P(X = x)\mathbb P(Y = y)$.
+    \begin{enumerate}[(a)]
+        \ii Show that $\EE(X + Y) = \EE(X) + \EE(Y)$.
+        \ii Suppose $X$ and $Y$ are independent. Show that $\EE(XY) = \EE(X)\EE(Y)$.
+        \ii Suppose $X$ and $Y$ are independent. Show that $\Var(X + Y) = \Var(X) + \Var(Y)$.
+    \end{enumerate}
+\end{problem}
+
 \begin{problem}[Catalan properties]
     Let $C_n = \frac1{n + 1}\binom{2n}n$ be the Catalan numbers.
     \begin{enumerate}[(a)]
@@ -83,17 +94,6 @@
         \[C_n = \sum_{i + j = n - 1}C_iC_j\]
         \ii Show that
         \[C(x) := \sum_{n \ge 0}C_nx^n = \frac{1 - \sqrt{1 - 4x}}{2x}.\]
-    \end{enumerate}
-\end{problem}
-
-\begin{problem}
-    Define the \emph{expected value} of a random variable $X$ to be the sum
-    \[\EE(X) = \sum_xx\PP(X = x).\]
-    Let $\Var(X) = \EE(X^2) - \EE(X)^2$. Two random variables $X$ and $Y$ are said to be \emph{independent} if $\mathbb P(X = x,Y = y) = \mathbb P(X = x)\mathbb P(Y = y)$.
-    \begin{enumerate}[(a)]
-        \ii Show that $\EE(X + Y) = \EE(X) + \EE(Y)$.
-        \ii Suppose $X$ and $Y$ are independent. Show that $\EE(XY) = \EE(X)\EE(Y)$.
-        \ii Suppose $X$ and $Y$ are independent. Show that $\Var(X + Y) = \Var(X) + \Var(Y)$.
     \end{enumerate}
 \end{problem}
 
@@ -179,5 +179,97 @@
 \begin{problem}
     Consider a four-player $2n$-deck game of Tractor with an $8$-card kitty. Show that as $n$ goes to infinity, the probability there exists a strategy for the host team to defend $\frac25$ of the points converges to $1$.
 \end{problem}
+
+\begin{problem}
+    Write or revise a solution by making a pull request at
+    \begin{center}
+        \url{https://github.com/knowingant/knowingant.github.io/blob/main/handouts/proofwriting/proofwriting.tex}
+    \end{center}
+    Add your name to this handout here: [currently empty list].
+\end{problem}
+
+\pagebreak
+
+\appendix
+
+Warning: the solutions are currently VERY INCOMPLETE.
+
+\section{Algebra solutions}
+
+\begin{enumerate}
+    \ii Let $x = (x_1,x_2,x_3)$, $y = (y_1,y_2,y_3)$, and $z = (z_1,z_2,z_3)$. We claim the first component of sum is $0$. Indeed, the first component of $x \times (y \times z)$ is
+    \[x_2(y_1z_2 - y_2z_1) - x_3(y_3z_1 - y_1z_3) = x_2y_1z_2 - x_2y_2z_1 - x_3y_3z_1 + x_3y_1z_3.\]
+    Summing cyclically, the first component of the sum is
+    \begin{multline*}
+        x_2y_1z_2 + x_2y_2z_1 + x_1y_2z_2 - x_2y_2z_1 - x_1y_2z_2 - x_2y_1z_3 \\
+        - x_3y_3z_1 - x_1y_3z_3 - x_3y_1z_3 + x_3y_1z_3 + x_3y_3z_1 + x_1y_3z_3
+    \end{multline*}
+    which is zero. Similarly, the second and third components are zero, so we are done.
+    \ii By division algorithm, we may write $P(x) = (x - a)Q(x) + r$ for some $Q(x) \in \CC[x]$ and constant $r \in \CC$. If $P(a) = 0$, then $P(a) = (a - a)Q(a) + r = r = 0$, so $r = 0$, so $P(x) = (x - a)Q(x)$, as desired.
+    \ii We show that
+    \[x_1y_{\sigma(1)} + \dots + x_ny_{\sigma(n)} \le x_1y_1 + \dots + x_ny_n,\]
+    the lower bound follows similarly. For a permutation $\sigma$, an \emph{inversion} is a pair $(i,j)$ such that $i < j$ but $\sigma(i) > \sigma(j)$. Observe that the number of inversions of a permutation is at most $\binom n2$, which is finite. Suppose by way of contradiction there are permutations $\sigma$ such that
+    \[x_1y_{\sigma(1)} + \dots + x_ny_{\sigma(n)} > x_1y_1 + \dots + x_ny_n.\]
+    Choose some $\sigma$ with a minimal number of inversions. Observe that $\sigma$ is not the identity, so $\sigma$ has some inversion; let this inversion be $(i,j)$. Then let
+    \[\sigma'(k) = \begin{cases}\sigma(k) & k \neq i,j \\ \sigma(j) & k = i \\ \sigma(i) & k = j\end{cases}.\]
+    Then as $\sigma(i) > \sigma(j)$, $(x_j - x_i)(y_{\sigma(i)} - y_{\sigma(j)}) \ge 0$, so
+    \[x_iy_{\sigma(i)} + x_jy_{\sigma(j)} \le x_iy_{\sigma(j)} + x_jy_{\sigma(i)} = x_iy_{\sigma'(i)} + x_jy_{\sigma'(j)}.\]
+    Therefore,
+    \[x_1y_{\sigma(1)} + \dots + x_n\sigma(n) \le x_1y_{\sigma'(1)} + \dots + x_ny_{\sigma'(n)}.\]
+    Hence
+    \[x_1y_{\sigma'(1)} + \dots + x_ny_{\sigma'(n)} > x_1y_1 + \dots + x_ny_n\]
+    as well. Yet $\sigma'$ has fewer inversions than $\sigma$, contradicting the assumption that the number of inversions of $\sigma$ is minimal.
+    \ii Without loss of generality assume $x \ge y \ge z$. Then
+    \[(x - y)(x^t(x - z) - y^t(y - z)) + z^t(x - z)(y - z) \ge 0,\]
+    done.
+    \ii TODO.
+    
+    There's also a clean proof by rearrangement inequality on $n$ sequences, all equal to $(\sqrt[n]{a_1},\dots,\sqrt[n]{a_n})$. Try to find it.
+    \ii See \href{https://artofproblemsolving.com/community/q1h3532101p34336198}{my combinatorial proof}, there are also many direct proofs.
+    \ii See \href{https://artofproblemsolving.com/community/c5h3531387p34326771}{AoPS}; the idea is to consider $f(n + 1) - f(n)$.
+\end{enumerate}
+
+\section{Combinatorics solutions}
+
+\begin{enumerate}
+    \ii The sum of the degrees is twice the number of edges, since each edge contributes exactly $2$ to the sum of the degrees.
+    \ii \begin{enumerate}[(a)]
+        \ii TODO
+        \ii TODO
+    \end{enumerate}
+    \ii As $G$ is acyclic, there is some maximal path; its ends have degree $1$. Delete any degree-$1$ vertex and induct.
+    \ii Both sides count the number of ways to choose a $k$-person House Un-American Activities Committee from a House of Representatives with $m$ Democrats and $n$ Republicans: the left side directly, the right side by casing on the number of Democrats. Now choosing $m = n$ yields $\binom{2n}n = \sum_i\binom ni\binom n{n - i} = \sum_i\binom ni^2$.
+    \ii TODO
+    \ii TODO
+    \ii TODO
+    \ii TODO
+\end{enumerate}
+
+\section{Geometry solutions}
+
+\begin{enumerate}
+    \ii TODO
+    \ii TODO
+    \ii TODO
+    \ii TODO
+\end{enumerate}
+
+\section{Number theory solutions}
+
+\begin{enumerate}
+    \ii TODO
+    \ii TODO
+    \ii TODO
+    \ii TODO
+    \ii TODO
+\end{enumerate}
+
+\section{Miscellaneous}
+
+\begin{enumerate}
+    \ii TODO
+    \ii TODO
+    \ii TODO
+\end{enumerate}
 
 \end{document}

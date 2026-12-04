@@ -222,8 +222,8 @@ shengji_mechanics::impl_slog_value!(GameShadowingPolicy);
 
 #[derive(Debug, Copy, Clone, Eq, PartialEq, Serialize, Deserialize, JsonSchema, Default)]
 pub enum GameVisibility {
-    Public,
     #[default]
+    Public,
     Unlisted,
 }
 
@@ -271,8 +271,8 @@ pub struct MatchStanding {
 
 #[derive(Debug, Copy, Clone, Eq, PartialEq, Serialize, Deserialize, JsonSchema, Default, KV)]
 pub enum BackToTwoSetting {
-    #[default]
     Disabled,
+    #[default]
     SingleJack,
 }
 

@@ -52,6 +52,7 @@ Options:
 | `--room NAME` | 16 hex characters; use a fresh name so `room_type` applies |
 | `--users a,b` | 2 users for `OneVsOne`, 4+ for `Standard` |
 | `--room-type` | `OneVsOne` (default) or `Standard` |
+| `--game-mode` | `Tractor` or `FindingFriends` (default: leave the room's) |
 | `--matches N` | matches to play before exiting (default 1) |
 | `--first-to RANK` | match length, `3`..`A`/`NT` (default `3`, so test matches are short); `--first-to keep` leaves the room's setting alone |
 | `--unrated` | make the room unrated (default: leave it rated) |

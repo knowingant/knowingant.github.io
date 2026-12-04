@@ -128,9 +128,6 @@ const DifficultySettings = (props: IDifficultyProps): JSX.Element => {
         </label>
       </div>
       <div>
-        <AutocounterSelect propagated={props.state.propagated} />
-      </div>
-      <div>
         <label>
           Penalty for points left in the bottom:{" "}
           <select
@@ -1429,6 +1426,9 @@ const Initialize = (props: IProps): JSX.Element => {
               </select>
             </label>
           ) : null}
+        </div>
+        <div>
+          <AutocounterSelect propagated={props.state.propagated} />
         </div>
         <NumDecksSelector
           numPlayers={props.state.propagated.players.length}

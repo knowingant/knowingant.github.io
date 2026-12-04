@@ -2,7 +2,726 @@
 /******/ 	"use strict";
 /******/ 	var __webpack_modules__ = ({
 
-/***/ 601:
+/***/ 671:
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   EngineContext: () => (/* binding */ EngineContext),
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(6540);
+/* harmony import */ var _api__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(4300);
+/* harmony import */ var _WasmContext__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(3701);
+/* harmony import */ var _detectWasm__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(6649);
+/* harmony import */ var _util_cachePrefill__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(2895);
+var __assign = (undefined && undefined.__assign) || function () {
+    __assign = Object.assign || function(t) {
+        for (var s, i = 1, n = arguments.length; i < n; i++) {
+            s = arguments[i];
+            for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p))
+                t[p] = s[p];
+        }
+        return t;
+    };
+    return __assign.apply(this, arguments);
+};
+var __awaiter = (undefined && undefined.__awaiter) || function (thisArg, _arguments, P, generator) {
+    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
+    return new (P || (P = Promise))(function (resolve, reject) {
+        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
+        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
+        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
+        step((generator = generator.apply(thisArg, _arguments || [])).next());
+    });
+};
+var __generator = (undefined && undefined.__generator) || function (thisArg, body) {
+    var _ = { label: 0, sent: function() { if (t[0] & 1) throw t[1]; return t[1]; }, trys: [], ops: [] }, f, y, t, g = Object.create((typeof Iterator === "function" ? Iterator : Object).prototype);
+    return g.next = verb(0), g["throw"] = verb(1), g["return"] = verb(2), typeof Symbol === "function" && (g[Symbol.iterator] = function() { return this; }), g;
+    function verb(n) { return function (v) { return step([n, v]); }; }
+    function step(op) {
+        if (f) throw new TypeError("Generator is already executing.");
+        while (g && (g = 0, op[0] && (_ = 0)), _) try {
+            if (f = 1, y && (t = op[0] & 2 ? y["return"] : op[0] ? y["throw"] || ((t = y["return"]) && t.call(y), 0) : y.next) && !(t = t.call(y, op[1])).done) return t;
+            if (y = 0, t) op = [op[0] & 2, t.value];
+            switch (op[0]) {
+                case 0: case 1: t = op; break;
+                case 4: _.label++; return { value: op[1], done: false };
+                case 5: _.label++; y = op[1]; op = [0]; continue;
+                case 7: op = _.ops.pop(); _.trys.pop(); continue;
+                default:
+                    if (!(t = _.trys, t = t.length > 0 && t[t.length - 1]) && (op[0] === 6 || op[0] === 2)) { _ = 0; continue; }
+                    if (op[0] === 3 && (!t || (op[1] > t[0] && op[1] < t[3]))) { _.label = op[1]; break; }
+                    if (op[0] === 6 && _.label < t[1]) { _.label = t[1]; t = op; break; }
+                    if (t && _.label < t[2]) { _.label = t[2]; _.ops.push(op); break; }
+                    if (t[2]) _.ops.pop();
+                    _.trys.pop(); continue;
+            }
+            op = body.call(thisArg, _);
+        } catch (e) { op = [6, e]; y = 0; } finally { f = t = 0; }
+        if (op[0] & 5) throw op[1]; return { value: op[0] ? op[1] : void 0, done: true };
+    }
+};
+var __rest = (undefined && undefined.__rest) || function (s, e) {
+    var t = {};
+    for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
+        t[p] = s[p];
+    if (s != null && typeof Object.getOwnPropertySymbols === "function")
+        for (var i = 0, p = Object.getOwnPropertySymbols(s); i < p.length; i++) {
+            if (e.indexOf(p[i]) < 0 && Object.prototype.propertyIsEnumerable.call(s, p[i]))
+                t[p[i]] = s[p[i]];
+        }
+    return t;
+};
+var __spreadArray = (undefined && undefined.__spreadArray) || function (to, from, pack) {
+    if (pack || arguments.length === 2) for (var i = 0, l = from.length, ar; i < l; i++) {
+        if (ar || !(i in from)) {
+            if (!ar) ar = Array.prototype.slice.call(from, 0, i);
+            ar[i] = from[i];
+        }
+    }
+    return to.concat(ar || Array.prototype.slice.call(from));
+};
+
+
+
+
+
+// Helper to make RPC calls to the server
+function callRpc(request) {
+    return __awaiter(this, void 0, void 0, function () {
+        var bodyString, rpcUrl, response, errorText, responseText, result, type, responseData;
+        return __generator(this, function (_a) {
+            switch (_a.label) {
+                case 0:
+                    bodyString = JSON.stringify(request);
+                    rpcUrl = (0,_api__WEBPACK_IMPORTED_MODULE_1__/* .apiUrl */ .y0)("/api/rpc");
+                    return [4 /*yield*/, fetch(rpcUrl, {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json",
+                            },
+                            body: bodyString,
+                        })];
+                case 1:
+                    response = _a.sent();
+                    if (!!response.ok) return [3 /*break*/, 3];
+                    return [4 /*yield*/, response.text()];
+                case 2:
+                    errorText = _a.sent();
+                    console.error("RPC call failed with status ".concat(response.status, ":"), errorText);
+                    console.error("Failed request was:", bodyString);
+                    throw new Error("RPC call failed: ".concat(response.statusText));
+                case 3: return [4 /*yield*/, response.text()];
+                case 4:
+                    responseText = _a.sent();
+                    try {
+                        result = JSON.parse(responseText);
+                    }
+                    catch (_b) {
+                        console.error("Failed to parse JSON response:", responseText);
+                        throw new Error("Invalid JSON response from server: ".concat(responseText.substring(0, 100)));
+                    }
+                    // Check if it's an error response
+                    if (result.type === "Error") {
+                        throw new Error(result.Error || "Unknown error");
+                    }
+                    // Since the response uses serde tag="type", the structure is { type: "ResponseType", ...data }
+                    // We need to return the whole result minus the type field for most responses
+                    // or extract based on the actual response structure
+                    if (!result.type) {
+                        console.error("Invalid RPC response - missing type field:", result);
+                        throw new Error("Invalid RPC response structure");
+                    }
+                    type = result.type, responseData = __rest(result, ["type"]);
+                    // Some responses might be wrapped, others might have the data directly
+                    // BatchGetCardInfo should have results directly in responseData
+                    return [2 /*return*/, responseData];
+            }
+        });
+    });
+}
+// Create async versions of each function that can fallback to RPC
+var createAsyncFunctions = function (useWasm, wasmModule) {
+    if (useWasm && wasmModule) {
+        // WASM is available and loaded, use synchronous WASM functions wrapped in promises
+        return {
+            findViablePlays: function (trump_1, tractorRequirements_1, cards_1) {
+                var args_1 = [];
+                for (var _i = 3; _i < arguments.length; _i++) {
+                    args_1[_i - 3] = arguments[_i];
+                }
+                return __awaiter(void 0, __spreadArray([trump_1, tractorRequirements_1, cards_1], args_1, true), void 0, function (trump, tractorRequirements, cards, allGroupings) {
+                    if (allGroupings === void 0) { allGroupings = false; }
+                    return __generator(this, function (_a) {
+                        return [2 /*return*/, wasmModule.find_viable_plays({
+                                trump: trump,
+                                cards: cards,
+                                tractor_requirements: tractorRequirements,
+                                all_groupings: allGroupings,
+                            }).results];
+                    });
+                });
+            },
+            findValidBids: function (req) { return __awaiter(void 0, void 0, void 0, function () {
+                return __generator(this, function (_a) {
+                    return [2 /*return*/, wasmModule.find_valid_bids(req).results];
+                });
+            }); },
+            sortAndGroupCards: function (req) { return __awaiter(void 0, void 0, void 0, function () {
+                return __generator(this, function (_a) {
+                    return [2 /*return*/, wasmModule.sort_and_group_cards(req).results];
+                });
+            }); },
+            decomposeTrickFormat: function (req) { return __awaiter(void 0, void 0, void 0, function () {
+                return __generator(this, function (_a) {
+                    return [2 /*return*/, wasmModule.decompose_trick_format(req).results];
+                });
+            }); },
+            canPlayCards: function (req) { return __awaiter(void 0, void 0, void 0, function () {
+                return __generator(this, function (_a) {
+                    return [2 /*return*/, wasmModule.can_play_cards(req).playable];
+                });
+            }); },
+            explainScoring: function (req) { return __awaiter(void 0, void 0, void 0, function () {
+                return __generator(this, function (_a) {
+                    return [2 /*return*/, wasmModule.explain_scoring(req)];
+                });
+            }); },
+            nextThresholdReachable: function (req) { return __awaiter(void 0, void 0, void 0, function () {
+                var response;
+                return __generator(this, function (_a) {
+                    response = wasmModule.next_threshold_reachable(req);
+                    return [2 /*return*/, response.reachable];
+                });
+            }); },
+            computeScore: function (req) { return __awaiter(void 0, void 0, void 0, function () {
+                return __generator(this, function (_a) {
+                    return [2 /*return*/, wasmModule.compute_score(req)];
+                });
+            }); },
+            computeDeckLen: function (decks) { return __awaiter(void 0, void 0, void 0, function () {
+                return __generator(this, function (_a) {
+                    return [2 /*return*/, wasmModule.compute_deck_len({ decks: decks })];
+                });
+            }); },
+            batchGetCardInfo: function (req) { return __awaiter(void 0, void 0, void 0, function () {
+                var results;
+                return __generator(this, function (_a) {
+                    results = req.requests.map(function (r) { return wasmModule.get_card_info(r); });
+                    return [2 /*return*/, { results: results }];
+                });
+            }); },
+            ddzPlays: function (req) { return __awaiter(void 0, void 0, void 0, function () {
+                return __generator(this, function (_a) {
+                    return [2 /*return*/, wasmModule.ddz_plays(req)];
+                });
+            }); },
+            suggestPlay: function (req) { return __awaiter(void 0, void 0, void 0, function () {
+                return __generator(this, function (_a) {
+                    return [2 /*return*/, wasmModule.suggest_play(req)];
+                });
+            }); },
+        };
+    }
+    else {
+        // WASM not available, use RPC calls
+        return {
+            findViablePlays: function (trump_1, tractorRequirements_1, cards_1) {
+                var args_1 = [];
+                for (var _i = 3; _i < arguments.length; _i++) {
+                    args_1[_i - 3] = arguments[_i];
+                }
+                return __awaiter(void 0, __spreadArray([trump_1, tractorRequirements_1, cards_1], args_1, true), void 0, function (trump, tractorRequirements, cards, allGroupings) {
+                    var response;
+                    if (allGroupings === void 0) { allGroupings = false; }
+                    return __generator(this, function (_a) {
+                        switch (_a.label) {
+                            case 0: return [4 /*yield*/, callRpc({
+                                    type: "FindViablePlays",
+                                    trump: trump,
+                                    tractor_requirements: tractorRequirements,
+                                    cards: cards,
+                                    all_groupings: allGroupings,
+                                })];
+                            case 1:
+                                response = _a.sent();
+                                return [2 /*return*/, response.results];
+                        }
+                    });
+                });
+            },
+            findValidBids: function (req) { return __awaiter(void 0, void 0, void 0, function () {
+                var response;
+                return __generator(this, function (_a) {
+                    switch (_a.label) {
+                        case 0: return [4 /*yield*/, callRpc(__assign({ type: "FindValidBids" }, req))];
+                        case 1:
+                            response = _a.sent();
+                            return [2 /*return*/, response.results];
+                    }
+                });
+            }); },
+            sortAndGroupCards: function (req) { return __awaiter(void 0, void 0, void 0, function () {
+                var response;
+                return __generator(this, function (_a) {
+                    switch (_a.label) {
+                        case 0: return [4 /*yield*/, callRpc(__assign({ type: "SortAndGroupCards" }, req))];
+                        case 1:
+                            response = _a.sent();
+                            return [2 /*return*/, response.results];
+                    }
+                });
+            }); },
+            decomposeTrickFormat: function (req) { return __awaiter(void 0, void 0, void 0, function () {
+                var response;
+                return __generator(this, function (_a) {
+                    switch (_a.label) {
+                        case 0: return [4 /*yield*/, callRpc(__assign({ type: "DecomposeTrickFormat" }, req))];
+                        case 1:
+                            response = _a.sent();
+                            return [2 /*return*/, response.results];
+                    }
+                });
+            }); },
+            canPlayCards: function (req) { return __awaiter(void 0, void 0, void 0, function () {
+                var response;
+                return __generator(this, function (_a) {
+                    switch (_a.label) {
+                        case 0: return [4 /*yield*/, callRpc(__assign({ type: "CanPlayCards" }, req))];
+                        case 1:
+                            response = _a.sent();
+                            return [2 /*return*/, response.playable];
+                    }
+                });
+            }); },
+            explainScoring: function (req) { return __awaiter(void 0, void 0, void 0, function () {
+                return __generator(this, function (_a) {
+                    switch (_a.label) {
+                        case 0: return [4 /*yield*/, callRpc(__assign({ type: "ExplainScoring" }, req))];
+                        case 1: return [2 /*return*/, _a.sent()];
+                    }
+                });
+            }); },
+            nextThresholdReachable: function (req) { return __awaiter(void 0, void 0, void 0, function () {
+                var response;
+                return __generator(this, function (_a) {
+                    switch (_a.label) {
+                        case 0: return [4 /*yield*/, callRpc(__assign({ type: "NextThresholdReachable" }, req))];
+                        case 1:
+                            response = _a.sent();
+                            return [2 /*return*/, response.reachable];
+                    }
+                });
+            }); },
+            computeScore: function (req) { return __awaiter(void 0, void 0, void 0, function () {
+                return __generator(this, function (_a) {
+                    switch (_a.label) {
+                        case 0: return [4 /*yield*/, callRpc(__assign({ type: "ComputeScore" }, req))];
+                        case 1: return [2 /*return*/, _a.sent()];
+                    }
+                });
+            }); },
+            computeDeckLen: function (decks) { return __awaiter(void 0, void 0, void 0, function () {
+                var response;
+                return __generator(this, function (_a) {
+                    switch (_a.label) {
+                        case 0: return [4 /*yield*/, callRpc({
+                                type: "ComputeDeckLen",
+                                decks: decks,
+                            })];
+                        case 1:
+                            response = _a.sent();
+                            return [2 /*return*/, response.length];
+                    }
+                });
+            }); },
+            batchGetCardInfo: function (req) { return __awaiter(void 0, void 0, void 0, function () {
+                var response;
+                return __generator(this, function (_a) {
+                    switch (_a.label) {
+                        case 0: return [4 /*yield*/, callRpc(__assign({ type: "BatchGetCardInfo" }, req))];
+                        case 1:
+                            response = _a.sent();
+                            return [2 /*return*/, response];
+                    }
+                });
+            }); },
+            ddzPlays: function (req) { return __awaiter(void 0, void 0, void 0, function () {
+                return __generator(this, function (_a) {
+                    switch (_a.label) {
+                        case 0: return [4 /*yield*/, callRpc(__assign({ type: "DdzPlays" }, req))];
+                        case 1: return [2 /*return*/, _a.sent()];
+                    }
+                });
+            }); },
+            suggestPlay: function (req) { return __awaiter(void 0, void 0, void 0, function () {
+                return __generator(this, function (_a) {
+                    switch (_a.label) {
+                        case 0: return [4 /*yield*/, callRpc(__assign({ type: "SuggestPlay" }, req))];
+                        case 1: return [2 /*return*/, _a.sent()];
+                    }
+                });
+            }); },
+        };
+    }
+};
+var EngineContext = react__WEBPACK_IMPORTED_MODULE_0__.createContext(null);
+var WasmOrRpcProvider = function (props) {
+    var useWasm = (0,_detectWasm__WEBPACK_IMPORTED_MODULE_4__/* .isWasmAvailable */ .u)();
+    var _a = react__WEBPACK_IMPORTED_MODULE_0__.useState(null), wasmModule = _a[0], setWasmModule = _a[1];
+    var _b = react__WEBPACK_IMPORTED_MODULE_0__.useState(useWasm), isLoading = _b[0], setIsLoading = _b[1];
+    // Load WASM module dynamically if available
+    react__WEBPACK_IMPORTED_MODULE_0__.useEffect(function () {
+        if (useWasm) {
+            // Load WASM module dynamically
+            __webpack_require__.e(/* import() */ 411).then(__webpack_require__.bind(__webpack_require__, 3411))
+                .then(function (module) {
+                setWasmModule(module);
+                // Set module on window for debugging
+                window.shengji = module;
+                // WASM module loaded successfully
+                setIsLoading(false);
+            })
+                .catch(function (error) {
+                console.error("Failed to load WASM module:", error);
+                setIsLoading(false);
+            });
+        }
+        else {
+            // Using server-side RPC fallback (no-WASM mode)
+            setIsLoading(false);
+        }
+    }, [useWasm]);
+    var engineFuncs = react__WEBPACK_IMPORTED_MODULE_0__.useMemo(function () { return createAsyncFunctions(useWasm, wasmModule); }, [useWasm, wasmModule]);
+    // Only provide decodeWireFormat in the synchronous context
+    var syncContextValue = react__WEBPACK_IMPORTED_MODULE_0__.useMemo(function () { return ({
+        decodeWireFormat: function (req) {
+            if (useWasm && wasmModule) {
+                return JSON.parse(wasmModule.zstd_decompress(req));
+            }
+            else {
+                // When WASM is not available, messages should already be decompressed
+                // by the server, so we can just parse them directly
+                var text = new TextDecoder().decode(req);
+                return JSON.parse(text);
+            }
+        },
+    }); }, [useWasm, wasmModule]);
+    var engineContextValue = react__WEBPACK_IMPORTED_MODULE_0__.useMemo(function () { return (__assign(__assign({}, engineFuncs), { decodeWireFormat: syncContextValue.decodeWireFormat, isUsingWasm: useWasm && wasmModule !== null })); }, [engineFuncs, syncContextValue, useWasm, wasmModule]);
+    // Track if initial prefill is complete
+    var _c = react__WEBPACK_IMPORTED_MODULE_0__.useState(false), isPrefillComplete = _c[0], setIsPrefillComplete = _c[1];
+    // Eagerly prefill cache for common trump configurations when engine is ready
+    react__WEBPACK_IMPORTED_MODULE_0__.useEffect(function () {
+        if (!isLoading && engineContextValue && !isPrefillComplete) {
+            // Engine ready, eagerly prefill card cache for common trumps
+            // Create an array of prefill promises
+            var prefillPromises = [];
+            // Prefill for NoTrump (used in JoinRoom for the joker cards display)
+            var noTrumpBasic = { NoTrump: {} };
+            prefillPromises.push((0,_util_cachePrefill__WEBPACK_IMPORTED_MODULE_3__/* .prefillCardInfoCache */ .j9)(engineContextValue, noTrumpBasic)
+                .then(function () {
+                /* Prefilled cache for NoTrump (no rank) */
+            })
+                .catch(function (error) {
+                return console.error("Failed to prefill NoTrump cache:", error);
+            }));
+            // Also prefill for NoTrump with rank 2 (most common starting rank)
+            var noTrump2 = { NoTrump: { number: "2" } };
+            prefillPromises.push((0,_util_cachePrefill__WEBPACK_IMPORTED_MODULE_3__/* .prefillCardInfoCache */ .j9)(engineContextValue, noTrump2)
+                .then(function () {
+                /* Prefilled cache for NoTrump rank 2 */
+            })
+                .catch(function (error) {
+                return console.error("Failed to prefill NoTrump rank 2 cache:", error);
+            }));
+            // Wait for all prefills to complete before marking as done
+            Promise.all(prefillPromises).then(function () {
+                setIsPrefillComplete(true);
+                // All initial prefills complete
+            });
+        }
+    }, [isLoading, engineContextValue, isPrefillComplete]);
+    // Show loading indicator while WASM is being loaded or initial cache is being prefilled
+    if (isLoading) {
+        return react__WEBPACK_IMPORTED_MODULE_0__.createElement("div", null, "Loading game engine...");
+    }
+    // Optionally wait for prefill to complete before rendering children
+    // This prevents the initial cards from making individual requests
+    if (!isPrefillComplete) {
+        return react__WEBPACK_IMPORTED_MODULE_0__.createElement("div", null, "Initializing game data...");
+    }
+    return (react__WEBPACK_IMPORTED_MODULE_0__.createElement(EngineContext.Provider, { value: engineContextValue },
+        react__WEBPACK_IMPORTED_MODULE_0__.createElement(_WasmContext__WEBPACK_IMPORTED_MODULE_2__/* ["default"] */ .A.Provider, { value: syncContextValue }, props.children)));
+};
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (WasmOrRpcProvider);
+
+
+/***/ }),
+
+/***/ 2895:
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   L9: () => (/* binding */ explainScoringCache),
+/* harmony export */   O3: () => (/* binding */ getExplainScoringKey),
+/* harmony export */   PU: () => (/* binding */ cardInfoCache),
+/* harmony export */   bM: () => (/* binding */ prefillExplainScoringCache),
+/* harmony export */   i7: () => (/* binding */ getPrefillPromise),
+/* harmony export */   j9: () => (/* binding */ prefillCardInfoCache),
+/* harmony export */   us: () => (/* binding */ getTrumpKey)
+/* harmony export */ });
+/* unused harmony exports isPrefillInProgress, markPrefillStarted */
+/* harmony import */ var _preloadedCards__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(7236);
+var __awaiter = (undefined && undefined.__awaiter) || function (thisArg, _arguments, P, generator) {
+    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
+    return new (P || (P = Promise))(function (resolve, reject) {
+        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
+        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
+        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
+        step((generator = generator.apply(thisArg, _arguments || [])).next());
+    });
+};
+var __generator = (undefined && undefined.__generator) || function (thisArg, body) {
+    var _ = { label: 0, sent: function() { if (t[0] & 1) throw t[1]; return t[1]; }, trys: [], ops: [] }, f, y, t, g = Object.create((typeof Iterator === "function" ? Iterator : Object).prototype);
+    return g.next = verb(0), g["throw"] = verb(1), g["return"] = verb(2), typeof Symbol === "function" && (g[Symbol.iterator] = function() { return this; }), g;
+    function verb(n) { return function (v) { return step([n, v]); }; }
+    function step(op) {
+        if (f) throw new TypeError("Generator is already executing.");
+        while (g && (g = 0, op[0] && (_ = 0)), _) try {
+            if (f = 1, y && (t = op[0] & 2 ? y["return"] : op[0] ? y["throw"] || ((t = y["return"]) && t.call(y), 0) : y.next) && !(t = t.call(y, op[1])).done) return t;
+            if (y = 0, t) op = [op[0] & 2, t.value];
+            switch (op[0]) {
+                case 0: case 1: t = op; break;
+                case 4: _.label++; return { value: op[1], done: false };
+                case 5: _.label++; y = op[1]; op = [0]; continue;
+                case 7: op = _.ops.pop(); _.trys.pop(); continue;
+                default:
+                    if (!(t = _.trys, t = t.length > 0 && t[t.length - 1]) && (op[0] === 6 || op[0] === 2)) { _ = 0; continue; }
+                    if (op[0] === 3 && (!t || (op[1] > t[0] && op[1] < t[3]))) { _.label = op[1]; break; }
+                    if (op[0] === 6 && _.label < t[1]) { _.label = t[1]; t = op; break; }
+                    if (t && _.label < t[2]) { _.label = t[2]; _.ops.push(op); break; }
+                    if (t[2]) _.ops.pop();
+                    _.trys.pop(); continue;
+            }
+            op = body.call(thisArg, _);
+        } catch (e) { op = [6, e]; y = 0; } finally { f = t = 0; }
+        if (op[0] & 5) throw op[1]; return { value: op[0] ? op[1] : void 0, done: true };
+    }
+};
+
+// Cache for card info to avoid repeated async calls
+var cardInfoCache = {};
+// Cache for explainScoring results
+var explainScoringCache = {};
+// Track which trumps are currently being prefilled to avoid duplicate requests
+var prefillInProgressMap = {};
+function isPrefillInProgress(trump) {
+    var trumpKey = getTrumpKey(trump);
+    return (prefillInProgressMap[trumpKey] !== undefined &&
+        prefillInProgressMap[trumpKey] !== null);
+}
+function markPrefillStarted(trump, promise) {
+    var trumpKey = getTrumpKey(trump);
+    prefillInProgressMap[trumpKey] = promise;
+}
+function markPrefillCompleted(trump) {
+    var trumpKey = getTrumpKey(trump);
+    delete prefillInProgressMap[trumpKey];
+}
+function getPrefillPromise(trump) {
+    var trumpKey = getTrumpKey(trump);
+    return prefillInProgressMap[trumpKey] || null;
+}
+// Helper to create a stable cache key from trump
+var getTrumpKey = function (trump) {
+    if ("Standard" in trump) {
+        return "std_".concat(trump.Standard.suit, "_").concat(trump.Standard.number);
+    }
+    else if ("NoTrump" in trump) {
+        return "nt_".concat(trump.NoTrump.number || "none");
+    }
+    return "unknown";
+};
+// Prefill card info cache for all cards with a given trump using batch API
+var prefillCardInfoCache = function (engine, trump) { return __awaiter(void 0, void 0, void 0, function () {
+    var trumpKey, existingPromise, prefillPromise;
+    return __generator(this, function (_a) {
+        trumpKey = getTrumpKey(trump);
+        existingPromise = getPrefillPromise(trump);
+        if (existingPromise) {
+            // Prefill already in progress for this trump, return existing promise
+            return [2 /*return*/, existingPromise];
+        }
+        prefillPromise = (function () { return __awaiter(void 0, void 0, void 0, function () {
+            var requestsToMake, _i, preloadedCards_1, cardInfo, cacheKey, unknownCacheKey, batchResponse, error_1, _loop_1, _a, requestsToMake_1, _b, card, cacheKey;
+            return __generator(this, function (_c) {
+                switch (_c.label) {
+                    case 0:
+                        requestsToMake = [];
+                        // Get all unique card values from preloadedCards
+                        for (_i = 0, preloadedCards_1 = _preloadedCards__WEBPACK_IMPORTED_MODULE_0__/* ["default"] */ .A; _i < preloadedCards_1.length; _i++) {
+                            cardInfo = preloadedCards_1[_i];
+                            cacheKey = "".concat(cardInfo.value, "_").concat(trumpKey);
+                            // Skip if already cached
+                            if (cacheKey in cardInfoCache) {
+                                continue;
+                            }
+                            requestsToMake.push({ card: cardInfo.value, cacheKey: cacheKey });
+                        }
+                        unknownCacheKey = "\uD83C\uDCA0_".concat(trumpKey);
+                        if (!(unknownCacheKey in cardInfoCache)) {
+                            requestsToMake.push({ card: "🂠", cacheKey: unknownCacheKey });
+                        }
+                        // If nothing to fetch, return early
+                        if (requestsToMake.length === 0) {
+                            // Card info cache already filled for this trump
+                            return [2 /*return*/];
+                        }
+                        _c.label = 1;
+                    case 1:
+                        _c.trys.push([1, 3, , 4]);
+                        return [4 /*yield*/, engine.batchGetCardInfo({
+                                requests: requestsToMake.map(function (r) { return ({
+                                    card: r.card,
+                                    trump: trump,
+                                }); }),
+                            })];
+                    case 2:
+                        batchResponse = _c.sent();
+                        // Process batch response
+                        // Validate response structure
+                        if (!batchResponse ||
+                            !batchResponse.results ||
+                            !Array.isArray(batchResponse.results)) {
+                            throw new Error("Invalid batch response structure: ".concat(JSON.stringify(batchResponse)));
+                        }
+                        if (batchResponse.results.length !== requestsToMake.length) {
+                            console.warn("Response length mismatch: expected ".concat(requestsToMake.length, ", got ").concat(batchResponse.results.length));
+                        }
+                        // Store results in cache
+                        batchResponse.results.forEach(function (info, index) {
+                            if (index >= requestsToMake.length) {
+                                console.warn("Skipping extra response at index ".concat(index));
+                                return;
+                            }
+                            var cacheKey = requestsToMake[index].cacheKey;
+                            cardInfoCache[cacheKey] = info;
+                        });
+                        return [3 /*break*/, 4];
+                    case 3:
+                        error_1 = _c.sent();
+                        console.error("❌ Error batch fetching card info:", error_1);
+                        console.error("Error details:", error_1 instanceof Error ? error_1.stack : error_1);
+                        _loop_1 = function (card, cacheKey) {
+                            var cardData = _preloadedCards__WEBPACK_IMPORTED_MODULE_0__/* ["default"] */ .A.find(function (c) { return c.value === card; });
+                            cardInfoCache[cacheKey] = {
+                                suit: null,
+                                effective_suit: "Unknown",
+                                value: card,
+                                display_value: (cardData === null || cardData === void 0 ? void 0 : cardData.display_value) || card,
+                                typ: (cardData === null || cardData === void 0 ? void 0 : cardData.typ) || "unknown",
+                                number: (cardData === null || cardData === void 0 ? void 0 : cardData.number) || null,
+                                points: (cardData === null || cardData === void 0 ? void 0 : cardData.points) || 0,
+                            };
+                        };
+                        // Fallback to individual requests or static data
+                        for (_a = 0, requestsToMake_1 = requestsToMake; _a < requestsToMake_1.length; _a++) {
+                            _b = requestsToMake_1[_a], card = _b.card, cacheKey = _b.cacheKey;
+                            _loop_1(card, cacheKey);
+                        }
+                        return [3 /*break*/, 4];
+                    case 4: return [2 /*return*/];
+                }
+            });
+        }); })();
+        // Store the promise and set up cleanup
+        markPrefillStarted(trump, prefillPromise);
+        // Clear the in-progress flag when done
+        prefillPromise.finally(function () {
+            markPrefillCompleted(trump);
+        });
+        return [2 /*return*/, prefillPromise];
+    });
+}); };
+// Create a cache key for explainScoring requests
+var getExplainScoringKey = function (params, smallerLandlordTeamSize, decks) {
+    // Create a stable key based on the request parameters
+    return JSON.stringify({
+        params: params,
+        smallerLandlordTeamSize: smallerLandlordTeamSize,
+        deckCount: decks.length,
+        // We assume deck configuration is the same for a given count
+    });
+};
+// Prefill explainScoring cache
+var prefillExplainScoringCache = function (engine, params, decks) { return __awaiter(void 0, void 0, void 0, function () {
+    var promises, _loop_2, _i, _a, smallerTeamSize;
+    return __generator(this, function (_b) {
+        switch (_b.label) {
+            case 0:
+                promises = [];
+                _loop_2 = function (smallerTeamSize) {
+                    var cacheKey = getExplainScoringKey(params, smallerTeamSize, decks);
+                    if (cacheKey in explainScoringCache) {
+                        return "continue";
+                    }
+                    var promise = engine
+                        .explainScoring({
+                        params: params,
+                        smaller_landlord_team_size: smallerTeamSize,
+                        decks: decks,
+                    })
+                        .then(function (result) {
+                        explainScoringCache[cacheKey] = result;
+                    })
+                        .catch(function (error) {
+                        console.error("Error prefilling explainScoring cache:", error);
+                        // Fallback to empty result
+                        explainScoringCache[cacheKey] = {
+                            results: [],
+                            step_size: 10,
+                            total_points: 100,
+                        };
+                    });
+                    promises.push(promise);
+                };
+                // Prefill both regular and bonus scoring
+                for (_i = 0, _a = [false, true]; _i < _a.length; _i++) {
+                    smallerTeamSize = _a[_i];
+                    _loop_2(smallerTeamSize);
+                }
+                return [4 /*yield*/, Promise.all(promises)];
+            case 1:
+                _b.sent();
+                return [2 /*return*/];
+        }
+    });
+}); };
+
+
+/***/ }),
+
+/***/ 3701:
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   A: () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* unused harmony export WasmContext */
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(6540);
+
+var WasmContext = react__WEBPACK_IMPORTED_MODULE_0__.createContext({
+    decodeWireFormat: function (_) {
+        throw new Error("cannot decode wire format");
+    },
+});
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (WasmContext);
+
+
+/***/ }),
+
+/***/ 3830:
 /***/ ((__unused_webpack_module, __unused_webpack___webpack_exports__, __webpack_require__) => {
 
 
@@ -358,6 +1077,14 @@ var chatLineOf = function (message) {
     }
     else if ("System" in message) {
         return { from: "GAME", message: message.System.message, from_game: true };
+    }
+    else if ("ReplaySaved" in message) {
+        return {
+            from: "GAME",
+            message: "Replay",
+            from_game: true,
+            replay: message.ReplaySaved.id,
+        };
     }
     else if ("MatchRated" in message) {
         var u = message.MatchRated;
@@ -2736,6 +3463,7 @@ var RatingChange = function (props) {
 /// One finished match. With `username`, that player is highlighted and their
 /// own result and rating movement are shown underneath.
 var Match = function (props) {
+    var _a, _b;
     var match = props.match, username = props.username;
     var ddz = match.mode === "ddz";
     var ratedLabel = !match.rated
@@ -2755,7 +3483,14 @@ var Match = function (props) {
                 "first to rank ",
                 match.first_to_rank)),
             " · ",
-            match.rounds === 1 ? "1 round" : "".concat(match.rounds, " rounds")),
+            match.rounds === 1 ? "1 round" : "".concat(match.rounds, " rounds"),
+            ((_a = match.replays) !== null && _a !== void 0 ? _a : []).length > 0 ? (react.createElement(react.Fragment, null,
+                " · ",
+                "replays",
+                " ",
+                ((_b = match.replays) !== null && _b !== void 0 ? _b : []).map(function (id, i) { return (react.createElement(react.Fragment, { key: id },
+                    i > 0 ? " " : null,
+                    react.createElement("a", { href: "#replay/".concat(id) }, i + 1))); }))) : null),
         react.createElement("ul", { className: "account-match-players" }, match.players.map(function (p) { return (react.createElement("li", { key: p.username, className: p.username === username ? "me" : undefined },
             ddz ? (react.createElement(react.Fragment, null,
                 p.final_rank,
@@ -3133,8 +3868,8 @@ var AutocounterSelect = function (props) {
         react.createElement("select", { value: level, onChange: function (evt) {
                 return send({ Action: { SetAutocounter: evt.target.value } });
             } },
-            react.createElement("option", { value: "Off" }, "Off: hide played cards in chat"),
-            react.createElement("option", { value: "Low" }, "Low: show played cards in chat"),
+            react.createElement("option", { value: "Off" }, "Off: hide played cards"),
+            react.createElement("option", { value: "Low" }, "Low: show played cards"),
             react.createElement("option", { value: "High" }, "High: also show unseen cards"))));
 };
 /* harmony default export */ const src_Autocounter = (Autocounter);
@@ -3781,6 +4516,17 @@ var DdzHand = function (props) {
 /* harmony default export */ const ddz_DdzHand = (DdzHand);
 
 ;// ./src/WatchHand.tsx
+var WatchHand_assign = (undefined && undefined.__assign) || function () {
+    WatchHand_assign = Object.assign || function(t) {
+        for (var s, i = 1, n = arguments.length; i < n; i++) {
+            s = arguments[i];
+            for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p))
+                t[p] = s[p];
+        }
+        return t;
+    };
+    return WatchHand_assign.apply(this, arguments);
+};
 
 
 
@@ -3816,11 +4562,15 @@ var ownerOf = function (name) {
 };
 /// The choice lives in `Game`, which stays mounted between rounds: the
 /// picker itself unmounts in the lobby, but the server keeps watching.
-var WatchContext = react.createContext({ choice: { target: null, onlyOne: false }, setChoice: function () { } });
+var WatchContext = react.createContext({
+    choice: { target: null, onlyOne: false, hideCounter: false },
+    setChoice: function () { },
+});
 var WatchProvider = function (props) {
     var _a = react.useState({
         target: null,
         onlyOne: false,
+        hideCounter: false,
     }), choice = _a[0], setChoice = _a[1];
     return (react.createElement(WatchContext.Provider, { value: { choice: choice, setChoice: setChoice } }, props.children));
 };
@@ -3835,7 +4585,7 @@ var WatchHand = function (props) {
     var state = react.useContext(AppStateContext).state;
     var send = react.useContext(WebsocketProvider_WebsocketContext).send;
     var _c = react.useContext(WatchContext), choice = _c.choice, setChoice = _c.setChoice;
-    var target = choice.target, onlyOne = choice.onlyOne;
+    var target = choice.target, onlyOne = choice.onlyOne, hideCounter = choice.hideCounter;
     var propagated = propagatedOf(props.gameState);
     var phase = handsOf(props.gameState);
     var ddz = "Ddz" in props.gameState ? props.gameState.Ddz.game : null;
@@ -3869,12 +4619,22 @@ var WatchHand = function (props) {
                         : raw === "all"
                             ? ((_b = watching !== null && watching !== void 0 ? watching : (_a = players[0]) === null || _a === void 0 ? void 0 : _a.id) !== null && _b !== void 0 ? _b : null)
                             : parseInt(raw, 10);
-                    setChoice({ target: v, onlyOne: raw !== "" && raw !== "all" });
+                    setChoice({
+                        target: v,
+                        onlyOne: raw !== "" && raw !== "all",
+                        hideCounter: hideCounter,
+                    });
                     send(raw === "all" ? "ShadowAll" : { Shadow: v });
                 } },
                 react.createElement("option", { value: "" }, "nobody"),
                 react.createElement("option", { value: "all" }, "everyone"),
                 choices.map(function (p) { return (react.createElement("option", { key: p.id, value: String(p.id) }, p.name)); }))),
+        watching !== null ? (react.createElement("label", { className: "watch-counter" },
+            react.createElement("input", { type: "checkbox", checked: !hideCounter, onChange: function (evt) {
+                    return setChoice(WatchHand_assign(WatchHand_assign({}, choice), { hideCounter: !evt.target.checked }));
+                } }),
+            " ",
+            "Autocounter")) : null,
         watching !== null && phase !== null
             ? (onlyOne
                 ? players.filter(function (p) {
@@ -4507,8 +5267,6 @@ var DifficultySettings = function (props) {
                 react.createElement("select", { value: props.state.propagated.hide_landlord_points ? "hide" : "show", onChange: props.setHideLandlordsPoints },
                     react.createElement("option", { value: "show" }, "Show all players' points"),
                     react.createElement("option", { value: "hide" }, "Hide defending team's points")))),
-        react.createElement("div", null,
-            react.createElement(AutocounterSelect, { propagated: props.state.propagated })),
         react.createElement("div", null,
             react.createElement("label", null,
                 "Penalty for points left in the bottom:",
@@ -5343,6 +6101,8 @@ var Initialize = function (props) {
                 react.createElement("select", { value: numFriends, onChange: setNumFriends, disabled: matchInProgress },
                     react.createElement("option", { value: "" }, "default"),
                     array.range(Math.max(Math.floor(props.state.propagated.players.length / 2) - 1, 0), function (idx) { return (react.createElement("option", { value: idx + 1, key: idx }, idx + 1)); })))) : null),
+            react.createElement("div", null,
+                react.createElement(AutocounterSelect, { propagated: props.state.propagated })),
             react.createElement(src_NumDecksSelector, { numPlayers: props.state.propagated.players.length, numDecks: props.state.propagated.num_decks, onChange: function (newNumDecks) {
                     return send({ Action: { SetNumDecks: newNumDecks } });
                 } }),
@@ -6731,6 +7491,9 @@ var ChatInput_templateObject_1, ChatInput_templateObject_2;
 
 var renderMessage = function (message) {
     var _a, _b, _c, _d, _e, _f;
+    if (message.replay !== undefined) {
+        return (react.createElement("a", { href: "#replay/".concat(message.replay), target: "_blank", rel: "noreferrer" }, "Replay"));
+    }
     var variant = (_a = message.data) === null || _a === void 0 ? void 0 : _a.variant;
     switch (variant === null || variant === void 0 ? void 0 : variant.type) {
         case "StartVote":
@@ -6947,7 +7710,422 @@ var ChatMessage = function (props) {
 };
 /* harmony default export */ const src_ChatMessage = (ChatMessage);
 
+;// ./src/TrickTable.tsx
+
+
+
+var PlayCards = function (props) {
+    var play = props.play;
+    if (play.units.length > 1) {
+        return (react.createElement(react.Fragment, null, play.units.map(function (unit, ui) { return (react.createElement("span", { className: "tt-unit", key: ui }, unit.map(function (card, i) { return (react.createElement(src_InlineCard, { card: card, key: i })); }))); })));
+    }
+    return (react.createElement(react.Fragment, null, play.cards.map(function (card, i) { return (react.createElement(src_InlineCard, { card: card, key: i })); })));
+};
+/// The round so far as a table: a row per trick, a column per player. Long
+/// throws wrap inside their cell, so rows get taller, never wider.
+var TrickTable = function (props) {
+    var _a;
+    var scroller = react.useRef(null);
+    var currentRef = react.useRef(null);
+    var tricks = props.tricks, players = props.players, current = props.current;
+    // Only when a play comes in, so it can be scrolled between rounds.
+    var plays = tricks.reduce(function (n, t) { return n + t.plays.length; }, 0);
+    react.useEffect(function () {
+        var el = scroller.current;
+        if (el !== null && props.follow === true) {
+            el.scrollTop = el.scrollHeight;
+        }
+    }, [plays, props.follow]);
+    react.useEffect(function () {
+        var cell = currentRef.current;
+        var el = scroller.current;
+        if (cell === null || el === null) {
+            return;
+        }
+        var top = cell.offsetTop;
+        var bottom = top + cell.offsetHeight;
+        if (top < el.scrollTop + 24 || bottom > el.scrollTop + el.clientHeight) {
+            el.scrollTop = top - el.clientHeight / 2;
+        }
+    }, [current === null || current === void 0 ? void 0 : current.trick, current === null || current === void 0 ? void 0 : current.player]);
+    if (players.length === 0) {
+        return null;
+    }
+    var team = (_a = props.team) !== null && _a !== void 0 ? _a : [];
+    var joinedAt = {};
+    tricks.forEach(function (t, ti) {
+        return t.joined.forEach(function (id) {
+            var _a;
+            (_a = joinedAt[id]) !== null && _a !== void 0 ? _a : (joinedAt[id] = ti);
+        });
+    });
+    var onTeam = function (id, ti) { var _a; return team.includes(id) && ((_a = joinedAt[id]) !== null && _a !== void 0 ? _a : -1) <= ti; };
+    return (react.createElement("div", { className: "trick-table-scroll", ref: scroller },
+        react.createElement("table", { className: "trick-table" },
+            react.createElement("colgroup", null,
+                react.createElement("col", { className: "tt-num-col" }),
+                players.map(function (p) { return (react.createElement("col", { key: p.id })); }),
+                react.createElement("col", { className: "tt-pts-col" })),
+            react.createElement("thead", null,
+                react.createElement("tr", null,
+                    react.createElement("th", null),
+                    players.map(function (p) { return (react.createElement("th", { key: p.id, title: p.name, className: classnames_default()({ "tt-team": team.includes(p.id) }) }, p.name)); }),
+                    react.createElement("th", { className: "tt-pts" }, "\u5206"))),
+            react.createElement("tbody", null, tricks.map(function (t, ti) { return (react.createElement("tr", { key: ti },
+                react.createElement("td", { className: "tt-num" }, ti + 1),
+                players.map(function (p) {
+                    var _a;
+                    var play = t.plays.find(function (x) { return x.id === p.id; });
+                    var isCurrent = current !== undefined &&
+                        current !== null &&
+                        current.trick === ti &&
+                        current.player === p.id;
+                    return (react.createElement("td", { key: p.id, ref: isCurrent ? currentRef : undefined, className: classnames_default()({
+                            "tt-team": onTeam(p.id, ti),
+                            "tt-lead": ((_a = t.plays[0]) === null || _a === void 0 ? void 0 : _a.id) === p.id,
+                            "tt-won": t.winner === p.id && t.plays.length === players.length,
+                            "tt-current": isCurrent,
+                            "tt-clickable": play !== undefined && props.onSelect !== undefined,
+                        }), onClick: play !== undefined && props.onSelect !== undefined
+                            ? function () { return props.onSelect({ trick: ti, player: p.id }); }
+                            : undefined }, play !== undefined ? react.createElement(PlayCards, { play: play }) : null));
+                }),
+                react.createElement("td", { className: "tt-pts" }, t.points !== null && t.points > 0 ? t.points : null))); })))));
+};
+/* harmony default export */ const src_TrickTable = (TrickTable);
+
+;// ./src/trickBrowse.ts
+
+/// While someone steps back through the live trick table with the arrow
+/// keys: the trick to show on the board instead of the live one (null when
+/// live).
+var TrickBrowseContext = react.createContext({
+    trick: null,
+});
+
+;// ./src/trickTableData.ts
+
+var ROUND_START = "StartingGame";
+/// The tricks of the latest round, read from the chat (`PlayedCards`,
+/// `TookBackPlay` and `TrickWon` lines since the last `StartingGame`). A
+/// trick ends once every player has played.
+var tricksFromChat = function (messages, numPlayers) {
+    var _a, _b;
+    var start = -1;
+    messages.forEach(function (m, i) {
+        var _a;
+        if (((_a = m.data) === null || _a === void 0 ? void 0 : _a.variant.type) === ROUND_START) {
+            start = i;
+        }
+    });
+    if (start < 0 || numPlayers === 0) {
+        return null;
+    }
+    var tricks = [];
+    // A join reported before its play opens the next trick waits for it.
+    var pendingJoins = [];
+    for (var _i = 0, _c = messages.slice(start + 1); _i < _c.length; _i++) {
+        var m = _c[_i];
+        var variant = (_a = m.data) === null || _a === void 0 ? void 0 : _a.variant;
+        if (variant === undefined || m.data === undefined) {
+            continue;
+        }
+        if (variant.type === "PlayedCards") {
+            var last = tricks[tricks.length - 1];
+            if (last === undefined || last.plays.length >= numPlayers) {
+                if (last !== undefined && last.winner === null) {
+                    last.winner = m.data.actor;
+                }
+                last = { plays: [], winner: null, points: null, joined: pendingJoins };
+                pendingJoins = [];
+                tricks.push(last);
+            }
+            last.plays.push({
+                id: m.data.actor,
+                cards: variant.cards,
+                units: (_b = variant.units) !== null && _b !== void 0 ? _b : [],
+            });
+        }
+        else if (variant.type === "JoinedTeam" && !variant.already_joined) {
+            var last = tricks[tricks.length - 1];
+            if (last === undefined || last.plays.length >= numPlayers) {
+                pendingJoins.push(variant.player);
+            }
+            else {
+                last.joined.push(variant.player);
+            }
+        }
+        else if (variant.type === "TrickWon") {
+            var last = tricks[tricks.length - 1];
+            if (last !== undefined) {
+                last.winner = variant.winner;
+                last.points = variant.points;
+            }
+        }
+        else if (variant.type === "TookBackPlay") {
+            var last = tricks[tricks.length - 1];
+            if (last !== undefined) {
+                last.plays.pop();
+                if (last.plays.length === 0) {
+                    tricks.pop();
+                }
+            }
+        }
+    }
+    return tricks;
+};
+/// For a replay: the tricks so far at each step, and which cell each step
+/// played. `steps` are Play-phase states, one per play (see `replay.rs`).
+var tricksFromSteps = function (steps) {
+    var _a;
+    var _b, _c, _d;
+    var tricks = [];
+    var cellOf = [];
+    var prevPlayed = 0;
+    var team = null;
+    for (var _i = 0, steps_1 = steps; _i < steps_1.length; _i++) {
+        var step = steps_1[_i];
+        if (!("Play" in step)) {
+            cellOf.push(null);
+            continue;
+        }
+        if (team === null) {
+            team = step.Play.landlords_team;
+        }
+        var trick = step.Play.trick;
+        var played = trick.played_cards;
+        if (played.length === 0 || played.length === prevPlayed) {
+            prevPlayed = played.length;
+            cellOf.push(null);
+            continue;
+        }
+        if (played.length === 1) {
+            tricks.push({ plays: [], winner: null, points: null, joined: [] });
+        }
+        var current = tricks[tricks.length - 1];
+        var p = played[played.length - 1];
+        var units = played.length === 1 && trick.trick_format !== undefined
+            ? ((_c = (_b = trick.trick_format) === null || _b === void 0 ? void 0 : _b.units) !== null && _c !== void 0 ? _c : [])
+            : [];
+        current.plays.push({
+            id: p.id,
+            cards: p.cards,
+            units: units.length > 1
+                ? units.map(function (u) {
+                    return "Repeated" in u
+                        ? Array(u.Repeated.count).fill(u.Repeated.card.card)
+                        : u.Tractor.members.flatMap(function (mm) {
+                            return Array(u.Tractor.count).fill(mm.card);
+                        });
+                })
+                : [],
+        });
+        current.winner = (_d = trick.current_winner) !== null && _d !== void 0 ? _d : null;
+        if (played.length === step.Play.propagated.players.length) {
+            current.points = played
+                .flatMap(function (x) { return x.cards; })
+                .reduce(function (sum, c) { var _a, _b; return sum + ((_b = (_a = cardLookup[c]) === null || _a === void 0 ? void 0 : _a.points) !== null && _b !== void 0 ? _b : 0); }, 0);
+        }
+        var nowTeam = step.Play.landlords_team;
+        if (team !== null) {
+            (_a = current.joined).push.apply(_a, nowTeam.filter(function (id) { return !team.includes(id); }));
+        }
+        team = nowTeam;
+        cellOf.push({ trick: tricks.length - 1, player: p.id });
+        prevPlayed = played.length;
+    }
+    return { tricks: tricks, cellOf: cellOf };
+};
+/// Everyone who played in the latest round, in the order they first played
+/// (seat order, starting from the first leader).
+var roundPlayers = function (messages) {
+    var start = -1;
+    messages.forEach(function (m, i) {
+        var _a;
+        if (((_a = m.data) === null || _a === void 0 ? void 0 : _a.variant.type) === ROUND_START) {
+            start = i;
+        }
+    });
+    var seen = [];
+    if (start < 0) {
+        return seen;
+    }
+    var _loop_1 = function (m) {
+        if (m.data !== undefined &&
+            m.data.variant.type === "PlayedCards" &&
+            !seen.some(function (p) { return p.id === m.data.actor; })) {
+            seen.push({ id: m.data.actor, name: m.data.actor_name });
+        }
+    };
+    for (var _i = 0, _a = messages.slice(start + 1); _i < _a.length; _i++) {
+        var m = _a[_i];
+        _loop_1(m);
+    }
+    return seen;
+};
+
+;// ./src/LiveTrickTable.tsx
+
+
+
+
+
+
+/// The current (or just finished) round of a Tractor room as a trick table,
+/// and whether the room shows one at all.
+var useLiveTable = function () {
+    var state = react.useContext(AppStateContext).state;
+    var gameState = state.gameState;
+    var messages = state.messages;
+    // Tractor rooms show the plays as a table instead of chat lines, unless
+    // the autocounter hides played cards.
+    var propagated = propagatedOf(gameState);
+    var inRound = gameState !== null &&
+        ("Draw" in gameState || "Exchange" in gameState || "Play" in gameState);
+    var showTable = propagated !== null &&
+        propagated.player_mode !== "DouDiZhu" &&
+        gameState !== null &&
+        !("Ddz" in gameState) &&
+        propagated.autocounter !== "Off" &&
+        propagated.hide_played_cards !== true;
+    var table = react.useMemo(function () {
+        var _a;
+        if (!showTable) {
+            return null;
+        }
+        // During a round its players are the room's; afterwards (the lobby may
+        // have changed) whoever played in it, in the order they first played.
+        var players = inRound
+            ? ((_a = propagated === null || propagated === void 0 ? void 0 : propagated.players) !== null && _a !== void 0 ? _a : [])
+            : roundPlayers(messages);
+        var t = tricksFromChat(messages, players.length);
+        return t === null ? null : { players: players, tricks: t };
+    }, [messages, showTable, inRound, propagated, gameState]);
+    var lastTeam = react.useRef([]);
+    if (gameState !== null && "Play" in gameState) {
+        lastTeam.current = gameState.Play.landlords_team;
+    }
+    else if (inRound) {
+        lastTeam.current = [];
+    }
+    return { showTable: showTable, table: table, team: lastTeam.current };
+};
+/// Where the live table is browsed to: an index into its plays in order,
+/// or null to follow the game.
+var CursorContext = react.createContext({ cursor: null, setCursor: function () { } });
+var flatten = function (tricks) {
+    return tricks.flatMap(function (t, ti) { return t.plays.map(function (p) { return ({ trick: ti, player: p.id }); }); });
+};
+/// Left / right step through the plays of the live round, as in a replay;
+/// right past the newest play goes back to the game (so do a new round
+/// and a takeback). The board shows the trick as it stood; hands stay live.
+/// Only while the round is being played: not between rounds.
+var TrickBrowseProvider = function (props) {
+    var state = react.useContext(AppStateContext).state;
+    var table = useLiveTable().table;
+    var _a = react.useState(null), cursor = _a[0], setCursor = _a[1];
+    var cells = react.useMemo(function () { return (table === null ? [] : flatten(table.tricks)); }, [table]);
+    var n = cells.length;
+    var gameState = state.gameState;
+    var playing = gameState !== null && "Play" in gameState;
+    react.useEffect(function () {
+        if (!playing) {
+            setCursor(null);
+        }
+    }, [playing]);
+    // A new round, or a play taken back: back to the game.
+    var prevN = react.useRef(n);
+    react.useEffect(function () {
+        if (n < prevN.current) {
+            setCursor(null);
+        }
+        prevN.current = n;
+    }, [n]);
+    var lastTrick = table === null || table === void 0 ? void 0 : table.tricks[table.tricks.length - 1];
+    // The live board shows the newest play unless its trick is complete.
+    var liveShowsLast = table !== null &&
+        lastTrick !== undefined &&
+        lastTrick.plays.length < table.players.length;
+    react.useEffect(function () {
+        var onKey = function (evt) {
+            var target = evt.target;
+            if (n === 0 ||
+                !playing ||
+                evt.altKey ||
+                evt.ctrlKey ||
+                evt.metaKey ||
+                (target !== null &&
+                    (target.tagName === "INPUT" ||
+                        target.tagName === "TEXTAREA" ||
+                        target.tagName === "SELECT" ||
+                        target.isContentEditable))) {
+                return;
+            }
+            if (evt.key === "ArrowLeft") {
+                evt.preventDefault();
+                setCursor(function (c) {
+                    return c === null
+                        ? Math.max(0, liveShowsLast ? n - 2 : n - 1)
+                        : Math.max(0, c - 1);
+                });
+            }
+            else if (evt.key === "ArrowRight") {
+                evt.preventDefault();
+                setCursor(function (c) { return (c === null || c >= n - 1 ? null : c + 1); });
+            }
+        };
+        window.addEventListener("keydown", onKey);
+        return function () { return window.removeEventListener("keydown", onKey); };
+    }, [n, liveShowsLast, playing]);
+    var trick = react.useMemo(function () {
+        if (cursor === null ||
+            table === null ||
+            cells[cursor] === undefined ||
+            gameState === null ||
+            !("Play" in gameState)) {
+            return null;
+        }
+        var cell = cells[cursor];
+        var t = table.tricks[cell.trick];
+        var shown = t.plays.slice(0, t.plays.findIndex(function (p) { return p.id === cell.player; }) + 1);
+        var complete = shown.length === table.players.length;
+        return {
+            played_cards: shown.map(function (p) { return ({
+                id: p.id,
+                cards: p.cards,
+                bad_throw_cards: [],
+            }); }),
+            player_queue: [],
+            current_winner: complete ? t.winner : null,
+            trump: gameState.Play.trump,
+        };
+    }, [cursor, cells, table, gameState]);
+    return (react.createElement(CursorContext.Provider, { value: { cursor: cursor, setCursor: setCursor } },
+        react.createElement(TrickBrowseContext.Provider, { value: { trick: trick } }, props.children)));
+};
+/// The table of the live room. It sits in the chat column, or under the
+/// game on touch screens (`tt-side` / `tt-inline`, see style.css).
+var LiveTrickTable = function (props) {
+    var _a = useLiveTable(), table = _a.table, team = _a.team;
+    var _b = react.useContext(CursorContext), cursor = _b.cursor, setCursor = _b.setCursor;
+    var state = react.useContext(AppStateContext).state;
+    var playing = state.gameState !== null && "Play" in state.gameState;
+    var cells = react.useMemo(function () { return (table === null ? [] : flatten(table.tricks)); }, [table]);
+    if (table === null || table.tricks.length === 0) {
+        return null;
+    }
+    return (react.createElement("div", { className: props.className },
+        react.createElement(src_TrickTable, { players: table.players, tricks: table.tricks, follow: cursor === null, team: team, current: cursor === null ? null : cells[cursor], onSelect: playing
+                ? function (c) {
+                    var i = cells.findIndex(function (x) { return x.trick === c.trick && x.player === c.player; });
+                    setCursor(i < 0 || i === cells.length - 1 ? null : i);
+                }
+                : undefined })));
+};
+/* harmony default export */ const src_LiveTrickTable = (LiveTrickTable);
+
 ;// ./src/Chat.tsx
+
 
 
 
@@ -7005,6 +8183,16 @@ var Chat = function (props) {
         ("Initialize" in gameState ||
             ("Ddz" in gameState && gameState.Ddz.game.round.stage === "Finished"));
     var finished = roundOver ? lastRound(props.messages) : null;
+    var showTable = useLiveTable().showTable;
+    var chatMessages = showTable
+        ? props.messages.filter(function (m) {
+            var _a;
+            var type = (_a = m.data) === null || _a === void 0 ? void 0 : _a.variant.type;
+            return (type !== "PlayedCards" &&
+                type !== "TookBackPlay" &&
+                type !== "TrickWon");
+        })
+        : props.messages;
     react.useEffect(function () {
         var _a;
         if (anchor.current !== null) {
@@ -7022,7 +8210,7 @@ var Chat = function (props) {
     var handleSubmit = function (message) { return send({ Message: message }); };
     return (react.createElement(react.Fragment, null, !settings.hideChatBox && (react.createElement("div", { className: "chat" },
         react.createElement("div", { className: "messages" },
-            visibleChat(props.messages, filter, settings.showBlockedNotice).map(function (item) {
+            visibleChat(chatMessages, filter, settings.showBlockedNotice).map(function (item) {
                 return "blocked" in item ? (react.createElement("p", { className: "message game-message", key: item.index },
                     react.createElement("span", null, "GAME: "),
                     item.blocked,
@@ -7032,7 +8220,8 @@ var Chat = function (props) {
             react.createElement("div", { className: "chat-anchor", ref: anchor })),
         finished !== null ? (react.createElement("div", { ref: exportRef, "aria-hidden": "true", style: { position: "fixed", left: "-10000px", width: "40em" } }, finished.map(function (m, i) { return (react.createElement(src_ChatMessage, { message: m, key: i })); }))) : null,
         finished !== null ? (react.createElement("button", { type: "button", className: "normal", onClick: function () { return exportRound(exportRef.current); } }, "Export round")) : null,
-        react.createElement(src_ChatInput, { onSubmit: handleSubmit })))));
+        react.createElement(src_ChatInput, { onSubmit: handleSubmit }),
+        react.createElement(src_LiveTrickTable, { className: "tt-side" })))));
 };
 /* harmony default export */ const src_Chat = (Chat);
 
@@ -7599,6 +8788,8 @@ var Play_spreadArray = (undefined && undefined.__spreadArray) || function (to, f
 
 
 
+
+
 var Play_contentStyle = {
     position: "absolute",
     top: "50%",
@@ -7609,6 +8800,8 @@ var Play = function (props) {
     var _a, _b;
     var send = react.useContext(WebsocketProvider_WebsocketContext).send;
     var settings = react.useContext(SettingsContext);
+    var watchChoice = react.useContext(WatchContext).choice;
+    var browsedTrick = react.useContext(TrickBrowseContext).trick;
     var _c = react.useState([]), selected = _c[0], setSelected = _c[1];
     // Every valid grouping of the selected cards (natural ones first) and the
     // one that will be played. A lead with one natural grouping is chosen
@@ -7860,7 +9053,8 @@ var Play = function (props) {
                 " ",
                 "have been removed from the deck")) : null,
             settings.showPointsAboveGame && (react.createElement(ProgressBarDisplay, { points: playPhase.points, penalties: playPhase.penalties, decks: playPhase.decks, trump: playPhase.trump, players: playPhase.propagated.players, landlordTeam: playPhase.landlords_team, landlord: playPhase.landlord, hideLandlordPoints: playPhase.propagated.hide_landlord_points, gameScoringParameters: playPhase.propagated.game_scoring_parameters, smallerTeamSize: smallerTeamSize })),
-            react.createElement(Trick, { trick: playPhase.trick, players: playPhase.propagated.players, landlord: playPhase.landlord, landlord_suffix: landlordSuffix, landlords_team: playPhase.landlords_team, next: nextPlayer, name: props.name, showTrickInPlayerOrder: props.showTrickInPlayerOrder }))),
+            react.createElement("div", { className: classnames_default()({ "trick-browsing": browsedTrick !== null }) },
+                react.createElement(Trick, { trick: browsedTrick !== null && browsedTrick !== void 0 ? browsedTrick : playPhase.trick, players: playPhase.propagated.players, landlord: playPhase.landlord, landlord_suffix: landlordSuffix, landlords_team: playPhase.landlords_team, next: browsedTrick !== null ? null : nextPlayer, name: props.name, showTrickInPlayerOrder: props.showTrickInPlayerOrder })))),
         seat && (react.createElement(react.Fragment, null,
             react.createElement(src_AutoPlayButton, { onSubmit: playCards, playDescription: chosen !== null && lastPlay === undefined
                     ? chosen.description
@@ -7909,7 +9103,7 @@ var Play = function (props) {
             react.createElement(src_Cards, { hands: playPhase.hands, playerId: currentPlayer.id, trump: playPhase.trump, selectedCards: selected, onSelect: function (newSelected) {
                     updateSelectionAndGrouping(newSelected, playPhase.trump, playPhase.propagated.tractor_requirements);
                 }, notifyEmpty: isCurrentPlayerTurn }))),
-        footer && react.createElement(src_Autocounter, { groups: playPhase.unseen }),
+        footer && !(isSpectator && watchChoice.hideCounter) && (react.createElement(src_Autocounter, { groups: playPhase.unseen })),
         footer &&
             playPhase.last_trick !== undefined &&
             playPhase.last_trick !== null &&
@@ -8472,6 +9666,7 @@ var Fan = function (props) { return (react.createElement("div", { className: "dd
 var DdzTable = function (props) {
     var _a, _b, _c, _d;
     var send = react.useContext(WebsocketProvider_WebsocketContext).send;
+    var watchChoice = react.useContext(WatchContext).choice;
     var engine = useEngine();
     var _e = react.useState([]), selected = _e[0], setSelected = _e[1];
     var _f = react.useState(false), canPlay = _f[0], setCanPlay = _f[1];
@@ -8650,7 +9845,7 @@ var DdzTable = function (props) {
                 round.turn !== mySeat ? (react.createElement(src_BeepButton, null)) : null)) : null,
         mySeat >= 0 && round.stage !== "Finished" ? (react.createElement(ddz_DdzHand, { cards: hand, selected: selected, onSelect: setSelected })) : null,
         react.createElement(src_WatchHand, { gameState: { Ddz: props.state } }),
-        react.createElement(src_Autocounter, { groups: props.state.unseen })));
+        mySeat < 0 && watchChoice.hideCounter ? null : (react.createElement(src_Autocounter, { groups: props.state.unseen }))));
 };
 /* harmony default export */ const ddz_DdzTable = (DdzTable);
 
@@ -8691,6 +9886,7 @@ var Game_generator = (undefined && undefined.__generator) || function (thisArg, 
         if (op[0] & 5) throw op[1]; return { value: op[0] ? op[1] : void 0, done: true };
     }
 };
+
 
 
 
@@ -8816,19 +10012,21 @@ var Game = function (props) {
         react.createElement(src_MatchSummaryModal, null),
         state.confetti !== null ? (react.createElement(react.Suspense, { fallback: null },
             react.createElement(Confetti, { confetti: state.confetti, clearConfetti: function () { return updateState({ confetti: null }); } }))) : null,
-        react.createElement(WatchProvider, null,
-            react.createElement("div", { className: "game" },
-                react.createElement("div", { className: "leave-block" },
-                    react.createElement("a", { href: window.location.pathname, onClick: function (evt) {
-                            evt.preventDefault();
-                            leaveRoom();
-                        }, title: "Leave this room and go back to the lobby" }, "Leave room")),
-                "Initialize" in gameState ? null : (react.createElement(src_ResetButton, { state: gameState, name: seatNames[0], names: seatNames })),
-                react.createElement(src_RatedBanner, null),
-                react.createElement(ClockBar, { gameState: gameState }),
-                phase,
-                state.settings.showDebugInfo ? react.createElement(src_DebugInfo, null) : null)),
-        react.createElement(src_Chat, { messages: state.messages }),
+        react.createElement(TrickBrowseProvider, null,
+            react.createElement(WatchProvider, null,
+                react.createElement("div", { className: "game" },
+                    react.createElement("div", { className: "leave-block" },
+                        react.createElement("a", { href: window.location.pathname, onClick: function (evt) {
+                                evt.preventDefault();
+                                leaveRoom();
+                            }, title: "Leave this room and go back to the lobby" }, "Leave room")),
+                    "Initialize" in gameState ? null : (react.createElement(src_ResetButton, { state: gameState, name: seatNames[0], names: seatNames })),
+                    react.createElement(src_RatedBanner, null),
+                    react.createElement(ClockBar, { gameState: gameState }),
+                    phase,
+                    react.createElement(src_LiveTrickTable, { className: "tt-inline" }),
+                    state.settings.showDebugInfo ? react.createElement(src_DebugInfo, null) : null)),
+            react.createElement(src_Chat, { messages: state.messages })),
         react.createElement("hr", null),
         react.createElement(src_Credits, null),
         react.createElement(src_TitleHandler, { playerName: state.name })));
@@ -9147,7 +10345,285 @@ var Matches = function (props) {
 };
 /* harmony default export */ const src_Matches = (Matches);
 
+;// ./src/Replay.tsx
+var Replay_assign = (undefined && undefined.__assign) || function () {
+    Replay_assign = Object.assign || function(t) {
+        for (var s, i = 1, n = arguments.length; i < n; i++) {
+            s = arguments[i];
+            for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p))
+                t[p] = s[p];
+        }
+        return t;
+    };
+    return Replay_assign.apply(this, arguments);
+};
+var Replay_awaiter = (undefined && undefined.__awaiter) || function (thisArg, _arguments, P, generator) {
+    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
+    return new (P || (P = Promise))(function (resolve, reject) {
+        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
+        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
+        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
+        step((generator = generator.apply(thisArg, _arguments || [])).next());
+    });
+};
+var Replay_generator = (undefined && undefined.__generator) || function (thisArg, body) {
+    var _ = { label: 0, sent: function() { if (t[0] & 1) throw t[1]; return t[1]; }, trys: [], ops: [] }, f, y, t, g = Object.create((typeof Iterator === "function" ? Iterator : Object).prototype);
+    return g.next = verb(0), g["throw"] = verb(1), g["return"] = verb(2), typeof Symbol === "function" && (g[Symbol.iterator] = function() { return this; }), g;
+    function verb(n) { return function (v) { return step([n, v]); }; }
+    function step(op) {
+        if (f) throw new TypeError("Generator is already executing.");
+        while (g && (g = 0, op[0] && (_ = 0)), _) try {
+            if (f = 1, y && (t = op[0] & 2 ? y["return"] : op[0] ? y["throw"] || ((t = y["return"]) && t.call(y), 0) : y.next) && !(t = t.call(y, op[1])).done) return t;
+            if (y = 0, t) op = [op[0] & 2, t.value];
+            switch (op[0]) {
+                case 0: case 1: t = op; break;
+                case 4: _.label++; return { value: op[1], done: false };
+                case 5: _.label++; y = op[1]; op = [0]; continue;
+                case 7: op = _.ops.pop(); _.trys.pop(); continue;
+                default:
+                    if (!(t = _.trys, t = t.length > 0 && t[t.length - 1]) && (op[0] === 6 || op[0] === 2)) { _ = 0; continue; }
+                    if (op[0] === 3 && (!t || (op[1] > t[0] && op[1] < t[3]))) { _.label = op[1]; break; }
+                    if (op[0] === 6 && _.label < t[1]) { _.label = t[1]; t = op; break; }
+                    if (t && _.label < t[2]) { _.label = t[2]; _.ops.push(op); break; }
+                    if (t[2]) _.ops.pop();
+                    _.trys.pop(); continue;
+            }
+            op = body.call(thisArg, _);
+        } catch (e) { op = [6, e]; y = 0; } finally { f = t = 0; }
+        if (op[0] & 5) throw op[1]; return { value: op[0] ? op[1] : void 0, done: true };
+    }
+};
+var Replay_spreadArray = (undefined && undefined.__spreadArray) || function (to, from, pack) {
+    if (pack || arguments.length === 2) for (var i = 0, l = from.length, ar; i < l; i++) {
+        if (ar || !(i in from)) {
+            if (!ar) ar = Array.prototype.slice.call(from, 0, i);
+            ar[i] = from[i];
+        }
+    }
+    return to.concat(ar || Array.prototype.slice.call(from));
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/// The round as the chat used to show it ("GAME: alice played ..."): the
+/// bids, then every play and who won each trick, for "Export round
+/// (legacy)".
+var legacyLines = function (bids, players, tricks) {
+    var name = function (id) { var _a, _b; return (_b = (_a = players.find(function (p) { return p.id === id; })) === null || _a === void 0 ? void 0 : _a.name) !== null && _b !== void 0 ? _b : "?"; };
+    var line = function (actor, variant, text) {
+        if (text === void 0) { text = ""; }
+        return ({
+            from: "GAME",
+            message: text,
+            from_game: true,
+            data: { actor: actor, actor_name: name(actor), variant: variant },
+        });
+    };
+    var out = bids.map(function (b) {
+        return line(b.id, { type: "MadeBid", card: b.card, count: b.count });
+    });
+    tricks.forEach(function (t) {
+        var _a;
+        t.plays.forEach(function (p) {
+            return out.push(line(p.id, {
+                type: "PlayedCards",
+                cards: p.cards,
+                units: p.units,
+            }));
+        });
+        if (t.winner !== null && t.plays.length === players.length) {
+            var pts = (_a = t.points) !== null && _a !== void 0 ? _a : 0;
+            out.push(line(t.winner, { type: "TrickWon", winner: t.winner, points: pts }, pts === 0
+                ? "".concat(name(t.winner), " wins the trick, but gets no points :(")
+                : "".concat(name(t.winner), " wins the trick and gets ").concat(pts, " points")));
+        }
+    });
+    return out;
+};
+/// `#replay/<id>`: a saved round, every hand face up. Step through it with
+/// the arrow keys (up / down or Home / End for the start and the end), the
+/// buttons, or by clicking a play in the table.
+var Replay = function (props) {
+    var _a;
+    var _b, _c, _d, _e, _f;
+    var state = react.useContext(AppStateContext).state;
+    var _g = react.useState(null), file = _g[0], setFile = _g[1];
+    var _h = react.useState(null), error = _h[0], setError = _h[1];
+    var _j = react.useState(0), step = _j[0], setStep = _j[1];
+    /// Whose hands to show, as in the spectators' Watch picker: "" for
+    /// nobody, "all", or a player id (both seats of that user in 1v1).
+    var _k = react.useState("all"), watch = _k[0], setWatch = _k[1];
+    var exportRef = react.useRef(null);
+    react.useEffect(function () {
+        var cancelled = false;
+        setFile(null);
+        setError(null);
+        fetch((0,api/* apiUrl */.y0)("/api/replays/".concat(encodeURIComponent(props.id))))
+            .then(function (r) { return Replay_awaiter(void 0, void 0, void 0, function () {
+            return Replay_generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0:
+                        if (!r.ok) {
+                            throw new Error(r.status === 404 ? "No such replay." : r.statusText);
+                        }
+                        return [4 /*yield*/, r.json()];
+                    case 1: return [2 /*return*/, (_a.sent())];
+                }
+            });
+        }); })
+            .then(function (f) {
+            if (!cancelled) {
+                setFile(f);
+                setStep(0);
+            }
+        })
+            .catch(function (e) {
+            if (!cancelled) {
+                setError(e.message);
+            }
+        });
+        return function () {
+            cancelled = true;
+        };
+    }, [props.id]);
+    var last = file === null ? 0 : file.steps.length - 1;
+    var go = react.useCallback(function (to) { return setStep(Math.max(0, Math.min(last, to))); }, [last]);
+    react.useEffect(function () {
+        var onKey = function (evt) {
+            var target = evt.target;
+            if (target !== null &&
+                (target.tagName === "INPUT" ||
+                    target.tagName === "TEXTAREA" ||
+                    target.tagName === "SELECT")) {
+                return;
+            }
+            var moves = {
+                ArrowLeft: function (s) { return s - 1; },
+                ArrowRight: function (s) { return s + 1; },
+                ArrowUp: function () { return 0; },
+                Home: function () { return 0; },
+                ArrowDown: function () { return last; },
+                End: function () { return last; },
+            };
+            var move = moves[evt.key];
+            if (move !== undefined) {
+                evt.preventDefault();
+                setStep(function (s) { return Math.max(0, Math.min(last, move(s))); });
+            }
+        };
+        window.addEventListener("keydown", onKey);
+        return function () { return window.removeEventListener("keydown", onKey); };
+    }, [last]);
+    var table = react.useMemo(function () { return (file === null ? null : tricksFromSteps(file.steps)); }, [file]);
+    if (error !== null) {
+        return react.createElement("p", { className: "replay-error" }, error);
+    }
+    if (file === null || table === null) {
+        return react.createElement("p", null, "Loading\u2026");
+    }
+    var current = file.steps[step];
+    if (current === undefined || !("Play" in current)) {
+        return react.createElement("p", { className: "replay-error" }, "This replay cannot be shown.");
+    }
+    // On the last play of a trick, credit its points to the winner already:
+    // the server only counts them once the trick is collected.
+    var raw = current.Play;
+    var winner = raw.trick.current_winner;
+    var playPhase = raw.trick.played_cards.length === raw.propagated.players.length &&
+        winner !== undefined &&
+        winner !== null
+        ? Replay_assign(Replay_assign({}, raw), { points: Replay_assign(Replay_assign({}, raw.points), (_a = {}, _a[winner] = Replay_spreadArray(Replay_spreadArray([], ((_b = raw.points[winner]) !== null && _b !== void 0 ? _b : []), true), raw.trick.played_cards
+                .flatMap(function (pc) { return pc.cards; })
+                .filter(function (c) { var _a, _b; return ((_b = (_a = cardLookup[c]) === null || _a === void 0 ? void 0 : _a.points) !== null && _b !== void 0 ? _b : 0) > 0; }), true), _a)) }) : raw;
+    // The tricks played up to this step, the current one cut at this play.
+    var cell = (_c = table.cellOf[step]) !== null && _c !== void 0 ? _c : null;
+    var shownCell = (_d = cell !== null && cell !== void 0 ? cell : table.cellOf
+        .slice(0, step + 1)
+        .reverse()
+        .find(function (c) { return c !== null; })) !== null && _d !== void 0 ? _d : null;
+    var played = table.cellOf.slice(1, step + 1).filter(function (c) { return c !== null; });
+    var tricks = table.tricks
+        .map(function (t, ti) { return (Replay_assign(Replay_assign({}, t), { plays: t.plays.filter(function (p) {
+            return played.some(function (c) { return c.trick === ti && c.player === p.id; });
+        }) })); })
+        .filter(function (t) { return t.plays.length > 0; });
+    var cellStep = function (trick, player) {
+        return table.cellOf.findIndex(function (c) { return c !== null && c.trick === trick && c.player === player; });
+    };
+    var players = playPhase.propagated.players;
+    var oneVsOne = playPhase.propagated.player_mode === "OneVsOne";
+    var choices = oneVsOne
+        ? players.filter(function (p) { return ownerOf(p.name) === p.name; })
+        : players;
+    var watchedName = (_e = players.find(function (p) { return String(p.id) === watch; })) === null || _e === void 0 ? void 0 : _e.name;
+    var watched = watch === ""
+        ? []
+        : watch === "all"
+            ? players
+            : players.filter(function (p) {
+                return oneVsOne
+                    ? watchedName !== undefined &&
+                        ownerOf(p.name) === ownerOf(watchedName)
+                    : String(p.id) === watch;
+            });
+    return (react.createElement(WebsocketProvider_WebsocketContext.Provider, { value: { send: function () { } } },
+        react.createElement("div", { className: classnames_default()("replay", state.settings.fourColor ? "four-color" : null, state.settings.showCardLabels ? "always-show-labels" : null) },
+            react.createElement("div", { className: "game" },
+                react.createElement("div", { className: "leave-block" },
+                    react.createElement("a", { href: window.location.pathname }, "Lobby")),
+                react.createElement(src_Play, { playPhase: playPhase, name: "", showLastTrick: false, unsetAutoPlayWhenWinnerChanges: false, showTrickInPlayerOrder: state.settings.showTrickInPlayerOrder, beepOnTurn: false, part: "board" }),
+                react.createElement("div", { className: "watch-hand" },
+                    react.createElement("label", null,
+                        "Watch:",
+                        " ",
+                        react.createElement("select", { value: watch, onChange: function (evt) {
+                                setWatch(evt.target.value);
+                                // Keep the arrow keys for stepping through the replay.
+                                evt.target.blur();
+                            } },
+                            react.createElement("option", { value: "" }, "nobody"),
+                            react.createElement("option", { value: "all" }, "everyone"),
+                            choices.map(function (p) { return (react.createElement("option", { key: p.id, value: String(p.id) }, p.name)); }))),
+                    watched.map(function (p) { return (react.createElement("div", { className: "watch-hand-cards", key: p.id },
+                        watch !== "all" && !oneVsOne ? null : react.createElement("div", null, p.name),
+                        react.createElement(src_Cards, { hands: playPhase.hands, playerId: p.id, trump: playPhase.trump }))); })),
+                react.createElement(src_Play, { playPhase: playPhase, name: "", showLastTrick: true, unsetAutoPlayWhenWinnerChanges: false, showTrickInPlayerOrder: state.settings.showTrickInPlayerOrder, beepOnTurn: false, part: "footer" })),
+            react.createElement("div", { className: "chat replay-moves" },
+                file.bids !== undefined && file.bids.length > 0 ? (react.createElement("p", { className: "replay-bids" },
+                    "Bids:",
+                    " ",
+                    file.bids.map(function (b, i) {
+                        var _a, _b;
+                        return (react.createElement("span", { key: i },
+                            i > 0 ? ", " : null, (_b = (_a = players.find(function (p) { return p.id === b.id; })) === null || _a === void 0 ? void 0 : _a.name) !== null && _b !== void 0 ? _b : "?",
+                            " ",
+                            Array.from({ length: b.count }, function (_, j) { return (react.createElement(src_InlineCard, { card: b.card, key: j })); })));
+                    }))) : null,
+                react.createElement(src_TrickTable, { players: players, tricks: tricks, current: shownCell, team: playPhase.landlords_team, onSelect: function (c) { return go(cellStep(c.trick, c.player)); } }),
+                react.createElement("div", { className: "replay-nav" },
+                    react.createElement("button", { className: "normal", onClick: function () { return go(0); }, title: "Start" }, "\u00AB"),
+                    react.createElement("button", { className: "normal", onClick: function () { return go(step - 1); }, title: "Previous" }, "\u2039"),
+                    react.createElement("button", { className: "normal", onClick: function () { return go(step + 1); }, title: "Next" }, "\u203A"),
+                    react.createElement("button", { className: "normal", onClick: function () { return go(last); }, title: "End" }, "\u00BB")),
+                react.createElement(react.Fragment, null,
+                    react.createElement("div", { ref: exportRef, "aria-hidden": "true", style: { position: "fixed", left: "-10000px", width: "40em" } }, legacyLines((_f = file.bids) !== null && _f !== void 0 ? _f : [], players, table.tricks).map(function (m, i) { return (react.createElement(src_ChatMessage, { message: m, key: i })); })),
+                    react.createElement("button", { type: "button", className: "normal", onClick: function () { return exportRound(exportRef.current); } }, "Export round (legacy)"))))));
+};
+/* harmony default export */ const src_Replay = (Replay);
+
 ;// ./src/Root.tsx
+
 
 
 
@@ -9183,6 +10659,13 @@ var matchesRouteUser = function (hash) {
         return null;
     }
     return decodeURIComponent(trimmed.slice("matches/".length)).trim();
+};
+/// The id of the `#replay/<id>` route, or null for every other hash.
+var replayRouteId = function (hash) {
+    var trimmed = hash.startsWith("#") ? hash.slice(1) : hash;
+    return trimmed.startsWith("replay/")
+        ? decodeURIComponent(trimmed.slice("replay/".length)).trim()
+        : null;
 };
 /// `window.location.hash`, kept up to date as the user follows in-page
 /// links (`#user/<name>`, "back to the lobby") and uses the back button.
@@ -9228,6 +10711,15 @@ var Root = function () {
         };
     }, [state.settings.darkMode]);
     var headerMessages = showHeaderMessages ? (react.createElement("div", { className: "header-message", onClick: function () { return setShowHeaderMessages(false); } }, state.headerMessages.map(function (msg, idx) { return (react.createElement("p", { key: idx }, msg)); }))) : null;
+    var replayId = replayRouteId(hash);
+    if (replayId !== null) {
+        return (react.createElement("div", null,
+            headerMessages,
+            react.createElement(src_Replay, { id: replayId }),
+            react.createElement("hr", null),
+            react.createElement(src_Credits, null),
+            react.createElement(src_TitleHandler, { playerName: state.name })));
+    }
     if (isLeaderboardRoute(hash)) {
         return (react.createElement("div", null,
             headerMessages,
@@ -9376,725 +10868,6 @@ var bootstrap = function () {
                                 react.createElement(src_Root, null)))))))));
 };
 bootstrap();
-
-
-/***/ }),
-
-/***/ 671:
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   EngineContext: () => (/* binding */ EngineContext),
-/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
-/* harmony export */ });
-/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(6540);
-/* harmony import */ var _api__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(4300);
-/* harmony import */ var _WasmContext__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(3701);
-/* harmony import */ var _detectWasm__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(6649);
-/* harmony import */ var _util_cachePrefill__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(2895);
-var __assign = (undefined && undefined.__assign) || function () {
-    __assign = Object.assign || function(t) {
-        for (var s, i = 1, n = arguments.length; i < n; i++) {
-            s = arguments[i];
-            for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p))
-                t[p] = s[p];
-        }
-        return t;
-    };
-    return __assign.apply(this, arguments);
-};
-var __awaiter = (undefined && undefined.__awaiter) || function (thisArg, _arguments, P, generator) {
-    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
-};
-var __generator = (undefined && undefined.__generator) || function (thisArg, body) {
-    var _ = { label: 0, sent: function() { if (t[0] & 1) throw t[1]; return t[1]; }, trys: [], ops: [] }, f, y, t, g = Object.create((typeof Iterator === "function" ? Iterator : Object).prototype);
-    return g.next = verb(0), g["throw"] = verb(1), g["return"] = verb(2), typeof Symbol === "function" && (g[Symbol.iterator] = function() { return this; }), g;
-    function verb(n) { return function (v) { return step([n, v]); }; }
-    function step(op) {
-        if (f) throw new TypeError("Generator is already executing.");
-        while (g && (g = 0, op[0] && (_ = 0)), _) try {
-            if (f = 1, y && (t = op[0] & 2 ? y["return"] : op[0] ? y["throw"] || ((t = y["return"]) && t.call(y), 0) : y.next) && !(t = t.call(y, op[1])).done) return t;
-            if (y = 0, t) op = [op[0] & 2, t.value];
-            switch (op[0]) {
-                case 0: case 1: t = op; break;
-                case 4: _.label++; return { value: op[1], done: false };
-                case 5: _.label++; y = op[1]; op = [0]; continue;
-                case 7: op = _.ops.pop(); _.trys.pop(); continue;
-                default:
-                    if (!(t = _.trys, t = t.length > 0 && t[t.length - 1]) && (op[0] === 6 || op[0] === 2)) { _ = 0; continue; }
-                    if (op[0] === 3 && (!t || (op[1] > t[0] && op[1] < t[3]))) { _.label = op[1]; break; }
-                    if (op[0] === 6 && _.label < t[1]) { _.label = t[1]; t = op; break; }
-                    if (t && _.label < t[2]) { _.label = t[2]; _.ops.push(op); break; }
-                    if (t[2]) _.ops.pop();
-                    _.trys.pop(); continue;
-            }
-            op = body.call(thisArg, _);
-        } catch (e) { op = [6, e]; y = 0; } finally { f = t = 0; }
-        if (op[0] & 5) throw op[1]; return { value: op[0] ? op[1] : void 0, done: true };
-    }
-};
-var __rest = (undefined && undefined.__rest) || function (s, e) {
-    var t = {};
-    for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
-        t[p] = s[p];
-    if (s != null && typeof Object.getOwnPropertySymbols === "function")
-        for (var i = 0, p = Object.getOwnPropertySymbols(s); i < p.length; i++) {
-            if (e.indexOf(p[i]) < 0 && Object.prototype.propertyIsEnumerable.call(s, p[i]))
-                t[p[i]] = s[p[i]];
-        }
-    return t;
-};
-var __spreadArray = (undefined && undefined.__spreadArray) || function (to, from, pack) {
-    if (pack || arguments.length === 2) for (var i = 0, l = from.length, ar; i < l; i++) {
-        if (ar || !(i in from)) {
-            if (!ar) ar = Array.prototype.slice.call(from, 0, i);
-            ar[i] = from[i];
-        }
-    }
-    return to.concat(ar || Array.prototype.slice.call(from));
-};
-
-
-
-
-
-// Helper to make RPC calls to the server
-function callRpc(request) {
-    return __awaiter(this, void 0, void 0, function () {
-        var bodyString, rpcUrl, response, errorText, responseText, result, type, responseData;
-        return __generator(this, function (_a) {
-            switch (_a.label) {
-                case 0:
-                    bodyString = JSON.stringify(request);
-                    rpcUrl = (0,_api__WEBPACK_IMPORTED_MODULE_1__/* .apiUrl */ .y0)("/api/rpc");
-                    return [4 /*yield*/, fetch(rpcUrl, {
-                            method: "POST",
-                            headers: {
-                                "Content-Type": "application/json",
-                            },
-                            body: bodyString,
-                        })];
-                case 1:
-                    response = _a.sent();
-                    if (!!response.ok) return [3 /*break*/, 3];
-                    return [4 /*yield*/, response.text()];
-                case 2:
-                    errorText = _a.sent();
-                    console.error("RPC call failed with status ".concat(response.status, ":"), errorText);
-                    console.error("Failed request was:", bodyString);
-                    throw new Error("RPC call failed: ".concat(response.statusText));
-                case 3: return [4 /*yield*/, response.text()];
-                case 4:
-                    responseText = _a.sent();
-                    try {
-                        result = JSON.parse(responseText);
-                    }
-                    catch (_b) {
-                        console.error("Failed to parse JSON response:", responseText);
-                        throw new Error("Invalid JSON response from server: ".concat(responseText.substring(0, 100)));
-                    }
-                    // Check if it's an error response
-                    if (result.type === "Error") {
-                        throw new Error(result.Error || "Unknown error");
-                    }
-                    // Since the response uses serde tag="type", the structure is { type: "ResponseType", ...data }
-                    // We need to return the whole result minus the type field for most responses
-                    // or extract based on the actual response structure
-                    if (!result.type) {
-                        console.error("Invalid RPC response - missing type field:", result);
-                        throw new Error("Invalid RPC response structure");
-                    }
-                    type = result.type, responseData = __rest(result, ["type"]);
-                    // Some responses might be wrapped, others might have the data directly
-                    // BatchGetCardInfo should have results directly in responseData
-                    return [2 /*return*/, responseData];
-            }
-        });
-    });
-}
-// Create async versions of each function that can fallback to RPC
-var createAsyncFunctions = function (useWasm, wasmModule) {
-    if (useWasm && wasmModule) {
-        // WASM is available and loaded, use synchronous WASM functions wrapped in promises
-        return {
-            findViablePlays: function (trump_1, tractorRequirements_1, cards_1) {
-                var args_1 = [];
-                for (var _i = 3; _i < arguments.length; _i++) {
-                    args_1[_i - 3] = arguments[_i];
-                }
-                return __awaiter(void 0, __spreadArray([trump_1, tractorRequirements_1, cards_1], args_1, true), void 0, function (trump, tractorRequirements, cards, allGroupings) {
-                    if (allGroupings === void 0) { allGroupings = false; }
-                    return __generator(this, function (_a) {
-                        return [2 /*return*/, wasmModule.find_viable_plays({
-                                trump: trump,
-                                cards: cards,
-                                tractor_requirements: tractorRequirements,
-                                all_groupings: allGroupings,
-                            }).results];
-                    });
-                });
-            },
-            findValidBids: function (req) { return __awaiter(void 0, void 0, void 0, function () {
-                return __generator(this, function (_a) {
-                    return [2 /*return*/, wasmModule.find_valid_bids(req).results];
-                });
-            }); },
-            sortAndGroupCards: function (req) { return __awaiter(void 0, void 0, void 0, function () {
-                return __generator(this, function (_a) {
-                    return [2 /*return*/, wasmModule.sort_and_group_cards(req).results];
-                });
-            }); },
-            decomposeTrickFormat: function (req) { return __awaiter(void 0, void 0, void 0, function () {
-                return __generator(this, function (_a) {
-                    return [2 /*return*/, wasmModule.decompose_trick_format(req).results];
-                });
-            }); },
-            canPlayCards: function (req) { return __awaiter(void 0, void 0, void 0, function () {
-                return __generator(this, function (_a) {
-                    return [2 /*return*/, wasmModule.can_play_cards(req).playable];
-                });
-            }); },
-            explainScoring: function (req) { return __awaiter(void 0, void 0, void 0, function () {
-                return __generator(this, function (_a) {
-                    return [2 /*return*/, wasmModule.explain_scoring(req)];
-                });
-            }); },
-            nextThresholdReachable: function (req) { return __awaiter(void 0, void 0, void 0, function () {
-                var response;
-                return __generator(this, function (_a) {
-                    response = wasmModule.next_threshold_reachable(req);
-                    return [2 /*return*/, response.reachable];
-                });
-            }); },
-            computeScore: function (req) { return __awaiter(void 0, void 0, void 0, function () {
-                return __generator(this, function (_a) {
-                    return [2 /*return*/, wasmModule.compute_score(req)];
-                });
-            }); },
-            computeDeckLen: function (decks) { return __awaiter(void 0, void 0, void 0, function () {
-                return __generator(this, function (_a) {
-                    return [2 /*return*/, wasmModule.compute_deck_len({ decks: decks })];
-                });
-            }); },
-            batchGetCardInfo: function (req) { return __awaiter(void 0, void 0, void 0, function () {
-                var results;
-                return __generator(this, function (_a) {
-                    results = req.requests.map(function (r) { return wasmModule.get_card_info(r); });
-                    return [2 /*return*/, { results: results }];
-                });
-            }); },
-            ddzPlays: function (req) { return __awaiter(void 0, void 0, void 0, function () {
-                return __generator(this, function (_a) {
-                    return [2 /*return*/, wasmModule.ddz_plays(req)];
-                });
-            }); },
-            suggestPlay: function (req) { return __awaiter(void 0, void 0, void 0, function () {
-                return __generator(this, function (_a) {
-                    return [2 /*return*/, wasmModule.suggest_play(req)];
-                });
-            }); },
-        };
-    }
-    else {
-        // WASM not available, use RPC calls
-        return {
-            findViablePlays: function (trump_1, tractorRequirements_1, cards_1) {
-                var args_1 = [];
-                for (var _i = 3; _i < arguments.length; _i++) {
-                    args_1[_i - 3] = arguments[_i];
-                }
-                return __awaiter(void 0, __spreadArray([trump_1, tractorRequirements_1, cards_1], args_1, true), void 0, function (trump, tractorRequirements, cards, allGroupings) {
-                    var response;
-                    if (allGroupings === void 0) { allGroupings = false; }
-                    return __generator(this, function (_a) {
-                        switch (_a.label) {
-                            case 0: return [4 /*yield*/, callRpc({
-                                    type: "FindViablePlays",
-                                    trump: trump,
-                                    tractor_requirements: tractorRequirements,
-                                    cards: cards,
-                                    all_groupings: allGroupings,
-                                })];
-                            case 1:
-                                response = _a.sent();
-                                return [2 /*return*/, response.results];
-                        }
-                    });
-                });
-            },
-            findValidBids: function (req) { return __awaiter(void 0, void 0, void 0, function () {
-                var response;
-                return __generator(this, function (_a) {
-                    switch (_a.label) {
-                        case 0: return [4 /*yield*/, callRpc(__assign({ type: "FindValidBids" }, req))];
-                        case 1:
-                            response = _a.sent();
-                            return [2 /*return*/, response.results];
-                    }
-                });
-            }); },
-            sortAndGroupCards: function (req) { return __awaiter(void 0, void 0, void 0, function () {
-                var response;
-                return __generator(this, function (_a) {
-                    switch (_a.label) {
-                        case 0: return [4 /*yield*/, callRpc(__assign({ type: "SortAndGroupCards" }, req))];
-                        case 1:
-                            response = _a.sent();
-                            return [2 /*return*/, response.results];
-                    }
-                });
-            }); },
-            decomposeTrickFormat: function (req) { return __awaiter(void 0, void 0, void 0, function () {
-                var response;
-                return __generator(this, function (_a) {
-                    switch (_a.label) {
-                        case 0: return [4 /*yield*/, callRpc(__assign({ type: "DecomposeTrickFormat" }, req))];
-                        case 1:
-                            response = _a.sent();
-                            return [2 /*return*/, response.results];
-                    }
-                });
-            }); },
-            canPlayCards: function (req) { return __awaiter(void 0, void 0, void 0, function () {
-                var response;
-                return __generator(this, function (_a) {
-                    switch (_a.label) {
-                        case 0: return [4 /*yield*/, callRpc(__assign({ type: "CanPlayCards" }, req))];
-                        case 1:
-                            response = _a.sent();
-                            return [2 /*return*/, response.playable];
-                    }
-                });
-            }); },
-            explainScoring: function (req) { return __awaiter(void 0, void 0, void 0, function () {
-                return __generator(this, function (_a) {
-                    switch (_a.label) {
-                        case 0: return [4 /*yield*/, callRpc(__assign({ type: "ExplainScoring" }, req))];
-                        case 1: return [2 /*return*/, _a.sent()];
-                    }
-                });
-            }); },
-            nextThresholdReachable: function (req) { return __awaiter(void 0, void 0, void 0, function () {
-                var response;
-                return __generator(this, function (_a) {
-                    switch (_a.label) {
-                        case 0: return [4 /*yield*/, callRpc(__assign({ type: "NextThresholdReachable" }, req))];
-                        case 1:
-                            response = _a.sent();
-                            return [2 /*return*/, response.reachable];
-                    }
-                });
-            }); },
-            computeScore: function (req) { return __awaiter(void 0, void 0, void 0, function () {
-                return __generator(this, function (_a) {
-                    switch (_a.label) {
-                        case 0: return [4 /*yield*/, callRpc(__assign({ type: "ComputeScore" }, req))];
-                        case 1: return [2 /*return*/, _a.sent()];
-                    }
-                });
-            }); },
-            computeDeckLen: function (decks) { return __awaiter(void 0, void 0, void 0, function () {
-                var response;
-                return __generator(this, function (_a) {
-                    switch (_a.label) {
-                        case 0: return [4 /*yield*/, callRpc({
-                                type: "ComputeDeckLen",
-                                decks: decks,
-                            })];
-                        case 1:
-                            response = _a.sent();
-                            return [2 /*return*/, response.length];
-                    }
-                });
-            }); },
-            batchGetCardInfo: function (req) { return __awaiter(void 0, void 0, void 0, function () {
-                var response;
-                return __generator(this, function (_a) {
-                    switch (_a.label) {
-                        case 0: return [4 /*yield*/, callRpc(__assign({ type: "BatchGetCardInfo" }, req))];
-                        case 1:
-                            response = _a.sent();
-                            return [2 /*return*/, response];
-                    }
-                });
-            }); },
-            ddzPlays: function (req) { return __awaiter(void 0, void 0, void 0, function () {
-                return __generator(this, function (_a) {
-                    switch (_a.label) {
-                        case 0: return [4 /*yield*/, callRpc(__assign({ type: "DdzPlays" }, req))];
-                        case 1: return [2 /*return*/, _a.sent()];
-                    }
-                });
-            }); },
-            suggestPlay: function (req) { return __awaiter(void 0, void 0, void 0, function () {
-                return __generator(this, function (_a) {
-                    switch (_a.label) {
-                        case 0: return [4 /*yield*/, callRpc(__assign({ type: "SuggestPlay" }, req))];
-                        case 1: return [2 /*return*/, _a.sent()];
-                    }
-                });
-            }); },
-        };
-    }
-};
-var EngineContext = react__WEBPACK_IMPORTED_MODULE_0__.createContext(null);
-var WasmOrRpcProvider = function (props) {
-    var useWasm = (0,_detectWasm__WEBPACK_IMPORTED_MODULE_4__/* .isWasmAvailable */ .u)();
-    var _a = react__WEBPACK_IMPORTED_MODULE_0__.useState(null), wasmModule = _a[0], setWasmModule = _a[1];
-    var _b = react__WEBPACK_IMPORTED_MODULE_0__.useState(useWasm), isLoading = _b[0], setIsLoading = _b[1];
-    // Load WASM module dynamically if available
-    react__WEBPACK_IMPORTED_MODULE_0__.useEffect(function () {
-        if (useWasm) {
-            // Load WASM module dynamically
-            __webpack_require__.e(/* import() */ 411).then(__webpack_require__.bind(__webpack_require__, 3411))
-                .then(function (module) {
-                setWasmModule(module);
-                // Set module on window for debugging
-                window.shengji = module;
-                // WASM module loaded successfully
-                setIsLoading(false);
-            })
-                .catch(function (error) {
-                console.error("Failed to load WASM module:", error);
-                setIsLoading(false);
-            });
-        }
-        else {
-            // Using server-side RPC fallback (no-WASM mode)
-            setIsLoading(false);
-        }
-    }, [useWasm]);
-    var engineFuncs = react__WEBPACK_IMPORTED_MODULE_0__.useMemo(function () { return createAsyncFunctions(useWasm, wasmModule); }, [useWasm, wasmModule]);
-    // Only provide decodeWireFormat in the synchronous context
-    var syncContextValue = react__WEBPACK_IMPORTED_MODULE_0__.useMemo(function () { return ({
-        decodeWireFormat: function (req) {
-            if (useWasm && wasmModule) {
-                return JSON.parse(wasmModule.zstd_decompress(req));
-            }
-            else {
-                // When WASM is not available, messages should already be decompressed
-                // by the server, so we can just parse them directly
-                var text = new TextDecoder().decode(req);
-                return JSON.parse(text);
-            }
-        },
-    }); }, [useWasm, wasmModule]);
-    var engineContextValue = react__WEBPACK_IMPORTED_MODULE_0__.useMemo(function () { return (__assign(__assign({}, engineFuncs), { decodeWireFormat: syncContextValue.decodeWireFormat, isUsingWasm: useWasm && wasmModule !== null })); }, [engineFuncs, syncContextValue, useWasm, wasmModule]);
-    // Track if initial prefill is complete
-    var _c = react__WEBPACK_IMPORTED_MODULE_0__.useState(false), isPrefillComplete = _c[0], setIsPrefillComplete = _c[1];
-    // Eagerly prefill cache for common trump configurations when engine is ready
-    react__WEBPACK_IMPORTED_MODULE_0__.useEffect(function () {
-        if (!isLoading && engineContextValue && !isPrefillComplete) {
-            // Engine ready, eagerly prefill card cache for common trumps
-            // Create an array of prefill promises
-            var prefillPromises = [];
-            // Prefill for NoTrump (used in JoinRoom for the joker cards display)
-            var noTrumpBasic = { NoTrump: {} };
-            prefillPromises.push((0,_util_cachePrefill__WEBPACK_IMPORTED_MODULE_3__/* .prefillCardInfoCache */ .j9)(engineContextValue, noTrumpBasic)
-                .then(function () {
-                /* Prefilled cache for NoTrump (no rank) */
-            })
-                .catch(function (error) {
-                return console.error("Failed to prefill NoTrump cache:", error);
-            }));
-            // Also prefill for NoTrump with rank 2 (most common starting rank)
-            var noTrump2 = { NoTrump: { number: "2" } };
-            prefillPromises.push((0,_util_cachePrefill__WEBPACK_IMPORTED_MODULE_3__/* .prefillCardInfoCache */ .j9)(engineContextValue, noTrump2)
-                .then(function () {
-                /* Prefilled cache for NoTrump rank 2 */
-            })
-                .catch(function (error) {
-                return console.error("Failed to prefill NoTrump rank 2 cache:", error);
-            }));
-            // Wait for all prefills to complete before marking as done
-            Promise.all(prefillPromises).then(function () {
-                setIsPrefillComplete(true);
-                // All initial prefills complete
-            });
-        }
-    }, [isLoading, engineContextValue, isPrefillComplete]);
-    // Show loading indicator while WASM is being loaded or initial cache is being prefilled
-    if (isLoading) {
-        return react__WEBPACK_IMPORTED_MODULE_0__.createElement("div", null, "Loading game engine...");
-    }
-    // Optionally wait for prefill to complete before rendering children
-    // This prevents the initial cards from making individual requests
-    if (!isPrefillComplete) {
-        return react__WEBPACK_IMPORTED_MODULE_0__.createElement("div", null, "Initializing game data...");
-    }
-    return (react__WEBPACK_IMPORTED_MODULE_0__.createElement(EngineContext.Provider, { value: engineContextValue },
-        react__WEBPACK_IMPORTED_MODULE_0__.createElement(_WasmContext__WEBPACK_IMPORTED_MODULE_2__/* ["default"] */ .A.Provider, { value: syncContextValue }, props.children)));
-};
-/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (WasmOrRpcProvider);
-
-
-/***/ }),
-
-/***/ 2895:
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
-
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   L9: () => (/* binding */ explainScoringCache),
-/* harmony export */   O3: () => (/* binding */ getExplainScoringKey),
-/* harmony export */   PU: () => (/* binding */ cardInfoCache),
-/* harmony export */   bM: () => (/* binding */ prefillExplainScoringCache),
-/* harmony export */   i7: () => (/* binding */ getPrefillPromise),
-/* harmony export */   j9: () => (/* binding */ prefillCardInfoCache),
-/* harmony export */   us: () => (/* binding */ getTrumpKey)
-/* harmony export */ });
-/* unused harmony exports isPrefillInProgress, markPrefillStarted */
-/* harmony import */ var _preloadedCards__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(7236);
-var __awaiter = (undefined && undefined.__awaiter) || function (thisArg, _arguments, P, generator) {
-    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
-};
-var __generator = (undefined && undefined.__generator) || function (thisArg, body) {
-    var _ = { label: 0, sent: function() { if (t[0] & 1) throw t[1]; return t[1]; }, trys: [], ops: [] }, f, y, t, g = Object.create((typeof Iterator === "function" ? Iterator : Object).prototype);
-    return g.next = verb(0), g["throw"] = verb(1), g["return"] = verb(2), typeof Symbol === "function" && (g[Symbol.iterator] = function() { return this; }), g;
-    function verb(n) { return function (v) { return step([n, v]); }; }
-    function step(op) {
-        if (f) throw new TypeError("Generator is already executing.");
-        while (g && (g = 0, op[0] && (_ = 0)), _) try {
-            if (f = 1, y && (t = op[0] & 2 ? y["return"] : op[0] ? y["throw"] || ((t = y["return"]) && t.call(y), 0) : y.next) && !(t = t.call(y, op[1])).done) return t;
-            if (y = 0, t) op = [op[0] & 2, t.value];
-            switch (op[0]) {
-                case 0: case 1: t = op; break;
-                case 4: _.label++; return { value: op[1], done: false };
-                case 5: _.label++; y = op[1]; op = [0]; continue;
-                case 7: op = _.ops.pop(); _.trys.pop(); continue;
-                default:
-                    if (!(t = _.trys, t = t.length > 0 && t[t.length - 1]) && (op[0] === 6 || op[0] === 2)) { _ = 0; continue; }
-                    if (op[0] === 3 && (!t || (op[1] > t[0] && op[1] < t[3]))) { _.label = op[1]; break; }
-                    if (op[0] === 6 && _.label < t[1]) { _.label = t[1]; t = op; break; }
-                    if (t && _.label < t[2]) { _.label = t[2]; _.ops.push(op); break; }
-                    if (t[2]) _.ops.pop();
-                    _.trys.pop(); continue;
-            }
-            op = body.call(thisArg, _);
-        } catch (e) { op = [6, e]; y = 0; } finally { f = t = 0; }
-        if (op[0] & 5) throw op[1]; return { value: op[0] ? op[1] : void 0, done: true };
-    }
-};
-
-// Cache for card info to avoid repeated async calls
-var cardInfoCache = {};
-// Cache for explainScoring results
-var explainScoringCache = {};
-// Track which trumps are currently being prefilled to avoid duplicate requests
-var prefillInProgressMap = {};
-function isPrefillInProgress(trump) {
-    var trumpKey = getTrumpKey(trump);
-    return (prefillInProgressMap[trumpKey] !== undefined &&
-        prefillInProgressMap[trumpKey] !== null);
-}
-function markPrefillStarted(trump, promise) {
-    var trumpKey = getTrumpKey(trump);
-    prefillInProgressMap[trumpKey] = promise;
-}
-function markPrefillCompleted(trump) {
-    var trumpKey = getTrumpKey(trump);
-    delete prefillInProgressMap[trumpKey];
-}
-function getPrefillPromise(trump) {
-    var trumpKey = getTrumpKey(trump);
-    return prefillInProgressMap[trumpKey] || null;
-}
-// Helper to create a stable cache key from trump
-var getTrumpKey = function (trump) {
-    if ("Standard" in trump) {
-        return "std_".concat(trump.Standard.suit, "_").concat(trump.Standard.number);
-    }
-    else if ("NoTrump" in trump) {
-        return "nt_".concat(trump.NoTrump.number || "none");
-    }
-    return "unknown";
-};
-// Prefill card info cache for all cards with a given trump using batch API
-var prefillCardInfoCache = function (engine, trump) { return __awaiter(void 0, void 0, void 0, function () {
-    var trumpKey, existingPromise, prefillPromise;
-    return __generator(this, function (_a) {
-        trumpKey = getTrumpKey(trump);
-        existingPromise = getPrefillPromise(trump);
-        if (existingPromise) {
-            // Prefill already in progress for this trump, return existing promise
-            return [2 /*return*/, existingPromise];
-        }
-        prefillPromise = (function () { return __awaiter(void 0, void 0, void 0, function () {
-            var requestsToMake, _i, preloadedCards_1, cardInfo, cacheKey, unknownCacheKey, batchResponse, error_1, _loop_1, _a, requestsToMake_1, _b, card, cacheKey;
-            return __generator(this, function (_c) {
-                switch (_c.label) {
-                    case 0:
-                        requestsToMake = [];
-                        // Get all unique card values from preloadedCards
-                        for (_i = 0, preloadedCards_1 = _preloadedCards__WEBPACK_IMPORTED_MODULE_0__/* ["default"] */ .A; _i < preloadedCards_1.length; _i++) {
-                            cardInfo = preloadedCards_1[_i];
-                            cacheKey = "".concat(cardInfo.value, "_").concat(trumpKey);
-                            // Skip if already cached
-                            if (cacheKey in cardInfoCache) {
-                                continue;
-                            }
-                            requestsToMake.push({ card: cardInfo.value, cacheKey: cacheKey });
-                        }
-                        unknownCacheKey = "\uD83C\uDCA0_".concat(trumpKey);
-                        if (!(unknownCacheKey in cardInfoCache)) {
-                            requestsToMake.push({ card: "🂠", cacheKey: unknownCacheKey });
-                        }
-                        // If nothing to fetch, return early
-                        if (requestsToMake.length === 0) {
-                            // Card info cache already filled for this trump
-                            return [2 /*return*/];
-                        }
-                        _c.label = 1;
-                    case 1:
-                        _c.trys.push([1, 3, , 4]);
-                        return [4 /*yield*/, engine.batchGetCardInfo({
-                                requests: requestsToMake.map(function (r) { return ({
-                                    card: r.card,
-                                    trump: trump,
-                                }); }),
-                            })];
-                    case 2:
-                        batchResponse = _c.sent();
-                        // Process batch response
-                        // Validate response structure
-                        if (!batchResponse ||
-                            !batchResponse.results ||
-                            !Array.isArray(batchResponse.results)) {
-                            throw new Error("Invalid batch response structure: ".concat(JSON.stringify(batchResponse)));
-                        }
-                        if (batchResponse.results.length !== requestsToMake.length) {
-                            console.warn("Response length mismatch: expected ".concat(requestsToMake.length, ", got ").concat(batchResponse.results.length));
-                        }
-                        // Store results in cache
-                        batchResponse.results.forEach(function (info, index) {
-                            if (index >= requestsToMake.length) {
-                                console.warn("Skipping extra response at index ".concat(index));
-                                return;
-                            }
-                            var cacheKey = requestsToMake[index].cacheKey;
-                            cardInfoCache[cacheKey] = info;
-                        });
-                        return [3 /*break*/, 4];
-                    case 3:
-                        error_1 = _c.sent();
-                        console.error("❌ Error batch fetching card info:", error_1);
-                        console.error("Error details:", error_1 instanceof Error ? error_1.stack : error_1);
-                        _loop_1 = function (card, cacheKey) {
-                            var cardData = _preloadedCards__WEBPACK_IMPORTED_MODULE_0__/* ["default"] */ .A.find(function (c) { return c.value === card; });
-                            cardInfoCache[cacheKey] = {
-                                suit: null,
-                                effective_suit: "Unknown",
-                                value: card,
-                                display_value: (cardData === null || cardData === void 0 ? void 0 : cardData.display_value) || card,
-                                typ: (cardData === null || cardData === void 0 ? void 0 : cardData.typ) || "unknown",
-                                number: (cardData === null || cardData === void 0 ? void 0 : cardData.number) || null,
-                                points: (cardData === null || cardData === void 0 ? void 0 : cardData.points) || 0,
-                            };
-                        };
-                        // Fallback to individual requests or static data
-                        for (_a = 0, requestsToMake_1 = requestsToMake; _a < requestsToMake_1.length; _a++) {
-                            _b = requestsToMake_1[_a], card = _b.card, cacheKey = _b.cacheKey;
-                            _loop_1(card, cacheKey);
-                        }
-                        return [3 /*break*/, 4];
-                    case 4: return [2 /*return*/];
-                }
-            });
-        }); })();
-        // Store the promise and set up cleanup
-        markPrefillStarted(trump, prefillPromise);
-        // Clear the in-progress flag when done
-        prefillPromise.finally(function () {
-            markPrefillCompleted(trump);
-        });
-        return [2 /*return*/, prefillPromise];
-    });
-}); };
-// Create a cache key for explainScoring requests
-var getExplainScoringKey = function (params, smallerLandlordTeamSize, decks) {
-    // Create a stable key based on the request parameters
-    return JSON.stringify({
-        params: params,
-        smallerLandlordTeamSize: smallerLandlordTeamSize,
-        deckCount: decks.length,
-        // We assume deck configuration is the same for a given count
-    });
-};
-// Prefill explainScoring cache
-var prefillExplainScoringCache = function (engine, params, decks) { return __awaiter(void 0, void 0, void 0, function () {
-    var promises, _loop_2, _i, _a, smallerTeamSize;
-    return __generator(this, function (_b) {
-        switch (_b.label) {
-            case 0:
-                promises = [];
-                _loop_2 = function (smallerTeamSize) {
-                    var cacheKey = getExplainScoringKey(params, smallerTeamSize, decks);
-                    if (cacheKey in explainScoringCache) {
-                        return "continue";
-                    }
-                    var promise = engine
-                        .explainScoring({
-                        params: params,
-                        smaller_landlord_team_size: smallerTeamSize,
-                        decks: decks,
-                    })
-                        .then(function (result) {
-                        explainScoringCache[cacheKey] = result;
-                    })
-                        .catch(function (error) {
-                        console.error("Error prefilling explainScoring cache:", error);
-                        // Fallback to empty result
-                        explainScoringCache[cacheKey] = {
-                            results: [],
-                            step_size: 10,
-                            total_points: 100,
-                        };
-                    });
-                    promises.push(promise);
-                };
-                // Prefill both regular and bonus scoring
-                for (_i = 0, _a = [false, true]; _i < _a.length; _i++) {
-                    smallerTeamSize = _a[_i];
-                    _loop_2(smallerTeamSize);
-                }
-                return [4 /*yield*/, Promise.all(promises)];
-            case 1:
-                _b.sent();
-                return [2 /*return*/];
-        }
-    });
-}); };
-
-
-/***/ }),
-
-/***/ 3701:
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
-
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   A: () => (__WEBPACK_DEFAULT_EXPORT__)
-/* harmony export */ });
-/* unused harmony export WasmContext */
-/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(6540);
-
-var WasmContext = react__WEBPACK_IMPORTED_MODULE_0__.createContext({
-    decodeWireFormat: function (_) {
-        throw new Error("cannot decode wire format");
-    },
-});
-/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (WasmContext);
 
 
 /***/ }),
@@ -11126,9 +11899,9 @@ var Timeout = function (props) {
 /******/ 	// startup
 /******/ 	// Load entry module and return exports
 /******/ 	// This entry module depends on other loaded chunks and execution need to be delayed
-/******/ 	var __webpack_exports__ = __webpack_require__.O(undefined, [999], () => (__webpack_require__(601)))
+/******/ 	var __webpack_exports__ = __webpack_require__.O(undefined, [999], () => (__webpack_require__(3830)))
 /******/ 	__webpack_exports__ = __webpack_require__.O(__webpack_exports__);
 /******/ 	
 /******/ })()
 ;
-//# sourceMappingURL=main.cc54f91d37e5aa90f1c1.js.map
+//# sourceMappingURL=main.c9af61ef66850bf2daf2.js.map

@@ -2238,6 +2238,23 @@
           "additionalProperties": false
         },
         {
+          "description": "A finished round was saved: watch it at `#replay/<id>`.",
+          "type": "object",
+          "required": ["ReplaySaved"],
+          "properties": {
+            "ReplaySaved": {
+              "type": "object",
+              "required": ["id"],
+              "properties": {
+                "id": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        {
           "description": "Rating changes resulting from a rated match (sent right after the `MatchFinished` broadcast).",
           "type": "object",
           "required": ["MatchRated"],
@@ -4389,7 +4406,7 @@
           "type": "boolean"
         },
         "jack_variation": {
-          "default": "Disabled",
+          "default": "SingleJack",
           "allOf": [
             {
               "$ref": "#/definitions/BackToTwoSetting"
@@ -4549,7 +4566,7 @@
         "time_control": {
           "default": {
             "delay_seconds": 0,
-            "enabled": true,
+            "enabled": false,
             "seconds_per_round": null
           },
           "allOf": [
@@ -4821,7 +4838,7 @@
       "enum": ["None", "TenPointsPerAttempt"]
     },
     "TimeControl": {
-      "description": "Room setting. On by default.",
+      "description": "Room setting. Off by default.",
       "type": "object",
       "required": ["enabled"],
       "properties": {

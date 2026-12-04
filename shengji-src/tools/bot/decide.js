@@ -111,6 +111,15 @@ export function pendingSettings(propagated, ctx) {
       label: `SetFirstToRank ${want}`,
     });
   }
+  if (ctx.gameMode === "FindingFriends" && propagated.game_mode === "Tractor") {
+    out.push({
+      key: "gameMode",
+      action: { SetGameMode: { FindingFriends: { num_friends: null } } },
+      label: "SetGameMode FindingFriends",
+    });
+  } else if (ctx.gameMode === "Tractor" && propagated.game_mode !== "Tractor") {
+    out.push({ key: "gameMode", action: { SetGameMode: "Tractor" }, label: "SetGameMode Tractor" });
+  }
   if (ctx.rated !== null && ctx.rated !== undefined && !!propagated.rated !== !!ctx.rated) {
     out.push({
       key: "rated",

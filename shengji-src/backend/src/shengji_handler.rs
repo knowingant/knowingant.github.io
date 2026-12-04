@@ -35,6 +35,7 @@ use crate::{
         self, seat2_name, username_for_seat, DdzMatchOutcome, DdzRoundOutcome, MatchOutcome,
         MatchResult, RoundOutcome, SeatRoundResult, SEAT2_SUFFIX,
     },
+    replay,
     serving_types::{JoinRoom, UserMessage, VersionedGame},
     state_dump::InMemoryStats,
     utils::{execute_immutable_operation, execute_operation, now_ms},
@@ -498,7 +499,8 @@ async fn player_subscribe_task(
             | GameMessage::RoomRatings { .. }
             | GameMessage::System { .. }
             | GameMessage::ChatHistory { .. }
-            | GameMessage::MatchRated { .. } => true,
+            | GameMessage::MatchRated { .. }
+            | GameMessage::ReplaySaved { .. } => true,
             // Name-targeted messages match any seat of this user.
             GameMessage::Beep { target } | GameMessage::Kicked { target } => {
                 username_for_seat(target) == username
@@ -1887,7 +1889,9 @@ async fn perform<S: Storage<VersionedGame, E>, E: Send>(
             publish_room_ratings(session, post.player_mode, &post.all_names).await;
         }
         if let Some(outcome) = post.round {
+            let (round_key, match_key) = (outcome.round_key.clone(), outcome.match_key.clone());
             record_round(session, outcome).await;
+            save_replay(session, &round_key, &match_key).await?;
         }
         if let Some(outcome) = post.ddz_round {
             let db = session.services.db.clone();
@@ -1976,6 +1980,32 @@ pub fn parse_ddz_outcomes<'a>(
         }
     }
     (round, finished)
+}
+
+/// Save the replay of a round that just finished and post its link.
+async fn save_replay<S: Storage<VersionedGame, E>, E: Send>(
+    session: &Session<S>,
+    round_key: &str,
+    match_key: &str,
+) -> Result<(), E> {
+    let Some(recording) = replay::take(&session.room, round_key) else {
+        return Ok(());
+    };
+    let db = session.services.db.clone();
+    let (room, key, mkey) = (
+        session.room.clone(),
+        round_key.to_string(),
+        match_key.to_string(),
+    );
+    match tokio::task::spawn_blocking(move || replay::save(&db, &room, &key, &mkey, &recording))
+        .await
+    {
+        Ok(Ok(id)) => publish_chat(session, GameMessage::ReplaySaved { id }).await,
+        other => {
+            error!(session.logger, "Failed to save replay"; "error" => format!("{other:?}"), "round_key" => round_key);
+            Ok(())
+        }
+    }
 }
 
 /// Record a finished round for statistics (outside the storage lock).

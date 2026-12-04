@@ -5,6 +5,7 @@ import Game from "./Game";
 import AccountPage from "./AccountPage";
 import Leaderboard from "./Leaderboard";
 import Matches from "./Matches";
+import Replay from "./Replay";
 import Credits from "./Credits";
 import TitleHandler from "./TitleHandler";
 
@@ -38,6 +39,14 @@ export const matchesRouteUser = (hash: string): string | null => {
     return null;
   }
   return decodeURIComponent(trimmed.slice("matches/".length)).trim();
+};
+
+/// The id of the `#replay/<id>` route, or null for every other hash.
+export const replayRouteId = (hash: string): string | null => {
+  const trimmed = hash.startsWith("#") ? hash.slice(1) : hash;
+  return trimmed.startsWith("replay/")
+    ? decodeURIComponent(trimmed.slice("replay/".length)).trim()
+    : null;
 };
 
 /// `window.location.hash`, kept up to date as the user follows in-page
@@ -102,6 +111,19 @@ const Root = (): JSX.Element => {
       ))}
     </div>
   ) : null;
+
+  const replayId = replayRouteId(hash);
+  if (replayId !== null) {
+    return (
+      <div>
+        {headerMessages}
+        <Replay id={replayId} />
+        <hr />
+        <Credits />
+        <TitleHandler playerName={state.name} />
+      </div>
+    );
+  }
 
   if (isLeaderboardRoute(hash)) {
     return (

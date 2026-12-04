@@ -1049,3 +1049,175 @@ label {
 .clock-bar.paused {
   opacity: 0.7;
 }
+
+/* The plays of the round, a row per trick (TrickTable.tsx). Columns share
+   the width equally; long names are cut, long throws wrap downwards. */
+.trick-table-scroll {
+  max-height: 320px;
+  overflow-y: auto;
+  border-top: 1px solid rgba(128, 128, 128, 0.3);
+  border-bottom: 1px solid rgba(128, 128, 128, 0.3);
+}
+
+.tt-side {
+  margin-top: 8px;
+}
+
+.trick-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 0.95em;
+}
+
+.trick-table .tt-num-col {
+  width: 2em;
+}
+
+.trick-table th {
+  position: sticky;
+  top: 0;
+  background: #fff;
+  font-weight: normal;
+  font-size: 0.85em;
+  padding: 3px 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.3);
+}
+
+.dark-mode .trick-table th {
+  background: #000;
+}
+
+.trick-table td {
+  padding: 2px 2px;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.12);
+}
+
+.trick-table td.tt-num {
+  color: #888;
+  text-align: right;
+  padding-right: 6px;
+}
+
+.trick-table .tt-unit {
+  display: block;
+}
+
+.trick-table td.tt-lead {
+  box-shadow: inset 2px 0 0 rgba(128, 128, 128, 0.5);
+}
+
+/* The landlord's team, the grey of the player list (.landlord). The tints
+   below are layered on top of it. */
+.trick-table .tt-team,
+.trick-table th.tt-team {
+  background-color: #ddd;
+}
+
+.dark-mode .trick-table .tt-team,
+.dark-mode .trick-table th.tt-team {
+  background-color: #333;
+}
+
+.trick-table td.tt-won {
+  background-image: linear-gradient(
+    rgba(255, 200, 0, 0.18),
+    rgba(255, 200, 0, 0.18)
+  );
+}
+
+.trick-table td.tt-clickable {
+  cursor: pointer;
+}
+
+.trick-table td.tt-clickable:hover {
+  background-image: linear-gradient(
+    rgba(25, 51, 249, 0.08),
+    rgba(25, 51, 249, 0.08)
+  );
+}
+
+.trick-table td.tt-current {
+  background-image: linear-gradient(
+    rgba(25, 51, 249, 0.18),
+    rgba(25, 51, 249, 0.18)
+  );
+}
+
+.dark-mode .trick-table td.tt-current {
+  background-image: linear-gradient(
+    rgba(150, 162, 250, 0.3),
+    rgba(150, 162, 250, 0.3)
+  );
+}
+
+.watch-counter {
+  margin-left: 1em;
+}
+
+.replay-nav {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 0;
+}
+
+.replay-nav button {
+  min-width: 3em;
+}
+
+.replay-moves .trick-table-scroll {
+  max-height: 480px;
+}
+
+/* Phones show the page zoomed out, where the chat column is too narrow for
+   the trick table: there it goes under the game, full width. */
+.tt-inline {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .tt-side {
+    display: none;
+  }
+  .tt-inline {
+    display: block;
+    margin: 12px 0;
+    font-size: 1.4em;
+  }
+  .tt-inline .trick-table-scroll {
+    max-height: 480px;
+  }
+}
+
+/* One card never breaks across lines; a throw wraps between cards. */
+.trick-table td > span,
+.trick-table .tt-unit > span {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.trick-table .tt-pts-col {
+  width: 2.5em;
+}
+
+.trick-table .tt-pts {
+  text-align: right;
+  color: #888;
+  padding-right: 6px;
+}
+
+/* The board while stepping back through the trick table. */
+.trick-browsing {
+  outline: 2px dashed #999;
+  outline-offset: 2px;
+}
+
+.replay-bids {
+  margin: 0 0 6px;
+}

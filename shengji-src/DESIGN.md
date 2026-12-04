@@ -9,7 +9,9 @@ separately (see `DEPLOY.md`) and its URL is configured in `runtime.js`.
 
 1. **Defaults**: autodraw speed fast (10 ms); bid takeback disallowed; play
    takeback disallowed; kitty ("bottom") penalty `Power` (2^n where n is the
-   size of the largest component of the last trick). All still room settings.
+   size of the largest component of the last trick); the J variation (a
+   single J winning the last trick sends the leader's team to rank 2) on;
+   new rooms public (listed under Public Rooms). All still room settings.
 2. **Accounts**: Google sign-in only; the account's username is the in-game
    name. Signing in is required to join any room. No passwords are stored.
 3. **Matches**: a room plays "first to rank N" matches (N is a room
@@ -34,6 +36,9 @@ separately (see `DEPLOY.md`) and its URL is configured in `runtime.js`.
    username/password accounts.
 10. **Fight the Landlord**: a third room type on the same page and server, with its
     own ladder (`ddz`). See "Fight the Landlord" below.
+11. **Trick table and replays**: Tractor rooms show the plays as a table
+    (row per trick, column per player) instead of "X played ..." chat lines,
+    and every finished round is saved as a replay. See "Replays" below.
 
 ## Backend layout (Rust workspace)
 
@@ -417,7 +422,7 @@ the Landlord: by rank, jokers together). There was a counts-only `Medium`;
 saved rooms with it read as `High`. It is
 computed per connection while redacting (`GameState::for_players_counting`):
 the cards in the other hands, plus the Tractor kitty for everyone but whoever
-last exchanged it, plus the Fight the Landlord bottom while bidding. A
+last exchanged it, plus the Fight the Landlord bottom while bidding and doubling (it joins the landlord's hand when play starts). A
 spectator who watches gets `High` whatever the room's setting, counted for
 the player picked (`shengji_handler::view_for`). The client shows it under
 the hand (`Autocounter.tsx`).
@@ -486,3 +491,66 @@ renders this; `AccountBar`, leaderboard rows and player names link to it.
 - `Players.tsx` shows ratings next to names; `ChatMessage.tsx` renders
   `MatchRated`, `System`, `StartVote`, `MatchFinished` nicely.
 - `Credits.tsx`: the vibecoded/clone/donate footer; change log entry.
+
+## Replays
+
+`backend/src/replay.rs`. `execute_operation` hands every Tractor / 1v1 /
+Finding Friends state to `replay::observe`, which keeps, per room and in
+memory, the bids of the latest Draw / Exchange state and one full (unredacted) `GameState` per play: the start of
+play, one step per play (keyed by the cards still in hands, so a play taken
+back drops the steps after it) and the state after the last trick is
+collected. When `StartNewGame` finishes the round (`perform`, next to
+`record_round`), `replay::take` hands the steps over if they cover the whole
+round (a restart mid-round loses it), `replay::save` stores them as gzipped
+JSON (`{id, played_at, steps, bids}`, ~7 KB for a 2-deck round) in `replays`
+(`id` 16 random alphanumerics like a room name (older ones have 12),
+picked unused under the same lock as the insert, `round_key`, `match_key`, `room`,
+`played_at`, `data`),
+and the room gets `GameMessage::ReplaySaved {id}` (kept in the chat log).
+`GET /api/replays/:id` serves the stored bytes with `Content-Encoding:
+gzip`; anyone with the id can read it. Fight the Landlord rounds are not
+recorded. `GET /api/matches` and the account page's recent matches carry
+`replays` (the ids of the match's rounds, in order), linked as "replays 1 2
+3" in the match header. Replays saved before `match_key` existed get it
+from `rounds` at startup.
+
+Frontend: the chat line "Replay" links to `#replay/<id>` (new tab);
+`Replay.tsx` shows the step's board (`Play`, `board` and `footer` parts,
+with a no-op `send`), the hands picked with a Watch picker like the
+spectators' (nobody, everyone, one player; both seats of a 1v1 user), and
+the trick table, whose cells jump to
+their play. On a trick's last play the point bar already credits the
+trick to its winner (the server only counts it when the trick is
+collected). Left / right step, up / Home and down / End go to the start and
+the end. "Bids:" lists who bid what above the table. "Export round
+(legacy)" copies the round as the old chat lines ("GAME: alice bid ...",
+"... played ...", "... wins the trick ...", rebuilt from the bids and the
+table, not stored) and downloads them as `round-chat.txt`.
+
+Trick table (`TrickTable.tsx`, `trickTableData.ts`, `LiveTrickTable.tsx`):
+built from the chat's `PlayedCards` / `TookBackPlay` / `TrickWon` lines
+since the last `StartingGame` (a trick ends once everyone has played;
+`TrickWon` gives its winner and points, shown in the last column, 分, blank
+for 0; replays add up the point cards). Columns are the room's
+players during a round and whoever played after it. Equal-width columns,
+names cut with an ellipsis (full name on hover), a throw wraps inside its
+cell. The landlord's team is shaded the grey of the player list
+(`.landlord`; `tt-team`), a Finding Friends friend from the trick they
+joined in (`JoinedTeam` lines live, `landlords_team` per step in
+replays; between rounds the team of the last Play state seen). Shown when
+the room's autocounter is not `Off`; then the chat hides
+`PlayedCards`, `TookBackPlay` and `TrickWon` lines ("Export round" still has them). It
+sits under the chat (320 px high, scrolling), or under the game on touch
+screens (480 px) (`pointer:
+coarse`, where the page is the zoomed-out desktop layout).
+In a live room, players and spectators step back through it with ← / →
+(or click a cell; `TrickBrowseProvider`): the board shows that trick as it
+stood, dashed outline, while hands stay live; → past the newest play, a
+click on it, a new round or a takeback goes back to the game. Only during
+play: between rounds the table stays but does not browse (it scrolls freely:
+it only jumps to the bottom when a play comes in).
+
+Spectators who watch a hand can untick "Autocounter" next to the picker to
+hide the counter that watching turns on (client only, `WatchContext`).
+The trick table is hidden at `Off`.
+The autocounter setting is in the main lobby settings.

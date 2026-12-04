@@ -33,3 +33,6 @@ exclude:
   - vendor
   - shengji-src
   - fly.toml
+  # LaTeX build inputs (scripts/build_pdfs.sh)
+  - texmf
+  - latexmkrc

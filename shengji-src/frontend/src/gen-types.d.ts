@@ -347,6 +347,12 @@ export type GameMessage =
       };
     }
   | {
+      ReplaySaved: {
+        id: string;
+        [k: string]: unknown;
+      };
+    }
+  | {
       MatchRated: {
         changes: RatingChange[];
         match_id: number;
@@ -940,7 +946,7 @@ export interface Deck {
   [k: string]: unknown;
 }
 /**
- * Room setting. On by default.
+ * Room setting. Off by default.
  */
 export interface TimeControl {
   /**

@@ -39,13 +39,15 @@ export const isSpectator = (gameState: GameState, own: number[]): boolean => {
 
 /// The 1v1 second seat "alice (2)" belongs to "alice".
 const SEAT2 = " (2)";
-const ownerOf = (name: string): string =>
+export const ownerOf = (name: string): string =>
   name.endsWith(SEAT2) ? name.slice(0, -SEAT2.length) : name;
 
 interface WatchChoice {
   target: number | null;
   /// Show only the chosen player (both seats in 1v1), not everyone.
   onlyOne: boolean;
+  /// Hide the autocounter that watching turns on.
+  hideCounter: boolean;
 }
 
 /// The choice lives in `Game`, which stays mounted between rounds: the
@@ -53,7 +55,10 @@ interface WatchChoice {
 export const WatchContext = React.createContext<{
   choice: WatchChoice;
   setChoice: (c: WatchChoice) => void;
-}>({ choice: { target: null, onlyOne: false }, setChoice: () => {} });
+}>({
+  choice: { target: null, onlyOne: false, hideCounter: false },
+  setChoice: () => {},
+});
 
 export const WatchProvider = (props: {
   children: React.ReactNode;
@@ -61,6 +66,7 @@ export const WatchProvider = (props: {
   const [choice, setChoice] = React.useState<WatchChoice>({
     target: null,
     onlyOne: false,
+    hideCounter: false,
   });
   return (
     <WatchContext.Provider value={{ choice, setChoice }}>
@@ -79,7 +85,7 @@ const WatchHand = (props: { gameState: GameState }): JSX.Element | null => {
   const { state } = React.useContext(AppStateContext);
   const { send } = React.useContext(WebsocketContext);
   const { choice, setChoice } = React.useContext(WatchContext);
-  const { target, onlyOne } = choice;
+  const { target, onlyOne, hideCounter } = choice;
 
   const propagated = propagatedOf(props.gameState);
   const phase = handsOf(props.gameState);
@@ -121,7 +127,11 @@ const WatchHand = (props: { gameState: GameState }): JSX.Element | null => {
                 : raw === "all"
                   ? (watching ?? players[0]?.id ?? null)
                   : parseInt(raw, 10);
-            setChoice({ target: v, onlyOne: raw !== "" && raw !== "all" });
+            setChoice({
+              target: v,
+              onlyOne: raw !== "" && raw !== "all",
+              hideCounter,
+            });
             send(raw === "all" ? "ShadowAll" : { Shadow: v });
           }}
         >
@@ -134,6 +144,18 @@ const WatchHand = (props: { gameState: GameState }): JSX.Element | null => {
           ))}
         </select>
       </label>
+      {watching !== null ? (
+        <label className="watch-counter">
+          <input
+            type="checkbox"
+            checked={!hideCounter}
+            onChange={(evt) =>
+              setChoice({ ...choice, hideCounter: !evt.target.checked })
+            }
+          />{" "}
+          Autocounter
+        </label>
+      ) : null}
       {watching !== null && phase !== null
         ? (onlyOne
             ? players.filter((p) =>

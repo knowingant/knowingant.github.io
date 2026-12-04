@@ -201,6 +201,18 @@ export const Match = (props: {
         )}
         {" · "}
         {match.rounds === 1 ? "1 round" : `${match.rounds} rounds`}
+        {(match.replays ?? []).length > 0 ? (
+          <>
+            {" · "}
+            replays{" "}
+            {(match.replays ?? []).map((id, i) => (
+              <React.Fragment key={id}>
+                {i > 0 ? " " : null}
+                <a href={`#replay/${id}`}>{i + 1}</a>
+              </React.Fragment>
+            ))}
+          </>
+        ) : null}
       </div>
       <ul className="account-match-players">
         {match.players.map((p) => (

@@ -134,6 +134,7 @@ where
         + 'static,
 {
     let room_name_ = room_name.as_bytes().to_vec();
+    let room_name_owned = room_name.to_string();
     let logged = Arc::new(Mutex::new(Vec::new()));
     let logged_ = logged.clone();
 
@@ -153,6 +154,7 @@ where
                 )
                 .map_err(EitherError::E2)?;
                 g.state_mut().sync_clock(now_ms());
+                crate::replay::observe(&room_name_owned, g.state());
                 *logged_.lock().unwrap() = msgs.clone();
                 let game = g.into_state();
                 msgs.push(GameMessage::State {

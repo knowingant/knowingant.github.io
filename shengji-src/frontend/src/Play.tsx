@@ -29,6 +29,8 @@ import BeepButton from "./BeepButton";
 import { WebsocketContext } from "./WebsocketProvider";
 import { PhasePart, showsBoard, showsFooter, showsSeat } from "./phasePart";
 import { SettingsContext } from "./AppStateProvider";
+import { WatchContext } from "./WatchHand";
+import { TrickBrowseContext } from "./trickBrowse";
 import { useEngine } from "./useEngine";
 import InlineCard from "./InlineCard";
 import {
@@ -60,6 +62,8 @@ interface IProps {
 const Play = (props: IProps): JSX.Element => {
   const { send } = React.useContext(WebsocketContext);
   const settings = React.useContext(SettingsContext);
+  const { choice: watchChoice } = React.useContext(WatchContext);
+  const { trick: browsedTrick } = React.useContext(TrickBrowseContext);
   const [selected, setSelected] = React.useState<string[]>([]);
   // Every valid grouping of the selected cards (natural ones first) and the
   // one that will be played. A lead with one natural grouping is chosen
@@ -389,16 +393,20 @@ const Play = (props: IProps): JSX.Element => {
               smallerTeamSize={smallerTeamSize}
             />
           )}
-          <Trick
-            trick={playPhase.trick}
-            players={playPhase.propagated.players}
-            landlord={playPhase.landlord}
-            landlord_suffix={landlordSuffix}
-            landlords_team={playPhase.landlords_team}
-            next={nextPlayer}
-            name={props.name}
-            showTrickInPlayerOrder={props.showTrickInPlayerOrder}
-          />
+          <div
+            className={classNames({ "trick-browsing": browsedTrick !== null })}
+          >
+            <Trick
+              trick={browsedTrick ?? playPhase.trick}
+              players={playPhase.propagated.players}
+              landlord={playPhase.landlord}
+              landlord_suffix={landlordSuffix}
+              landlords_team={playPhase.landlords_team}
+              next={browsedTrick !== null ? null : nextPlayer}
+              name={props.name}
+              showTrickInPlayerOrder={props.showTrickInPlayerOrder}
+            />
+          </div>
         </>
       )}
       {seat && (
@@ -563,7 +571,9 @@ const Play = (props: IProps): JSX.Element => {
           />
         </>
       )}
-      {footer && <Autocounter groups={playPhase.unseen} />}
+      {footer && !(isSpectator && watchChoice.hideCounter) && (
+        <Autocounter groups={playPhase.unseen} />
+      )}
       {footer &&
       playPhase.last_trick !== undefined &&
       playPhase.last_trick !== null &&

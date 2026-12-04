@@ -182,6 +182,15 @@ fn migrate(conn: &Connection) -> DbResult<()> {
             payload TEXT NOT NULL
         );
         CREATE INDEX IF NOT EXISTS chat_log_room ON chat_log(room, id);
+        CREATE TABLE IF NOT EXISTS replays (
+            id TEXT PRIMARY KEY,
+            round_key TEXT NOT NULL,
+            match_key TEXT NOT NULL DEFAULT '',
+            room TEXT NOT NULL,
+            played_at INTEGER NOT NULL,
+            data BLOB NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS replays_round ON replays(round_key);
         "#,
     )?;
     // Added later: the scoring step size over the default one, for rating
@@ -198,7 +207,64 @@ fn migrate(conn: &Connection) -> DbResult<()> {
             [],
         )?;
     }
+    let has_replay_match = conn
+        .prepare("PRAGMA table_info(replays)")?
+        .query_map([], |row| row.get::<_, String>(1))?
+        .collect::<Result<Vec<_>, _>>()?
+        .iter()
+        .any(|name| name == "match_key");
+    if !has_replay_match {
+        conn.execute(
+            "ALTER TABLE replays ADD COLUMN match_key TEXT NOT NULL DEFAULT ''",
+            [],
+        )?;
+    }
+    conn.execute(
+        "CREATE INDEX IF NOT EXISTS replays_match ON replays(match_key, played_at)",
+        [],
+    )?;
+    // Replays saved before they carried their match: take it from the round.
+    conn.execute(
+        "UPDATE replays SET match_key = (SELECT r.match_key FROM rounds r WHERE r.round_key = replays.round_key) \
+         WHERE match_key = '' AND EXISTS (SELECT 1 FROM rounds r WHERE r.round_key = replays.round_key)",
+        [],
+    )?;
     Ok(())
+}
+
+/// Store a round replay (gzipped JSON, see `replay.rs`).
+pub fn insert_replay(
+    conn: &Connection,
+    id: &str,
+    round_key: &str,
+    match_key: &str,
+    room: &str,
+    played_at: i64,
+    data: &[u8],
+) -> DbResult<()> {
+    conn.execute(
+        "INSERT INTO replays (id, round_key, match_key, room, played_at, data) VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+        params![id, round_key, match_key, room, played_at, data],
+    )?;
+    Ok(())
+}
+
+/// A replay's gzipped JSON.
+pub fn replay_exists(conn: &Connection, id: &str) -> DbResult<bool> {
+    Ok(conn
+        .query_row("SELECT 1 FROM replays WHERE id = ?1", params![id], |_| {
+            Ok(())
+        })
+        .optional()?
+        .is_some())
+}
+
+pub fn get_replay(conn: &Connection, id: &str) -> DbResult<Option<Vec<u8>>> {
+    Ok(conn
+        .query_row("SELECT data FROM replays WHERE id = ?1", params![id], |r| {
+            r.get(0)
+        })
+        .optional()?)
 }
 
 /// Append one chat line (a serialized `GameMessage`) to a room's log and
@@ -823,6 +889,8 @@ pub struct MatchSummary {
     pub finished_at: i64,
     pub rounds: i64,
     pub players: Vec<MatchSummaryPlayer>,
+    /// Replay ids of the match's rounds, in order.
+    pub replays: Vec<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -927,6 +995,7 @@ pub fn list_matches(
                     finished_at: row.get(5)?,
                     rounds: row.get(6)?,
                     players: vec![],
+                    replays: vec![],
                 })
             },
         )?
@@ -936,6 +1005,10 @@ pub fn list_matches(
         "SELECT u.username, mp.side, mp.levels, mp.final_rank, mp.result, mp.rating_before, mp.rating_after \
          FROM match_players mp JOIN users u ON u.id = mp.user_id WHERE mp.match_id = ?1 \
          ORDER BY mp.levels DESC, u.username ASC",
+    )?;
+    let mut rstmt = conn.prepare(
+        "SELECT r.id FROM replays r JOIN matches m ON m.match_key = r.match_key \
+         WHERE m.id = ?1 AND r.match_key <> '' ORDER BY r.played_at, r.rowid",
     )?;
     for mut h in heads {
         h.players = pstmt
@@ -950,6 +1023,9 @@ pub fn list_matches(
                     rating_after: row.get(6)?,
                 })
             })?
+            .collect::<Result<Vec<_>, _>>()?;
+        h.replays = rstmt
+            .query_map(params![h.match_id], |row| row.get(0))?
             .collect::<Result<Vec<_>, _>>()?;
         out.push(h);
     }
@@ -1528,6 +1604,23 @@ mod tests {
         // a match lists all its players, not just the filtered one
         let first = list_matches(&conn, &user_a, 1, 0).unwrap();
         assert_eq!(first[0].players.len(), 2);
+
+        // A match lists its rounds' replays, in the order they were played.
+        insert_replay(&conn, "late", "r2", "k1", "room", 20, b"x").unwrap();
+        insert_replay(&conn, "early", "r1", "k1", "room", 10, b"x").unwrap();
+        insert_replay(&conn, "other", "r3", "k2", "room", 15, b"x").unwrap();
+        let all = list_matches(&conn, &MatchFilter::default(), 10, 0).unwrap();
+        let replays_of = |id: i64| {
+            all.iter()
+                .find(|m| m.match_id == id)
+                .unwrap()
+                .replays
+                .clone()
+        };
+        assert_eq!(replays_of(m1), vec!["early", "late"]);
+        assert_eq!(replays_of(m2), vec!["other"]);
+        assert!(replays_of(m3).is_empty());
+        assert_eq!(get_replay(&conn, "early").unwrap().unwrap(), b"x".to_vec());
     }
 
     #[test]

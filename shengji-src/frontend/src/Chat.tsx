@@ -4,6 +4,7 @@ import ChatMessage, { Message } from "./ChatMessage";
 import { chatFilterRegex, visibleChat } from "./chatFilter";
 import { WebsocketContext } from "./WebsocketProvider";
 import { AppStateContext, SettingsContext } from "./AppStateProvider";
+import LiveTrickTable, { useLiveTable } from "./LiveTrickTable";
 
 import type { JSX } from "react";
 
@@ -28,7 +29,7 @@ const lastRound = (messages: Message[]): Message[] | null => {
 
 /// Copy the rendered chat of a round (cards and suit colours as shown in
 /// the game) to the clipboard and download it as text.
-const exportRound = (el: HTMLElement | null): void => {
+export const exportRound = (el: HTMLElement | null): void => {
   if (el === null) {
     return;
   }
@@ -70,6 +71,18 @@ const Chat = (props: IProps): JSX.Element => {
       ("Ddz" in gameState && gameState.Ddz.game.round.stage === "Finished"));
   const finished = roundOver ? lastRound(props.messages) : null;
 
+  const { showTable } = useLiveTable();
+  const chatMessages = showTable
+    ? props.messages.filter((m) => {
+        const type = m.data?.variant.type;
+        return (
+          type !== "PlayedCards" &&
+          type !== "TookBackPlay" &&
+          type !== "TrickWon"
+        );
+      })
+    : props.messages;
+
   React.useEffect(() => {
     if (anchor.current !== null) {
       const rect = anchor.current.getBoundingClientRect();
@@ -92,20 +105,17 @@ const Chat = (props: IProps): JSX.Element => {
       {!settings.hideChatBox && (
         <div className="chat">
           <div className="messages">
-            {visibleChat(
-              props.messages,
-              filter,
-              settings.showBlockedNotice,
-            ).map((item) =>
-              "blocked" in item ? (
-                <p className="message game-message" key={item.index}>
-                  <span>GAME: </span>
-                  {item.blocked} blocked message
-                  {item.blocked === 1 ? "" : "s"}
-                </p>
-              ) : (
-                <ChatMessage message={item.message} key={item.index} />
-              ),
+            {visibleChat(chatMessages, filter, settings.showBlockedNotice).map(
+              (item) =>
+                "blocked" in item ? (
+                  <p className="message game-message" key={item.index}>
+                    <span>GAME: </span>
+                    {item.blocked} blocked message
+                    {item.blocked === 1 ? "" : "s"}
+                  </p>
+                ) : (
+                  <ChatMessage message={item.message} key={item.index} />
+                ),
             )}
             <div className="chat-anchor" ref={anchor} />
           </div>
@@ -130,6 +140,7 @@ const Chat = (props: IProps): JSX.Element => {
             </button>
           ) : null}
           <ChatInput onSubmit={handleSubmit} />
+          <LiveTrickTable className="tt-side" />
         </div>
       )}
     </>

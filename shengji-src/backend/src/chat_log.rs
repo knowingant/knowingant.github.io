@@ -30,6 +30,7 @@ pub fn is_chat(message: &GameMessage) -> bool {
             | GameMessage::Broadcast { .. }
             | GameMessage::System { .. }
             | GameMessage::MatchRated { .. }
+            | GameMessage::ReplaySaved { .. }
     )
 }
 

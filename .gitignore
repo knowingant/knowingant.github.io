@@ -54,3 +54,15 @@ handouts/**/*-[0-9].asy
 handouts/**/*-[0-9][0-9].asy
 handouts/**/*-[0-9].pdf
 handouts/**/*-[0-9][0-9].pdf
+
+# Handout PDFs are compiled by CI from their .tex sources
+# (scripts/build_pdfs.sh, .github/workflows/pages.yml), never committed.
+diamond/diamond.pdf
+handouts/**/*.pdf
+!handouts/primes-talk/primes-talk.pdf
+
+# local Claude app config
+.claude/
+
+# compiled-PDF cache (scripts/build_pdfs.sh)
+.pdf-cache/

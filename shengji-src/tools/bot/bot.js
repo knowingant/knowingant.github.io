@@ -41,7 +41,9 @@ function usage(msg) {
   --first-to RANK       "first to rank N" match length, 3..A/NT (default 3);
                         --first-to keep leaves the room's own setting alone
   --unrated             make the room unrated (default: leave it rated)
+  --game-mode MODE      Tractor or FindingFriends (default: leave the room's)
   --timeout SECONDS     exit 1 after this long without a State change (default 120)
+  --play-delay MS       wait this long before each play (to watch a round)
   --device-id-prefix P  device_id sent for each user is P + username (default "bot-");
                         use --no-device-id to omit it
   --verbose             also log DrawCard actions and every State
@@ -96,6 +98,12 @@ export function parseArgs(argv) {
       case "--first-to":
         opts.firstToRank = next();
         break;
+      case "--game-mode":
+        opts.gameMode = next();
+        if (!["Tractor", "FindingFriends"].includes(opts.gameMode)) {
+          usage("--game-mode must be Tractor or FindingFriends");
+        }
+        break;
       case "--unrated":
         opts.rated = false;
         break;
@@ -113,6 +121,9 @@ export function parseArgs(argv) {
         break;
       case "--timeout":
         opts.timeout = Number(next());
+        break;
+      case "--play-delay":
+        opts.playDelay = Number(next());
         break;
       case "--device-id-prefix":
         opts.deviceIdPrefix = next();
@@ -331,6 +342,7 @@ class Connection {
       matchesWanted: bot.opts.matches,
       firstToRank: bot.opts.firstToRank,
       rated: bot.opts.rated,
+      gameMode: bot.opts.gameMode ?? null,
       ddz: bot.opts.ddz,
       ddzManualNext: !!bot.opts.ddzManualNext,
       warn: (m) => log(`[${username}] warning: ${m}`),
@@ -610,6 +622,9 @@ class Connection {
         // arrived while an RPC was in flight (e.g. the other seat's turn in
         // 1v1), `dirty` is set and the loop evaluates it next.
         this.actedVersion = version;
+        if (actions.length && this.bot.opts.playDelay > 0 && "Play" in state) {
+          await new Promise((r) => setTimeout(r, this.bot.opts.playDelay));
+        }
         if (actions.length) {
           this.lastActions = actions;
           this.lastActionAt = Date.now();

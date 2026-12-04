@@ -103,6 +103,10 @@ pub enum GameMessage {
     System {
         message: String,
     },
+    /// A finished round was saved: watch it at `#replay/<id>`.
+    ReplaySaved {
+        id: String,
+    },
     /// Rating changes resulting from a rated match (sent right after the
     /// `MatchFinished` broadcast).
     MatchRated {

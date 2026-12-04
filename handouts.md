@@ -23,6 +23,8 @@ so there may not be enough commentary for some handouts.
 Also, the dates are messed up because I overuse the `\today` command.
 
 Please let me know about any errors, if you have any questions, or if you want solutions.
+I currently offer 1:1 tutoring for contest math; contact me at
+[luomichaelcunhao@gmail.com](mailto:luomichaelcunhao@gmail.com).
 
 ## Recorded presentations
 

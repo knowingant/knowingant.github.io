@@ -37,6 +37,13 @@ const chatLineOf = (message: GameMessage): Message | null => {
     };
   } else if ("System" in message) {
     return { from: "GAME", message: message.System.message, from_game: true };
+  } else if ("ReplaySaved" in message) {
+    return {
+      from: "GAME",
+      message: "Replay",
+      from_game: true,
+      replay: message.ReplaySaved.id,
+    };
   } else if ("MatchRated" in message) {
     const u = message.MatchRated;
     return {

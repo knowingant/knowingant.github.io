@@ -301,7 +301,7 @@ impl DdzPhase {
 
     /// The autocounter for a connection that sees the hands of `viewers`:
     /// the cards in the other hands (and the bottom while it is still face
-    /// down and in nobody's hand), by rank, highest first. Call before
+    /// down and in nobody's hand: bidding and doubling), by rank, highest first. Call before
     /// redacting.
     pub fn count_unseen(&mut self, viewers: &[PlayerID], level: Autocounter) {
         self.unseen = None;
@@ -320,7 +320,8 @@ impl DdzPhase {
             .filter(|(seat, _)| !mine.contains(seat))
             .flat_map(|(_, h)| h.iter().copied())
             .collect();
-        if round.stage == Stage::Bidding {
+        // The bottom joins the landlord's hand only once play starts.
+        if matches!(round.stage, Stage::Bidding | Stage::Doubling) {
             cards.extend(round.bottom.iter().copied());
         }
         // Highest first; both jokers in one group.
@@ -431,6 +432,42 @@ mod tests {
                 return msgs;
             }
         }
+    }
+
+    #[test]
+    fn the_autocounter_never_gives_away_the_bottom() {
+        let l = logger();
+        let (mut g, ids) = lobby();
+        g.interact(RoomAction::SetAutocounter(Autocounter::High), ids[0], &l)
+            .unwrap();
+        for id in &ids {
+            g.interact(RoomAction::StartGame, *id, &l).unwrap();
+        }
+        let unseen_total = |g: &InteractiveGame, id: PlayerID| -> usize {
+            let mut p = ddz(g).clone();
+            p.count_unseen(&[id], Autocounter::High);
+            p.unseen.unwrap().iter().map(|u| u.count).sum()
+        };
+        let check = |g: &InteractiveGame| {
+            for id in &ids {
+                assert_eq!(
+                    unseen_total(g, *id),
+                    54 - 17,
+                    "{:?}",
+                    ddz(g).game().round.stage
+                );
+            }
+        };
+        check(&g);
+        while ddz(&g).game().round.stage == Stage::Bidding {
+            let round = ddz(&g).game().round.clone();
+            let seat = round.turn.unwrap();
+            let bid = if round.stake == 0 { 1 } else { 0 };
+            g.interact(RoomAction::Ddz(Action::Bid(bid)), ids[seat], &l)
+                .unwrap();
+            check(&g);
+        }
+        assert_eq!(ddz(&g).game().round.stage, Stage::Doubling);
     }
 
     #[test]

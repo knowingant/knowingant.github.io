@@ -8,7 +8,7 @@ import { useEngine } from "../useEngine";
 import { formatDelta } from "../api";
 import { DdzPhase } from "../gen-types";
 import DdzHand from "./DdzHand";
-import WatchHand from "../WatchHand";
+import WatchHand, { WatchContext } from "../WatchHand";
 import Autocounter from "../Autocounter";
 import { DdzTitle } from "./DdzLobby";
 import { DDZ_TRUMP, sortDdz } from "./ddzCards";
@@ -38,6 +38,7 @@ const Fan = (props: { cards: string[] }): JSX.Element => (
 /// the bottom cards, and this player's hand and choices.
 const DdzTable = (props: IProps): JSX.Element => {
   const { send } = React.useContext(WebsocketContext);
+  const { choice: watchChoice } = React.useContext(WatchContext);
   const engine = useEngine();
   const [selected, setSelected] = React.useState<string[]>([]);
   const [canPlay, setCanPlay] = React.useState<boolean>(false);
@@ -306,7 +307,9 @@ const DdzTable = (props: IProps): JSX.Element => {
         <DdzHand cards={hand} selected={selected} onSelect={setSelected} />
       ) : null}
       <WatchHand gameState={{ Ddz: props.state }} />
-      <Autocounter groups={props.state.unseen} />
+      {mySeat < 0 && watchChoice.hideCounter ? null : (
+        <Autocounter groups={props.state.unseen} />
+      )}
     </div>
   );
 };

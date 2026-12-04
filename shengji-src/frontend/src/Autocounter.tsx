@@ -68,8 +68,8 @@ export const AutocounterSelect = (props: {
           send({ Action: { SetAutocounter: evt.target.value as Level } })
         }
       >
-        <option value="Off">Off: hide played cards in chat</option>
-        <option value="Low">Low: show played cards in chat</option>
+        <option value="Off">Off: hide played cards</option>
+        <option value="Low">Low: show played cards</option>
         <option value="High">High: also show unseen cards</option>
       </select>
     </label>
