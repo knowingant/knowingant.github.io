@@ -62,12 +62,22 @@ for src in "${sources[@]}"; do
   echo "::group::$src"
   if (cd "$dir" && latexmk -pdf -interaction=nonstopmode -halt-on-error \
         -r "$repo_root/latexmkrc" -output-directory="$build_dir" "$base.tex") \
+        > "$build_dir/latexmk.out" 2>&1 \
      && [[ -f "$build_dir/$base.pdf" ]]; then
+    cat "$build_dir/latexmk.out"
     cp "$build_dir/$base.pdf" "$dir/$base.pdf"
     cp "$build_dir/$base.pdf" "$cache_dir/$key.pdf"
     built=$((built + 1))
   else
+    cat "$build_dir/latexmk.out"
     failures+=("$src")
+    # The gist of the error, as a GitHub annotation (readable without
+    # signing in, unlike the full log): TeX's "!" lines plus context, and
+    # error lines from latexmk and Asymptote.
+    msg=$( { grep -A3 '^!' "$build_dir/$base.log" 2>/dev/null
+             grep -iE 'error|not found|cannot|undefined' "$build_dir/latexmk.out"
+           } | awk 'NR <= 40 {printf "%s%%0A", substr($0, 1, 200)}')
+    echo "::error file=$src,title=LaTeX build failed::${msg:-see log}"
   fi
   echo "::endgroup::"
   rm -rf "$build_dir"
