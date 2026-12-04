@@ -41,8 +41,8 @@ hash_files() {
 }
 shared=$( {
   hash_files texmf latexmkrc
-  pdflatex --version | head -1
-  asy --version 2>&1 | head -1
+  pdflatex --version | sed -n 1p
+  asy --version 2>&1 | sed -n 1p
 } | git hash-object --stdin)
 
 failures=()
