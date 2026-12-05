@@ -104,6 +104,24 @@ const DdzTable = (props: IProps): JSX.Element => {
     };
   }, [playing, selectedKey, lastKey, engine]);
 
+  // Auto-pass: pass for you on your next turn only, then it turns itself
+  // off (also when that turn is a lead, which can't be passed). It doesn't
+  // look at your hand, so its timing gives nothing away.
+  const [autoPass, setAutoPass] = React.useState<boolean>(false);
+  React.useEffect(() => {
+    if (!autoPass) {
+      return;
+    }
+    if (round.stage !== "Playing") {
+      setAutoPass(false);
+    } else if (playing) {
+      setAutoPass(false);
+      if (last !== null) {
+        act("Pass");
+      }
+    }
+  }, [autoPass, round.stage, playing]);
+
   const scores: { [id: number]: string } = {};
   game.seats.forEach((id, seat) => {
     scores[id] = `(${formatDelta(game.totals[seat])})`;
@@ -302,6 +320,16 @@ const DdzTable = (props: IProps): JSX.Element => {
       {mySeat >= 0 ? (
         <div className="ddz-actions">
           {actions}
+          {round.stage === "Playing" && !myTurn ? (
+            <button
+              className={classNames("big", { "auto-pass-on": autoPass })}
+              aria-pressed={autoPass}
+              title="Pass on your next turn"
+              onClick={() => setAutoPass(!autoPass)}
+            >
+              Auto-pass: {autoPass ? "on" : "off"}
+            </button>
+          ) : null}
           {/* Only when one specific other player is being waited on (not
               during the farmers' simultaneous doubling choice). */}
           {round.stage !== "Finished" &&

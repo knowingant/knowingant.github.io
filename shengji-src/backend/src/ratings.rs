@@ -1362,9 +1362,9 @@ mod tests {
         match apply_match(&db, &cfg, &team).unwrap() {
             MatchResult::Rated { mode, changes, .. } => {
                 assert_eq!(mode, RatingMode::Team);
-                assert_eq!(changes[0].delta, 34);
-                assert_eq!(changes[2].delta, 34);
-                assert_eq!(changes[1].delta, -34);
+                assert_eq!(changes[0].delta, 26);
+                assert_eq!(changes[2].delta, 26);
+                assert_eq!(changes[1].delta, -26);
             }
             other => panic!("{:?}", other),
         }
@@ -1412,11 +1412,11 @@ mod tests {
         };
         match apply_match(&db, &cfg, &ff).unwrap() {
             MatchResult::Rated { changes, .. } => {
-                // e/f: mean of 0.5, 0.967, 1.0 = 0.822 -> +23; g: -11; h: -36
-                assert_eq!(changes[0].delta, 23);
-                assert_eq!(changes[1].delta, 23);
-                assert_eq!(changes[2].delta, -11);
-                assert_eq!(changes[3].delta, -36);
+                // e/f: mean of 0.5, 0.867, 1.0 = 0.789 -> +21; g: -7; h: -34
+                assert_eq!(changes[0].delta, 21);
+                assert_eq!(changes[1].delta, 21);
+                assert_eq!(changes[2].delta, -7);
+                assert_eq!(changes[3].delta, -34);
                 let total: i64 = changes.iter().map(|c| c.delta).sum();
                 assert!(total.abs() <= 2, "{}", total);
             }
@@ -1504,8 +1504,8 @@ mod tests {
         };
         let by_name = |n: &str| changes.iter().find(|c| c.username == n).unwrap();
         assert_eq!(by_name("alice").after, 1524);
-        assert_eq!(by_name("bob").after, 1499);
-        assert_eq!(by_name("carol").after, 1477);
+        assert_eq!(by_name("bob").after, 1498);
+        assert_eq!(by_name("carol").after, 1478);
         assert_eq!(by_name("alice").levels, 30);
         assert!(matches!(
             apply_ddz_match(&db, &cfg, &outcome).unwrap(),

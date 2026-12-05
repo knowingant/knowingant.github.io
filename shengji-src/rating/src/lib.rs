@@ -6,9 +6,9 @@
 //! linearly with the match length ("first to rank N" → `T = N − 2` levels):
 //!
 //! * `m_uv = (L_u − L_v) / T` for every pair of users on different sides,
-//! * `s_uv = 0.95 + 0.05·m` for a win, `0.05 + 0.05·m` for a loss, `0.5`
+//! * `s_uv = 0.8 + 0.2·m` for a win, `0.2 + 0.2·m` for a loss, `0.5`
 //!   for a tie: the result is what counts, the margin is a second-order
-//!   term worth at most 5% of it,
+//!   term worth at most 20% of it,
 //! * `E_uv = 1 / (1 + 10^((R_v − R_u)/2000))`,
 //! * `Δ_u = K(N) · mean_v (s_uv − E_uv)` with `K(N) = 24 · (N − 2)`,
 //!   clamped so that whoever came out ahead never loses points and whoever
@@ -119,7 +119,7 @@ pub fn ddz_k_factor(params: &Params, rounds: f64) -> f64 {
 /// `1 − MARGIN_WEIGHT + MARGIN_WEIGHT·m`, so the closest possible win is
 /// still worth `1 − MARGIN_WEIGHT` and the margin only moves it by up to
 /// `MARGIN_WEIGHT`.
-pub const MARGIN_WEIGHT: f64 = 0.05;
+pub const MARGIN_WEIGHT: f64 = 0.2;
 
 /// Score of `u` against `v` for a normalized margin `m ∈ [−1, 1]`.
 pub fn score_for_margin(m: f64) -> f64 {
@@ -298,19 +298,19 @@ mod tests {
 
     #[test]
     fn even_narrow_wins_at_default_n() {
-        // loser reached rank 3 (1 level): m = 2/3 -> s = 0.9833 -> +34.8
+        // loser reached rank 3 (1 level): m = 2/3 -> s = 0.9333 -> +31.2
         let c = two(3, 1, 1500.0, 1500.0, 3);
-        assert!((c[0].delta() - 34.8).abs() < 1e-6, "{:?}", c);
-        // loser reached rank 4 (2 levels): m = 1/3 -> s = 0.9667 -> +33.6
+        assert!((c[0].delta() - 31.2).abs() < 1e-6, "{:?}", c);
+        // loser reached rank 4 (2 levels): m = 1/3 -> s = 0.8667 -> +26.4
         let c = two(3, 2, 1500.0, 1500.0, 3);
-        assert!((c[0].delta() - 33.6).abs() < 1e-6, "{:?}", c);
-        assert!((c[1].delta() + 33.6).abs() < 1e-6, "{:?}", c);
+        assert!((c[0].delta() - 26.4).abs() < 1e-6, "{:?}", c);
+        assert!((c[1].delta() + 26.4).abs() < 1e-6, "{:?}", c);
     }
 
     #[test]
     fn lopsided_results_are_never_punished() {
         // A 500 loses narrowly to a 3600: Elo expected 0.028 of them, the
-        // narrow loss scores 0.033, so unclamped they would gain (and the
+        // narrow loss scores 0.133, so unclamped they would gain (and the
         // 3600, expected to win by more, would lose). Neither happens.
         let c = two(3, 2, 3600.0, 500.0, 3);
         assert_eq!(c[0].delta(), 0.0, "{:?}", c);
@@ -376,12 +376,12 @@ mod tests {
         let c = two(3, 0, 1700.0, 1500.0, 3);
         assert!((c[0].delta() - 72.0 * (1.0 - e)).abs() < 1e-9);
         assert!(c[0].delta() > 31.5 && c[0].delta() < 32.5, "{:?}", c);
-        // narrow win: 72·(0.9667 − 0.5573) ≈ +29.5
+        // narrow win: 72·(0.8667 − 0.5573) ≈ +22.3
         let c = two(3, 2, 1700.0, 1500.0, 3);
-        assert!(c[0].delta() > 29.0 && c[0].delta() < 30.0, "{:?}", c);
-        // narrow loss: 72·(0.0333 − 0.5573) ≈ −37.7
+        assert!(c[0].delta() > 22.0 && c[0].delta() < 22.5, "{:?}", c);
+        // narrow loss: 72·(0.1333 − 0.5573) ≈ −30.5
         let c = two(2, 3, 1700.0, 1500.0, 3);
-        assert!(c[0].delta() < -37.0 && c[0].delta() > -38.5, "{:?}", c);
+        assert!(c[0].delta() < -30.0 && c[0].delta() > -31.0, "{:?}", c);
         // zero-sum for two users
         assert!((c[0].delta() + c[1].delta()).abs() < 1e-9);
     }
@@ -410,9 +410,9 @@ mod tests {
                 s(1500.0, 1, 1),
             ],
         );
-        assert!((c[0].delta() - 34.8).abs() < 1e-6);
-        assert!((c[1].delta() - 34.8).abs() < 1e-6);
-        assert!((c[2].delta() + 34.8).abs() < 1e-6);
+        assert!((c[0].delta() - 31.2).abs() < 1e-6);
+        assert!((c[1].delta() - 31.2).abs() < 1e-6);
+        assert!((c[2].delta() + 31.2).abs() < 1e-6);
         let total: f64 = c.iter().map(|c| c.delta()).sum();
         assert!(total.abs() < 1e-6);
         // teammates are not compared with each other: a lone side gets nothing
@@ -440,8 +440,8 @@ mod tests {
                 s(1500.0, 0, 3),
             ],
         );
-        // winners: draw vs each other (0.5), 0.9833 vs the 1-level player,
-        // 1.0 vs the 0-level player -> mean 0.8278 -> +23.6
+        // winners: draw vs each other (0.5), 0.9333 vs the 1-level player,
+        // 1.0 vs the 0-level player -> mean 0.8111 -> +22.4
         let vs_one_level = 1.0 - MARGIN_WEIGHT + MARGIN_WEIGHT * 2.0 / 3.0;
         assert!((c[0].score - (0.5 + vs_one_level + 1.0) / 3.0).abs() < 1e-9);
         assert!((c[0].delta() - c[1].delta()).abs() < 1e-9);
@@ -455,8 +455,8 @@ mod tests {
         assert_eq!(score_for_margin(0.0), 0.5);
         assert_eq!(score_for_margin(1.0), 1.0);
         assert_eq!(score_for_margin(-1.0), 0.0);
-        assert!((score_for_margin(0.5) - 0.975).abs() < 1e-12);
-        assert!((score_for_margin(-0.5) - 0.025).abs() < 1e-12);
+        assert!((score_for_margin(0.5) - 0.9).abs() < 1e-12);
+        assert!((score_for_margin(-0.5) - 0.1).abs() < 1e-12);
         // A rating so low that even the tiny expected-score deficit takes it
         // below zero gets floored.
         let c = two(0, 3, 0.005, 1500.0, 3);
@@ -483,9 +483,9 @@ mod tests {
         let e = 1500.0;
         assert_eq!(
             ddz(6, &[(e, 30), (e, -6), (e, -24)]),
-            vec![24.0, -0.6, -23.4]
+            vec![24.0, -2.4, -21.6]
         );
-        assert_eq!(ddz(6, &[(e, 4), (e, 2), (e, -6)]), vec![22.0, 0.2, -22.2]);
+        assert_eq!(ddz(6, &[(e, 4), (e, 2), (e, -6)]), vec![16.0, 0.8, -16.8]);
         assert_eq!(
             ddz(6, &[(e, 12), (e, 12), (e, -24)]),
             vec![12.0, 12.0, -24.0]
@@ -497,11 +497,11 @@ mod tests {
     fn ddz_unequal_ratings() {
         assert_eq!(
             ddz(6, &[(1700.0, 30), (1500.0, -6), (1500.0, -24)]),
-            vec![21.2, 0.8, -22.0]
+            vec![21.2, -1.0, -20.2]
         );
         assert_eq!(
             ddz(6, &[(1500.0, 30), (1500.0, -6), (1700.0, -24)]),
-            vec![25.4, 0.8, -26.2]
+            vec![25.4, -1.0, -24.4]
         );
     }
 

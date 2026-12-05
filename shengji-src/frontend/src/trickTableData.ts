@@ -202,13 +202,18 @@ export interface DdzAction {
   cards: string[] | null;
 }
 
-/// Fight the Landlord actions as table rows: a row goes once round the
-/// table, a trick ends after two passes in a row (or when the round does)
-/// and its winner is whoever played last. Also the cell of each action.
+/// Fight the Landlord actions as table rows, read left to right and top to
+/// bottom in the columns' (seat) order `order`: a trick starts a new row
+/// (blank before its leader), and a row wraps when play comes back round
+/// to the first column. A trick ends after two passes in a row (or when
+/// the round does) and its winner is whoever played last. Also the cell of
+/// each action.
 export const ddzRows = (
   actions: DdzAction[],
   finished: boolean,
+  order: number[],
 ): { rows: TableTrick[]; cells: TableCell[] } => {
+  const col = (id: number): number => order.indexOf(id);
   const rows: TableTrick[] = [];
   const cells: TableCell[] = [];
   let trickNo = 0;
@@ -229,7 +234,11 @@ export const ddzRows = (
   };
   for (const a of actions) {
     let row = rows[rows.length - 1];
-    if (newTrick || row === undefined || row.plays.some((p) => p.id === a.id)) {
+    if (
+      newTrick ||
+      row === undefined ||
+      row.plays.some((p) => col(p.id) >= col(a.id))
+    ) {
       row = {
         plays: [],
         winner: null,
@@ -272,7 +281,10 @@ const DDZ_ROUND_STARTS = ["DdzMatchStarted", "DdzNextRound"];
 
 /// The latest Fight the Landlord round in the chat as table rows, or null
 /// before any round.
-export const ddzRowsFromChat = (messages: Message[]): TableTrick[] | null => {
+export const ddzRowsFromChat = (
+  messages: Message[],
+  order: number[],
+): TableTrick[] | null => {
   let start = -1;
   messages.forEach((m, i) => {
     const type = m.data?.variant.type;
@@ -298,7 +310,7 @@ export const ddzRowsFromChat = (messages: Message[]): TableTrick[] | null => {
       finished = true;
     }
   }
-  return ddzRows(actions, finished).rows;
+  return ddzRows(actions, finished, order).rows;
 };
 
 /// Everyone who played in the latest Fight the Landlord round, in the
@@ -356,7 +368,10 @@ export const ddzRowsFromSteps = (
       finished = true;
     }
   });
-  const { rows, cells } = ddzRows(actions, finished);
+  const first = steps[0];
+  const order =
+    first !== undefined && "Ddz" in first ? first.Ddz.game.seats : [];
+  const { rows, cells } = ddzRows(actions, finished, order);
   const cellOf: (TableCell | null)[] = steps.map(() => null);
   stepOf.forEach((s, k) => {
     cellOf[s] = cells[k];

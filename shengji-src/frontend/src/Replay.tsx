@@ -269,36 +269,13 @@ const Replay = (props: { id: string }): JSX.Element => {
   if (current === undefined || !("Play" in current || "Ddz" in current)) {
     return <p className="replay-error">This replay cannot be shown.</p>;
   }
-  // The tricks played up to this step, the current one cut at this play.
-  const cell = table.cellOf[step] ?? null;
+  // The whole round stays in the table; this step's play is highlighted.
   const shownCell =
-    cell ??
     table.cellOf
       .slice(0, step + 1)
       .reverse()
-      .find((c) => c !== null) ??
-    null;
-  const played = table.cellOf.slice(1, step + 1).filter((c) => c !== null);
-  const shown = table.tricks.map((t, ti) => ({
-    ...t,
-    plays: t.plays.filter((p) =>
-      played.some((c) => c!.trick === ti && c!.player === p.id),
-    ),
-  }));
-  const tricks = shown
-    .map((t, ti) => {
-      if (t.done !== true || step === last) {
-        return t;
-      }
-      // Fight the Landlord: a trick is over once the next one has begun.
-      const next = shown.findIndex(
-        (n, ni) => ni > ti && n.startsTrick === true,
-      );
-      return next >= 0 && shown[next].plays.length > 0
-        ? t
-        : { ...t, done: false };
-    })
-    .filter((t) => t.plays.length > 0);
+      .find((c) => c !== null) ?? null;
+  const tricks = table.tricks;
   const cellStep = (trick: number, player: number): number =>
     table.cellOf.findIndex(
       (c) => c !== null && c.trick === trick && c.player === player,

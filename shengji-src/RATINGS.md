@@ -15,8 +15,8 @@ tests.
 
 ## The formula
 
-Plain Elo with a K that grows with the match length and a small
-margin-of-victory term. No rating deviation, no volatility, no provisional
+Plain Elo with a K that grows with the match length and a
+margin-of-victory term (80% result, 20% margin). No rating deviation, no volatility, no provisional
 period: a change depends only on the ratings involved and the final result.
 
 For each user `u` let
@@ -31,14 +31,14 @@ team; Finding Friends: every other player; 1v1: the other user):
 
 ```
 margin  m_uv = (L_u − L_v) / T                       ∈ [−1, 1]
-score   s_uv = 0.95 + 0.05·m_uv   if m_uv > 0        (a win is worth ≥ 0.95)
-             = 0.05 + 0.05·m_uv   if m_uv < 0        (a loss is worth ≤ 0.05)
+score   s_uv = 0.8 + 0.2·m_uv     if m_uv > 0        (a win is worth ≥ 0.8)
+             = 0.2 + 0.2·m_uv     if m_uv < 0        (a loss is worth ≤ 0.2)
              = 0.5                if m_uv = 0
 expected E_uv = 1 / (1 + 10^((R_v − R_u) / 2000))
 ```
 
-The result is what counts; the margin is a second-order term that moves a
-result's value by at most 5%. The user's change is the average over their
+The result is what counts; the margin moves a result's value by at most
+20%. The user's change is the average over their
 opponents:
 
 ```
@@ -61,10 +61,10 @@ Two equally rated sides, default N = 5 (`T = 3`, `K = 72`):
 | result | winner's score | Δ winner | Δ loser |
 |---|---|---|---|
 | shutout: loser never left rank 2 | 1.0 | **+36** | −36 |
-| loser got to rank 3 | 0.983 | +34.8 | −34.8 |
-| loser got to rank 4 | 0.967 | +33.6 | −33.6 |
+| loser got to rank 3 | 0.933 | +31.2 | −31.2 |
+| loser got to rank 4 | 0.867 | +26.4 | −26.4 |
 
-So a win against an equal opponent is worth 34–36 points at N = 5
+So a win against an equal opponent is worth 26–36 points at N = 5
 (`16 + 4N` for the full margin). Longer matches swing more: the full-margin
 win is `K/2`: `12·(N − 2)` up to N = 5 (12 at N = 3), then proportional to
 `sqrt(N − 2)` (46.5 at N = 7, 58.8 at N = 10, 72 at N = 14), because a longer
@@ -84,8 +84,8 @@ Rating differences matter the usual Elo way, but on a scale of 2000 (not the
 usual 400), so a gap counts for a fifth as much: the game is mostly luck and
 a gap of 200 means only a 56% chance. A 1700 beating a 1500 by the full
 margin gains `72·(1 − 0.557) ≈ +32`; beating them narrowly (loser at rank 4)
-gains `72·(0.967 − 0.557) ≈ +29`; losing to them narrowly costs the 1700
-`72·(0.033 − 0.557) ≈ −38`.
+gains `72·(0.867 − 0.557) ≈ +22`; losing to them narrowly costs the 1700
+`72·(0.133 − 0.557) ≈ −31`.
 
 Team members share a rank in Tractor, so both members of the winning team
 get the same score against each opponent; their changes differ only through
@@ -103,7 +103,7 @@ points gap as the margin:
 
 ```
 margin  m_uv = (S_u − S_v) / (6 · R)     clamped to [−1, 1]
-score   s_uv as above (0.95 + 0.05·m, 0.05 + 0.05·m, or 0.5)
+score   s_uv as above (0.8 + 0.2·m, 0.2 + 0.2·m, or 0.5)
 Δ_u = K(R) · mean_v (s_uv − E_uv)
 K(R) = 8 · R             for R ≤ 6
      = 48 · sqrt(R / 6)  for R > 6
@@ -115,11 +115,11 @@ Six rounds, totals +30 / −6 / −24:
 
 | ratings (1st / 2nd / 3rd) | 1st | 2nd | 3rd |
 |---|---|---|---|
-| 1500 / 1500 / 1500 | +24.0 | −0.6 | −23.4 |
-| 1700 / 1500 / 1500 | +21.2 | +0.8 | −22.0 |
-| 1500 / 1500 / 1700 | +25.4 | +0.8 | −26.2 |
+| 1500 / 1500 / 1500 | +24.0 | −2.4 | −21.6 |
+| 1700 / 1500 / 1500 | +21.2 | −1.0 | −20.2 |
+| 1500 / 1500 / 1700 | +25.4 | −1.0 | −24.4 |
 
-Other results between equals: +4 / +2 / −6 gives +22.0 / +0.2 / −22.2; a tie
+Other results between equals: +4 / +2 / −6 gives +16.0 / +0.8 / −16.8; a tie
 for first at +12 / +12 / −24 gives +12 / +12 / −24. First or last among
 equals moves about ±12 (3 rounds), ±24 (6), ±29 (9), ±34 (12).
 
@@ -133,8 +133,9 @@ DEPLOY.md) recomputes every rated match from scratch, in order, under the
 current formula, and rewrites the ladders and the per-match numbers shown
 on account pages. Matches recorded without rating and all statistics are
 left alone, and running it twice is harmless. The 2026-09-20 change from a
-25% to a 5% margin term and the 2026-09-21 change of K from 120 to 24 per
-level (every change a fifth of what it was) were applied that way.
+25% to a 5% margin term, the 2026-09-21 change of K from 120 to 24 per
+level (every change a fifth of what it was) and the 2026-12-04 change from
+a 5% to a 20% margin term (both ladders) were applied that way.
 
 ## What is not handled
 

@@ -305,6 +305,9 @@ hand-watching, state dump, `rated` setting and start votes.
 - **Frontend**: `src/ddz/` (`DdzLobby`, `DdzTable`, `DdzHand`); `Game.tsx`
   picks them by room type. The leaderboard, account bar, account page, rated
   banner, match summary and chat take the third ladder.
+  "Auto-pass" (left of the bell, shown while another seat is to play) is
+  client-side and one-shot: it sends `Pass` on your next turn, then turns
+  itself off. It never looks at the hand, so its timing gives nothing away.
 
 ## Time controls
 
@@ -524,15 +527,17 @@ spectators' (nobody, everyone, one player; both seats of a 1v1 user), and
 the trick table, whose cells jump to
 their play. On a trick's last play the point bar already credits the
 trick to its winner (the server only counts it when the trick is
-collected). Left / right step, up / Home and down / End go to the start and
+collected). The table always shows the whole round, the step's play
+highlighted. Left / right step, up / Home and down / End go to the start and
 the end. "Bids:" lists who bid what above the table. "Export round
 (legacy)" copies the round as the old chat lines ("GAME: alice bid ...",
 "... played ...", "... wins the trick ...", rebuilt from the bids and the
 table, not stored) and downloads them as `round-chat.txt`.
 
-Fight the Landlord in the table (`ddzRows`): a row goes once round the
-table, so a long trick takes several rows (its number on the first, a line
-above it); a pass shows as "pass"; a trick ends after two passes in a row
+Fight the Landlord in the table (`ddzRows`): plays read left to right and
+top to bottom in seat order: a trick starts a new row (blank before its
+leader) and wraps when play comes back to the first column, so a long
+trick takes several rows (its number on the first, a line above it); a pass shows as "pass"; a trick ends after two passes in a row
 (or with the round) and its last play is marked as the winner; no points
 column; the landlord is shaded. The live board, while browsing, shows each
 seat's latest action in that trick. The replay page shows the

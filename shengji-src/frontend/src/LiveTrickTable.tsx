@@ -58,7 +58,10 @@ export const useLiveTable = (): {
                   ?.name ?? "",
             }))
           : ddzRoundPlayers(messages);
-      const rows = ddzRowsFromChat(messages);
+      const rows = ddzRowsFromChat(
+        messages,
+        players.map((p) => p.id),
+      );
       return rows === null ? null : { players, tricks: rows };
     }
     // During a round its players are the room's; afterwards (the lobby may

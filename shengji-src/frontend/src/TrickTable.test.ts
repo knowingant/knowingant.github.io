@@ -93,13 +93,16 @@ describe("ddzRows", () => {
         pass(0),
       ],
       false,
+      [0, 1, 2],
     );
-    expect(rows.map((r) => r.num)).toEqual([1, null, null, 2]);
+    // Seat order, left to right: trick 2 starts at 1's column and wraps.
+    expect(rows.map((r) => r.num)).toEqual([1, null, null, 2, null]);
     expect(rows.map((r) => r.plays.map((p) => p.id))).toEqual([
       [0, 1, 2],
       [0, 1, 2],
       [0],
-      [1, 2, 0],
+      [1, 2],
+      [0],
     ]);
     expect(rows[1].plays[0].pass).toBe(true);
     // The winner's cell: 1's last play, in the second row.
@@ -108,29 +111,38 @@ describe("ddzRows", () => {
       [1, true],
       [null, false],
       [1, true],
+      [null, false],
     ]);
     expect(cells[4]).toEqual({ trick: 1, player: 1 });
   });
 
   it("ends the last trick with the round", () => {
-    const { rows } = ddzRows([play(2, ["🂣"]), pass(0), play(1, ["🂤"])], true);
-    expect(rows[0].winner).toBe(1);
-    expect(rows[0].done).toBe(true);
+    const { rows } = ddzRows(
+      [play(2, ["🂣"]), pass(0), play(1, ["🂤"])],
+      true,
+      [0, 1, 2],
+    );
+    // 2 leads alone on the first row; 0 and 1 wrap onto the second.
+    expect(rows.map((r) => r.plays.map((p) => p.id))).toEqual([[2], [0, 1]]);
+    expect(rows[1].winner).toBe(1);
+    expect(rows[1].done).toBe(true);
   });
 
   it("reads the latest round from the chat", () => {
     const passed = (actor: number): Message =>
       line(actor, { type: "DdzPassed" });
-    const rows = ddzRowsFromChat([
-      line(0, { type: "DdzMatchStarted", rounds: 3 }),
-      played(0, ["🂡"]),
-      line(0, { type: "DdzNextRound", round: 2 }),
-      played(1, ["🂢"]),
-      passed(2),
-      passed(0),
-    ]);
-    expect(rows!.length).toBe(1);
-    expect(rows![0].plays.map((p) => p.id)).toEqual([1, 2, 0]);
+    const rows = ddzRowsFromChat(
+      [
+        line(0, { type: "DdzMatchStarted", rounds: 3 }),
+        played(0, ["🂡"]),
+        line(0, { type: "DdzNextRound", round: 2 }),
+        played(1, ["🂢"]),
+        passed(2),
+        passed(0),
+      ],
+      [0, 1, 2],
+    );
+    expect(rows!.map((r) => r.plays.map((p) => p.id))).toEqual([[1, 2], [0]]);
     expect(rows![0].winner).toBe(1);
   });
 });

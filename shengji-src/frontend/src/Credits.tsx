@@ -61,6 +61,15 @@ const ChangeLog = (): JSX.Element => {
           you&apos;re in the game.
         </p>
         <h2>Change Log</h2>
+        <p>12/4/2026:</p>
+        <ul>
+          <li>
+            Ratings: the margin (how far the losers got, or the points gap in
+            Fight the Landlord) now moves a result&apos;s value by up to 20%
+            instead of 5%. All rated matches were recomputed.
+          </li>
+          <li>Fight the Landlord: an auto-pass button.</li>
+        </ul>
         <p>12/2/2026:</p>
         <ul>
           <li>
