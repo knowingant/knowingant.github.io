@@ -935,11 +935,6 @@ label {
   padding: 0 10px;
 }
 
-.ddz-actions button.auto-pass-on {
-  font-weight: bold;
-  box-shadow: inset 0 0 0 2px #2a7;
-}
-
 /* A spectator's view of the three hands, one under the other, under the
    "Watch" picker at the top of the game (as in Tractor). */
 .ddz-watched {

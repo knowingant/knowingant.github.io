@@ -10106,7 +10106,7 @@ var DdzTable = function (props) {
         react.createElement("p", { className: "ddz-info" }, info.join(" · ")),
         mySeat >= 0 ? (react.createElement("div", { className: "ddz-actions" },
             actions,
-            round.stage === "Playing" && !myTurn ? (react.createElement("button", { className: classnames_default()("big", { "auto-pass-on": autoPass }), "aria-pressed": autoPass, title: "Pass on your next turn", onClick: function () { return setAutoPass(!autoPass); } },
+            round.stage === "Playing" && !myTurn ? (react.createElement("button", { className: "big", "aria-pressed": autoPass, title: "Pass on your next turn", onClick: function () { return setAutoPass(!autoPass); } },
                 "Auto-pass: ",
                 autoPass ? "on" : "off")) : null,
             round.stage !== "Finished" &&
@@ -12294,4 +12294,4 @@ var Timeout = function (props) {
 /******/ 	
 /******/ })()
 ;
-//# sourceMappingURL=main.f83189f183562d03c3bd.js.map
+//# sourceMappingURL=main.c914412738f4d585a0bd.js.map

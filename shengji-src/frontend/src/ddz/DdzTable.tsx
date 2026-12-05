@@ -322,7 +322,7 @@ const DdzTable = (props: IProps): JSX.Element => {
           {actions}
           {round.stage === "Playing" && !myTurn ? (
             <button
-              className={classNames("big", { "auto-pass-on": autoPass })}
+              className="big"
               aria-pressed={autoPass}
               title="Pass on your next turn"
               onClick={() => setAutoPass(!autoPass)}
