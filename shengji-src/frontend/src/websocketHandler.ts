@@ -63,10 +63,13 @@ const appendMessage = (
   messages: truncateMessages([...state.messages, message]),
 });
 
-/// `ChatHistory` arrives once on joining: the room's recent chat, which
-/// replaces what we have, keeping only lines that arrived live and are not
-/// in it (matched one for one, so repeated lines are not lost).
-const chatHistoryHandler: WebsocketHandler = (
+/// `ChatHistory` arrives on joining (and on every reconnect): the room's
+/// recent chat, which replaces what we have. Of our own lines only those
+/// after the last one it contains are kept (live lines it doesn't have yet,
+/// matched one for one, so repeated lines are not lost); older ones, from
+/// before a reconnect, would otherwise land after it, out of order (the
+/// trick table would then mix two rounds).
+export const chatHistoryHandler: WebsocketHandler = (
   state: AppState,
   message: GameMessage,
 ) => {
@@ -81,15 +84,23 @@ const chatHistoryHandler: WebsocketHandler = (
     const key = JSON.stringify(m);
     unmatched.set(key, (unmatched.get(key) ?? 0) + 1);
   }
-  const extra = state.messages.filter((m) => {
+  let lastMatched = -1;
+  const matched = state.messages.map((m, i) => {
     const key = JSON.stringify(m);
     const left = unmatched.get(key) ?? 0;
     if (left > 0) {
       unmatched.set(key, left - 1);
-      return false;
+      lastMatched = i;
+      return true;
     }
-    return true;
+    return false;
   });
+  // Nothing in common: what we have is all older than the history (a long
+  // disconnect), so none of it is kept.
+  const extra =
+    lastMatched < 0 && history.length > 0
+      ? []
+      : state.messages.filter((_, i) => i > lastMatched && !matched[i]);
   return { messages: truncateMessages([...history, ...extra]) };
 };
 

@@ -514,8 +514,7 @@ picked unused under the same lock as the insert, `round_key`, `match_key`, `room
 `played_at`, `data`),
 and the room gets `GameMessage::ReplaySaved {id}` (kept in the chat log).
 `GET /api/replays/:id` serves the stored bytes with `Content-Encoding:
-gzip`; anyone with the id can read it. Fight the Landlord rounds are not
-recorded. `GET /api/matches` and the account page's recent matches carry
+gzip`; anyone with the id can read it. `GET /api/matches` and the account page's recent matches carry
 `replays` (the ids of the match's rounds, in order), linked as "replays 1 2
 3" in the match header. Replays saved before `match_key` existed get it
 from `rounds` at startup.

@@ -1100,9 +1100,12 @@ var chatLineOf = function (message) {
 var appendMessage = function (state, message) { return ({
     messages: truncateMessages(__spreadArray(__spreadArray([], state.messages, true), [message], false)),
 }); };
-/// `ChatHistory` arrives once on joining: the room's recent chat, which
-/// replaces what we have, keeping only lines that arrived live and are not
-/// in it (matched one for one, so repeated lines are not lost).
+/// `ChatHistory` arrives on joining (and on every reconnect): the room's
+/// recent chat, which replaces what we have. Of our own lines only those
+/// after the last one it contains are kept (live lines it doesn't have yet,
+/// matched one for one, so repeated lines are not lost); older ones, from
+/// before a reconnect, would otherwise land after it, out of order (the
+/// trick table would then mix two rounds).
 var chatHistoryHandler = function (state, message) {
     var _a;
     if (!("ChatHistory" in message)) {
@@ -1117,16 +1120,23 @@ var chatHistoryHandler = function (state, message) {
         var key = JSON.stringify(m);
         unmatched.set(key, ((_a = unmatched.get(key)) !== null && _a !== void 0 ? _a : 0) + 1);
     }
-    var extra = state.messages.filter(function (m) {
+    var lastMatched = -1;
+    var matched = state.messages.map(function (m, i) {
         var _a;
         var key = JSON.stringify(m);
         var left = (_a = unmatched.get(key)) !== null && _a !== void 0 ? _a : 0;
         if (left > 0) {
             unmatched.set(key, left - 1);
-            return false;
+            lastMatched = i;
+            return true;
         }
-        return true;
+        return false;
     });
+    // Nothing in common: what we have is all older than the history (a long
+    // disconnect), so none of it is kept.
+    var extra = lastMatched < 0 && history.length > 0
+        ? []
+        : state.messages.filter(function (_, i) { return i > lastMatched && !matched[i]; });
     return { messages: truncateMessages(__spreadArray(__spreadArray([], history, true), extra, true)) };
 };
 /// Live chat: `Message`, `Broadcast`, `System` and `MatchRated` lines.
@@ -12294,4 +12304,4 @@ var Timeout = function (props) {
 /******/ 	
 /******/ })()
 ;
-//# sourceMappingURL=main.c914412738f4d585a0bd.js.map
+//# sourceMappingURL=main.2553458e8cfe9d703d51.js.map
