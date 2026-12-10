@@ -28,7 +28,7 @@ I currently offer 1:1 tutoring for contest math; contact me at
 
 ## Recorded presentations
 
-- **A tour of the generalized Catalan numbers**
+- **A tour of the generalized Catalan numbers** 🌶🌶🌶
 [(pdf)](primes-talk/primes-talk.pdf) [(youtube)](https://youtu.be/dsFPs1UOboo)
 
     A talk on the generalized Catalan numbers
@@ -36,7 +36,7 @@ I currently offer 1:1 tutoring for contest math; contact me at
     Given at the 2026 Fall-Term PRIMES conference.
     Thanks to Timothy Chen for filming.
 
-- **Penguins**
+- **Penguins** 🌶
 [(pdf)](stack-sorting/stack-sorting.pdf) [(tex)](stack-sorting/stack-sorting.tex) [(youtube)](https://youtu.be/4Pg7ZQRtXYY)
 
     A ten-minute RSI talk on stack-sorting
@@ -57,7 +57,7 @@ I currently offer 1:1 tutoring for contest math; contact me at
 
     Intended for intermediate complex bashers who can finish `BGW-complex`.
     We also introduce the Jacobi bialternant formula.
-    The main content of this handout is 14 walkthroughs.
+    The main content of this handout is 15 walkthroughs.
 
 - **Estimation** 🌶–🌶🌶
 [(pdf)](estimation/estimation.pdf) [(tex)](estimation/estimation.tex)
