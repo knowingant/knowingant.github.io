@@ -23,7 +23,7 @@ See the rules as a [pdf](/diamond/diamond.pdf) or as [tex](/diamond/diamond.tex)
 
 List of victors with number of points:
 - 81: Daniel Ge
-- 50: Calvin Wang
+- 52: Calvin Wang
 - 48: Alex Wang (limonene)
 - 48: Neal Yan
 - 42: Xindi Luo

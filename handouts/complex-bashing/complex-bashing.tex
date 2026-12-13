@@ -587,16 +587,23 @@ These problems are relatively straightforward and should be tried before the wal
 \end{example}
 
 \begin{walkthrough}
-    I completed the following bash in around 15 minutes after finishing the problems on the math section on the ACT.
-
-    Let $O$ be the center of $\Gamma$. Let $P \neq A$ be the second intersection of the external bisector of $\angle BAC$ and $\Gamma$. Let $Q$ be the intersection of lines $AP$ and $BC$. Redefine $J$ as the intersection between the internal bisector of $\angle UTV$ and the internal bisector of $\angle BAC$; we show our $J$ is the $T$-excenter of $\triangle TUV$.
-
-    Complex bash with $\Gamma$ as the unit circle.
+    Let $O$ be the center of $\Gamma$. Let $P \neq A$ be the second intersection of the external bisector of $\angle BAC$ and $\Gamma$. Redefine $J$ as the intersection between the internal bisector of $\angle UTV$ and the internal bisector of $\angle BAC$; we show our $J$ is the $T$-excenter of $\triangle TUV$. Complex bash with $\Gamma$ as the unit circle.
 
     \begin{walk}
         \ii Prove that $p^2 = bc$.
         \ii Show that the internal bisector of $\angle UTV$ passes through $O$, hence $\frac jt \in \RR$. Use this along with the fact that $AP \perp AJ$ to compute $j = \frac{xy(a - p)}{xy - ap}$.
     \end{walk}
+
+    We have the condition that $\ol{XY}$, $\ol{BC}$, and $\ol{AP}$ concur, or that there exists a complex number $q$ such that
+    \begin{align*}
+        q + \ol qxy &= x + y \\
+        q + \ol qbc &= b + c \\
+        q + \ol qap &= a + p.
+    \end{align*}
+    As vectors, this is
+    \[q\mat{1 \\ 1 \\ 1} + \ol q\mat{xy \\ bc \\ ap} - \mat{x + y \\ b + c \\ a + p} = \mat{0 \\ 0 \\ 0}.\]
+    Hence there is a nontrivial linear combination between these vectors, so
+    \[\deter{1 & x + y & xy \\ 1 & b + c & bc \\ 1 & a + p & ap} = 0. \tag{$\dagger$}\]
 
     Since $J$ and $T$ lie on opposite sides of line $UV$, $J$ cannot be the incenter of $\triangle TUV$. Hence if we show the distance from $J$ to $BC$ is equal to the distance from $J$ to $TX$, we are done.
 
@@ -604,24 +611,13 @@ These problems are relatively straightforward and should be tried before the wal
         \ii Show $\lvert j + \ol jbc - b - c\rvert = \lvert j + \ol jx^2 - 2x\rvert$ is equivalent.
         \ii Convince yourself it's enough to show
         \[\frac{j + \ol jbc - b - c}p = \frac{j + \ol jx^2 - 2x}x.\]
-        \ii Multiply by $p$ and write $j = xy\ol j$ to get
+        \ii Multiply by $p$ and write $j = xy\ol j$ to show this is equivalent to
         \[(xy + bc)\ol j - (b + c) = p(x + y)\ol j - 2p. \tag{$\bigstar$}\]
-        At this point, we are happy because this expression is symmetric in $x$ and $y$.
+        \ii From $(\bigstar)$, eliminate $bc$ with $bc = p^2$, eliminate $b + c$ with $(\dagger)$, and eliminate $\ol j$ with $\ol j = \frac{a - p}{xy - ap}$.
     \end{walk}
-
-    In some sense, the values $a$, $p$, $x$, $y$, $b$, and $c$ that appear in the above equation ($a$ appearing implicitly through our expression of $\ol j$) are related to each other ``through'' the point $q$, since the lines $AP$, $XY$, and $BC$ all pass through $Q$. In particular, we have the three relations
-    \begin{align*}
-        q + \ol qbc &= b + c \\
-        q + \ol qxy &= x + y \\
-        q + \ol qap &= a + p.
-    \end{align*}
-    So things like $b + c$ and $x + y$ have ``nice'' expressions in terms of $q$ and $\ol q$, but they don't necessarily have nice expressions in terms of each other. So the easiest way to relate these expressions is by writing them in terms of $q$ and $\ol q$.
-
+    Once we've used all conditions, $x$, $y$, and $\ol j$ should be gone. Now $(\bigstar)$ is a polynomial condition in $a$, $p$, $x$, and $y$, which should simplify to $0 = 0$.
     \begin{walk}[resume]
-        \ii Write $(\bigstar)$ in terms of $a$, $p$, $q$, $\ol q$, and $xy$ by substituting $bc = p^2$, $b + c = q + \ol qp^2$, and $x + y = q + \ol qxy$. You should get
-        \[(xy + p^2)\ol j - (q + \ol qp^2) = p(q + \ol qxy)\ol j - 2p.\]
-        \ii Expand with $\ol j = \frac{a - p}{xy - ap}$.
-        \ii We haven't used the fact that $Q$ lies on line $AP$ yet. Use $q + \ol qap = a + p$ to finish.
+        \ii Verify $(\bigstar)$ indeed simplifies to $0 = 0$. You can do this by direct expansion. Depending on how your $(\bigstar)$ looks, the following approach might be easier: note that it's a degree-$3$ polynomial in $p$, then verify the identity for four distinct values of $p$.
     \end{walk}
 \end{walkthrough}
 
@@ -765,7 +761,7 @@ dot("$S$", S, dir(210));
 
     The third solution is by \texttt{pieater314159}. We will need the following fact.
     \begin{theorem*}
-        [M\"obius transformations send clines to clines]
+        [M\"obius transformations]
         A cline is either a circle or a line.\footnote{A line is a circle passing through the point at infinity.} A M\"obius transformation is one of the form $z \mapsto \frac{az + b}{cz + d}$ where $a,b,c,d \in \CC$ and $ad - bc \neq 0$. Then
         \begin{itemize}
             \ii M\"obius transformations send clines to clines, and
@@ -807,7 +803,7 @@ dot("$S$", S, dir(210));
     So if a solution not suffering from configuration issues exists, our system has at least two distinct solutions, so a certain determinant is zero.
     \begin{walk}[resume]
         \ii Let $t = \frac{\lambda_2}{\lambda_1}$. Show that the determinant is a degree-$4$ polynomial in $t$.
-        \ii Show that $PQRS$ cyclic is equivalent to $t = \frac{pr}{qs}$, so it should be a root of the above polynomial. Guess two more roots.
+        \ii Show that $PQRS$ cyclic is equivalent to $t = \frac{pr}{qs}$, so it should be a root of the above polynomial. Verify this and guess two more roots.
         \ii Find the last root by computing the product of the roots and Vieta jumping.
         \ii Show that the other roots are extraneous.
     \end{walk}
