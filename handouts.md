@@ -26,7 +26,7 @@ Please let me know about any errors, if you have any questions, or if you want s
 I currently offer 1:1 tutoring for contest math; contact me at
 [luomichaelcunhao@gmail.com](mailto:luomichaelcunhao@gmail.com).
 
-## Recorded presentations
+## Presentations
 
 - **A tour of the generalized Catalan numbers** 🌶🌶🌶
 [(pdf)](primes-talk/primes-talk.pdf) [(youtube)](https://youtu.be/dsFPs1UOboo)
@@ -35,6 +35,11 @@ I currently offer 1:1 tutoring for contest math; contact me at
     meant for a general mathematical audience.
     Given at the 2026 Fall-Term PRIMES conference.
     Thanks to Timothy Chen for filming.
+
+- **Minnetonka Math Team's history**
+[(pdf)](tonka-math-history/tonka-math-history.pdf) [(pdf)](tonka-math-history/tonka-math-history.tex)
+
+    The history of the Minnetonka Math Team.
 
 - **Penguins** 🌶
 [(pdf)](stack-sorting/stack-sorting.pdf) [(tex)](stack-sorting/stack-sorting.tex) [(youtube)](https://youtu.be/4Pg7ZQRtXYY)
