@@ -12,6 +12,7 @@
 \usepackage[dvipsnames]{xcolor}
 \usepackage[centertableaux,nobaseline,boxsize=1.3em]{ytableau}
 \usepackage{mathtools}
+\usepackage{booktabs}
 
 \usetheme{Madrid}
 \usecolortheme{default}
@@ -38,6 +39,8 @@
 \definecolor{mnnavy}{HTML}{002D5D}
 \definecolor{mnsky}{HTML}{52C9E8}
 \newcommand{\mnnavy}[1]{\textcolor{mnnavy}{#1}}
+\definecolor{mtka}{HTML}{003698}
+\newcommand{\mtka}[1]{\textcolor{mtka}{#1}}
 \newcommand{\mnsky}[1]{\textcolor{mnsky}{#1}}
 % \navybox{x}: x (as math) in white on a navy box, for navy color-coding that stays
 % readable; works in text and math, and shrinks with the text in sub/superscripts
@@ -162,7 +165,7 @@
 
 \newcommand\blfootnote[1]{%
   \begingroup
-  \renewcommand\thefootnote{}\footnote{#1}%
+  \renewcommand\thefootnote{}\footnote{\tiny #1}%
   \addtocounter{footnote}{-1}%
   \endgroup
 }

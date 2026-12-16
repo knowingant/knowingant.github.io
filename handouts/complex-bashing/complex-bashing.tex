@@ -17,7 +17,6 @@
 
 \begin{quote}
     \sffamily\small
-
     [Complex bashing] will keep you alive, even if you are an inch from death, but at a terrible price. You have slain something pure and defenseless to save yourself, and you will have but a half-life, a cursed life, from the moment [you write ``let $(ABC)$ be the unit circle.'']
 
     \medskip
@@ -315,7 +314,7 @@ These problems are relatively straightforward and should be tried before the wal
 \begin{walkthrough}
     Problems you can complex bash in your head are rare, but this is one of them. We will (of course) let $\omega$ be the unit circle. Let $\ol{AB}$ be a chord of $\omega$ containing $P$.
 
-    One possible approach is to solve for $b$ in terms of $a$ and $p$. However, this is a terrible idea. The problem is symmetric in $A$ and $B$, so this approach breaks symmetry. We want to keep everything symmetric, so in some sense, we'd like to work with the variables $a + b$ and $= ab$, rather than $a$ and $b$ themselves.
+    One possible approach is to solve for $b$ in terms of $a$ and $p$. However, this is a terrible idea. The problem is symmetric in $A$ and $B$, so this approach breaks symmetry. We want to keep everything symmetric, so in some sense, we'd like to work with the variables $a + b$ and $ab$, rather than $a$ and $b$ themselves.
     \begin{walk}
         \ii Write down the condition that $P$ lies on $\ol{AB}$.
         \ii We need to show $\frac12(a + b)$ lies on a fixed circle. Use the above condition to rewrite this in terms of $ab$.
@@ -445,8 +444,8 @@ These problems are relatively straightforward and should be tried before the wal
 \end{example}
 
 \begin{walkthrough}
-    I solved this problem on a MOP 2025 team contest. I presented my solution to Carl. After I was done, he said my setup was clean. We went on to win the contest.
-
+    I solved this problem on a MOP 2025 team contest. We went on to win.
+    
     Let $\omega$ be the unit circle. Let $\Gamma$ have radius $r$ and be centered at $k \in \RR$. Let $\ell$ be tangent to $\omega$ at $Z$.
     \begin{walk}
         \ii Use the fact that $p$ lies on $\Gamma$ to obtain $p\ol p = k(p + \ol p) + r^2 - k^2$.
@@ -560,7 +559,7 @@ These problems are relatively straightforward and should be tried before the wal
     \begin{walk}
         \ii From the first two angle conditions and the fact that $XYZT$ lies inside $\triangle ABC$, obtain
         \[(a - x)(a + x) \sim (b - x)(c + x) \sim (b + x)(c - x).\]
-        Use the fact that $x \sim y$ implies $x \sim y + \lambda x$ for all $\lambda \in \RR$ to show that the above implies
+        Use the fact that $u \sim v$ implies $u \sim v + \lambda u$ for all $\lambda \in \RR$ to show that the above implies
         \[a^2 - x^2 \sim bc - a^2 \sim x(b - c).\]
         \ii Since $b \neq c$, conclude that $x \sim \frac{bc - a^2}{b - c}$, and similarly, $y \sim \frac{bc - a^2}{b - c}$ as well.
     \end{walk}
@@ -805,7 +804,7 @@ dot("$S$", S, dir(210));
         \ii Let $t = \frac{\lambda_2}{\lambda_1}$. Show that the determinant is a degree-$4$ polynomial in $t$.
         \ii Show that $PQRS$ cyclic is equivalent to $t = \frac{pr}{qs}$, so it should be a root of the above polynomial. Verify this and guess two more roots.
         \ii Find the last root by computing the product of the roots and Vieta jumping.
-        \ii Show that the other roots are extraneous.
+        \ii Show that the roots not equal to $\frac{or}{qs}$ are extraneous.
     \end{walk}
 \end{walkthrough}
 
