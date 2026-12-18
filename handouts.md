@@ -37,7 +37,7 @@ I currently offer 1:1 tutoring for contest math; contact me at
     Thanks to Timothy Chen for filming.
 
 - **Minnetonka Math Team's history**
-[(pdf)](tonka-math-history/tonka-math-history.pdf) [(pdf)](tonka-math-history/tonka-math-history.tex)
+[(pdf)](tonka-math-history/tonka-math-history.pdf) [(tex)](tonka-math-history/tonka-math-history.tex)
 
     The history of the Minnetonka Math Team.
 
