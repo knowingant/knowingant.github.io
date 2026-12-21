@@ -101,7 +101,7 @@ export function decodeBinaryMessage(
 const WebsocketProvider: React.FunctionComponent<
   React.PropsWithChildren<IProps>
 > = (props: IProps) => {
-  const { state, updateState } = React.useContext(AppStateContext);
+  const { updateState, getState } = React.useContext(AppStateContext);
   const { decodeWireFormat } = React.useContext(WasmContext);
   const { setTimeout, clearTimeout } = React.useContext(TimerContext);
   const [timer, setTimer] = React.useState<number | null>(null);
@@ -112,23 +112,15 @@ const WebsocketProvider: React.FunctionComponent<
   const wsRef = React.useRef<WebSocket | null>(null);
   const pendingRef = React.useRef<string[]>([]);
 
-  // Because state/updateState are passed in and change every time something
-  // happens, we need to maintain a reference to these props to prevent stale
-  // closures which may happen if state/updateState is changed between when an
-  // event listener is registered and when it fires.
-  // https://reactjs.org/docs/hooks-faq.html#why-am-i-seeing-stale-props-or-state-inside-my-function
-  const stateRef = React.useRef(state);
-  const updateStateRef = React.useRef(updateState);
+  // Listeners outlive the render that registered them, so they go through
+  // refs. App state is read with `getState`, never from a render: messages
+  // can arrive faster than a slow device renders, and each has to build on
+  // the one before it or chat lines (and so new rounds) are lost.
   const timerRef = React.useRef(timer);
   const setTimerRef = React.useRef(setTimer);
   const setTimeoutRef = React.useRef(setTimeout);
   const clearTimeoutRef = React.useRef(clearTimeout);
   const decodeRef = React.useRef(decodeWireFormat);
-
-  React.useEffect(() => {
-    stateRef.current = state;
-    updateStateRef.current = updateState;
-  }, [state, updateState]);
 
   React.useEffect(() => {
     setTimeoutRef.current = setTimeout;
@@ -148,10 +140,10 @@ const WebsocketProvider: React.FunctionComponent<
     if (message && typeof message === "object" && "Kicked" in message) {
       ws.close();
     } else {
-      updateStateRef.current({
+      updateState({
         connected: true,
         everConnected: true,
-        ...websocketHandler(stateRef.current, message, (msg) => {
+        ...websocketHandler(getState(), message, (msg) => {
           ws.send(JSON.stringify(msg));
         }),
       });
@@ -172,7 +164,7 @@ const WebsocketProvider: React.FunctionComponent<
     wsRef.current = ws;
 
     ws.addEventListener("open", () => {
-      updateStateRef.current({ connected: true, everConnected: true });
+      updateState({ connected: true, everConnected: true });
       const pending = pendingRef.current;
       pendingRef.current = [];
       pending.forEach((m) => ws.send(m));
@@ -182,15 +174,15 @@ const WebsocketProvider: React.FunctionComponent<
         wsRef.current = null;
       }
       pendingRef.current = [];
-      updateStateRef.current({ connected: false });
+      updateState({ connected: false });
     });
     ws.addEventListener("error", () => {
       // Only surface connection failures on the landing page; in a room the
       // "disconnected, please refresh" screen takes over.
-      if (stateRef.current.gameState === null) {
-        updateStateRef.current({
+      if (getState().gameState === null) {
+        updateState({
           errors: [
-            ...stateRef.current.errors,
+            ...getState().errors,
             `Could not connect to the game server at ${apiHost()}. ` +
               "Try disabling your ad blocker. If you're on a filtered network, " +
               "use a VPN or switch networks.",
@@ -217,9 +209,9 @@ const WebsocketProvider: React.FunctionComponent<
         const f = (buf: ArrayBuffer): void => {
           const message = decodeBinaryMessage(buf, decodeRef.current);
           if (message === null) {
-            updateStateRef.current({
+            updateState({
               errors: [
-                ...stateRef.current.errors,
+                ...getState().errors,
                 "Could not decode a message from the server.",
               ],
             });
@@ -261,7 +253,7 @@ const WebsocketProvider: React.FunctionComponent<
 
     const localTimerRef = setTimeoutRef.current(() => {
       if (timerRef.current === localTimerRef) {
-        updateStateRef.current({ connected: false });
+        updateState({ connected: false });
       }
     }, 5000);
 

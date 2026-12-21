@@ -960,6 +960,7 @@ var appState = combineState({
 var AppStateContext = react.createContext({
     state: appState.loadDefault(),
     updateState: function () { },
+    getState: function () { return appState.loadDefault(); },
 });
 var SettingsContext = react.createContext(appState.loadDefault().settings);
 var AppStateConsumer = AppStateContext.Consumer;
@@ -967,14 +968,16 @@ var AppStateProvider = function (props) {
     var _a = react.useState(function () {
         return appState.loadDefault();
     }), state = _a[0], setState = _a[1];
-    var updateState = function (newState) {
-        setState(function (s) {
-            var combined = __assign(__assign({}, s), newState);
-            appState.persist(state, combined);
-            return combined;
-        });
-    };
-    return (react.createElement(AppStateContext.Provider, { value: { state: state, updateState: updateState } },
+    var latest = react.useRef(state);
+    var getState = react.useCallback(function () { return latest.current; }, []);
+    var updateState = react.useCallback(function (newState) {
+        var before = latest.current;
+        var combined = __assign(__assign({}, before), newState);
+        latest.current = combined;
+        appState.persist(before, combined);
+        setState(combined);
+    }, []);
+    return (react.createElement(AppStateContext.Provider, { value: { state: state, updateState: updateState, getState: getState } },
         react.createElement(SettingsContext.Provider, { value: state.settings }, props.children)));
 };
 /* harmony default export */ const src_AppStateProvider = (AppStateProvider);
@@ -1447,7 +1450,7 @@ function decodeBinaryMessage(buf, decode) {
     }
 }
 var WebsocketProvider = function (props) {
-    var _a = react.useContext(AppStateContext), state = _a.state, updateState = _a.updateState;
+    var _a = react.useContext(AppStateContext), updateState = _a.updateState, getState = _a.getState;
     var decodeWireFormat = react.useContext(WasmContext/* default */.A).decodeWireFormat;
     var _b = react.useContext(TimerProvider/* TimerContext */.P), setTimeout = _b.setTimeout, clearTimeout = _b.clearTimeout;
     var _c = react.useState(null), timer = _c[0], setTimer = _c[1];
@@ -1457,22 +1460,15 @@ var WebsocketProvider = function (props) {
     // page (signing in, reading the rules) for much longer than that.
     var wsRef = react.useRef(null);
     var pendingRef = react.useRef([]);
-    // Because state/updateState are passed in and change every time something
-    // happens, we need to maintain a reference to these props to prevent stale
-    // closures which may happen if state/updateState is changed between when an
-    // event listener is registered and when it fires.
-    // https://reactjs.org/docs/hooks-faq.html#why-am-i-seeing-stale-props-or-state-inside-my-function
-    var stateRef = react.useRef(state);
-    var updateStateRef = react.useRef(updateState);
+    // Listeners outlive the render that registered them, so they go through
+    // refs. App state is read with `getState`, never from a render: messages
+    // can arrive faster than a slow device renders, and each has to build on
+    // the one before it or chat lines (and so new rounds) are lost.
     var timerRef = react.useRef(timer);
     var setTimerRef = react.useRef(setTimer);
     var setTimeoutRef = react.useRef(setTimeout);
     var clearTimeoutRef = react.useRef(clearTimeout);
     var decodeRef = react.useRef(decodeWireFormat);
-    react.useEffect(function () {
-        stateRef.current = state;
-        updateStateRef.current = updateState;
-    }, [state, updateState]);
     react.useEffect(function () {
         setTimeoutRef.current = setTimeout;
         clearTimeoutRef.current = clearTimeout;
@@ -1489,7 +1485,7 @@ var WebsocketProvider = function (props) {
             ws.close();
         }
         else {
-            updateStateRef.current(WebsocketProvider_assign({ connected: true, everConnected: true }, websocketHandler(stateRef.current, message, function (msg) {
+            updateState(WebsocketProvider_assign({ connected: true, everConnected: true }, websocketHandler(getState(), message, function (msg) {
                 ws.send(JSON.stringify(msg));
             })));
         }
@@ -1505,7 +1501,7 @@ var WebsocketProvider = function (props) {
         var ws = new WebSocket((0,api/* wsUrl */.yq)());
         wsRef.current = ws;
         ws.addEventListener("open", function () {
-            updateStateRef.current({ connected: true, everConnected: true });
+            updateState({ connected: true, everConnected: true });
             var pending = pendingRef.current;
             pendingRef.current = [];
             pending.forEach(function (m) { return ws.send(m); });
@@ -1515,14 +1511,14 @@ var WebsocketProvider = function (props) {
                 wsRef.current = null;
             }
             pendingRef.current = [];
-            updateStateRef.current({ connected: false });
+            updateState({ connected: false });
         });
         ws.addEventListener("error", function () {
             // Only surface connection failures on the landing page; in a room the
             // "disconnected, please refresh" screen takes over.
-            if (stateRef.current.gameState === null) {
-                updateStateRef.current({
-                    errors: WebsocketProvider_spreadArray(WebsocketProvider_spreadArray([], stateRef.current.errors, true), [
+            if (getState().gameState === null) {
+                updateState({
+                    errors: WebsocketProvider_spreadArray(WebsocketProvider_spreadArray([], getState().errors, true), [
                         "Could not connect to the game server at ".concat((0,api/* apiHost */.nz)(), ". ") +
                             "Try disabling your ad blocker. If you're on a filtered network, " +
                             "use a VPN or switch networks.",
@@ -1550,8 +1546,8 @@ var WebsocketProvider = function (props) {
                 var f = function (buf) {
                     var message = decodeBinaryMessage(buf, decodeRef.current);
                     if (message === null) {
-                        updateStateRef.current({
-                            errors: WebsocketProvider_spreadArray(WebsocketProvider_spreadArray([], stateRef.current.errors, true), [
+                        updateState({
+                            errors: WebsocketProvider_spreadArray(WebsocketProvider_spreadArray([], getState().errors, true), [
                                 "Could not decode a message from the server.",
                             ], false),
                         });
@@ -1590,7 +1586,7 @@ var WebsocketProvider = function (props) {
         // we should assume we have lost our websocket connection.
         var localTimerRef = setTimeoutRef.current(function () {
             if (timerRef.current === localTimerRef) {
-                updateStateRef.current({ connected: false });
+                updateState({ connected: false });
             }
         }, 5000);
         setTimerRef.current(localTimerRef);
@@ -7731,7 +7727,15 @@ var ChatMessage = function (props) {
 var PlayCards = function (props) {
     var play = props.play;
     if (play.units.length > 1) {
-        return (react.createElement(react.Fragment, null, play.units.map(function (unit, ui) { return (react.createElement("span", { className: "tt-unit", key: ui }, unit.map(function (card, i) { return (react.createElement(src_InlineCard, { card: card, key: i })); }))); })));
+        // "AA + K"; a throw of singles only is spaced instead: "A K".
+        var singles_1 = play.units.every(function (unit) { return unit.length === 1; });
+        return (react.createElement(react.Fragment, null, play.units.map(function (unit, ui) { return (react.createElement(react.Fragment, { key: ui },
+            react.createElement("span", { className: "tt-unit" }, unit.map(function (card, i) { return (
+            // The plus stays on the line of the card it precedes.
+            react.createElement("span", { key: i },
+                !singles_1 && ui > 0 && i === 0 ? "+" : null,
+                react.createElement(src_InlineCard, { card: card }))); })),
+            " ")); })));
     }
     return (react.createElement(react.Fragment, null, play.cards.map(function (card, i) { return (react.createElement(src_InlineCard, { card: card, key: i })); })));
 };
@@ -12304,4 +12308,4 @@ var Timeout = function (props) {
 /******/ 	
 /******/ })()
 ;
-//# sourceMappingURL=main.2553458e8cfe9d703d51.js.map
+//# sourceMappingURL=main.b32d79238a605161ab32.js.map

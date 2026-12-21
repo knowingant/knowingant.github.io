@@ -118,11 +118,14 @@ const appState: State<AppState> = combineState({
 interface Context {
   state: AppState;
   updateState: (newState: Partial<AppState>) => void;
+  /// The newest state, including updates that have not rendered yet.
+  getState: () => AppState;
 }
 
 export const AppStateContext = React.createContext<Context>({
   state: appState.loadDefault(),
   updateState: () => {},
+  getState: () => appState.loadDefault(),
 });
 
 export const SettingsContext = React.createContext<Settings>(
@@ -138,15 +141,17 @@ const AppStateProvider = (props: IProps): JSX.Element => {
   const [state, setState] = React.useState<AppState>(() => {
     return appState.loadDefault();
   });
-  const updateState = (newState: Partial<AppState>): void => {
-    setState((s) => {
-      const combined = { ...s, ...newState };
-      appState.persist(state, combined);
-      return combined;
-    });
-  };
+  const latest = React.useRef(state);
+  const getState = React.useCallback(() => latest.current, []);
+  const updateState = React.useCallback((newState: Partial<AppState>): void => {
+    const before = latest.current;
+    const combined = { ...before, ...newState };
+    latest.current = combined;
+    appState.persist(before, combined);
+    setState(combined);
+  }, []);
   return (
-    <AppStateContext.Provider value={{ state, updateState }}>
+    <AppStateContext.Provider value={{ state, updateState, getState }}>
       <SettingsContext.Provider value={state.settings}>
         {props.children}
       </SettingsContext.Provider>

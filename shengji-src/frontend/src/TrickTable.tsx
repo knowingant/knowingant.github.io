@@ -13,14 +13,22 @@ import type { JSX } from "react";
 const PlayCards = (props: { play: TablePlay }): JSX.Element => {
   const { play } = props;
   if (play.units.length > 1) {
+    // "AA + K"; a throw of singles only is spaced instead: "A K".
+    const singles = play.units.every((unit) => unit.length === 1);
     return (
       <>
         {play.units.map((unit, ui) => (
-          <span className="tt-unit" key={ui}>
-            {unit.map((card, i) => (
-              <InlineCard card={card} key={i} />
-            ))}
-          </span>
+          <React.Fragment key={ui}>
+            <span className="tt-unit">
+              {unit.map((card, i) => (
+                // The plus stays on the line of the card it precedes.
+                <span key={i}>
+                  {!singles && ui > 0 && i === 0 ? "+" : null}
+                  <InlineCard card={card} />
+                </span>
+              ))}
+            </span>{" "}
+          </React.Fragment>
         ))}
       </>
     );

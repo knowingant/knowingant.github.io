@@ -1145,11 +1145,7 @@
       <script type="text/javascript">
         const body = document.getElementById("body");
         function toggleFourColor(evt) {
-          if (evt.target.checked) {
-            body.className = "four-color";
-          } else {
-            body.className = "";
-          }
+          body.classList.toggle("four-color", evt.target.checked);
         }
         document.getElementById("four-color-toggle").addEventListener("change", toggleFourColor);
 

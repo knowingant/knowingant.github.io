@@ -1104,8 +1104,19 @@ label {
   padding-right: 6px;
 }
 
-.trick-table .tt-unit {
-  display: block;
+/* A unit of a throw moves to the next line whole; one too long for the cell
+   wraps, and its later lines have no plus. */
+.trick-table td > .tt-unit {
+  display: inline-block;
+  max-width: 100%;
+  margin-right: 0.2em;
+  white-space: normal;
+}
+
+/* The gap between units shows when they are stacked too, so two singles
+   never look like a pair. */
+.trick-table .tt-unit:not(:first-child) {
+  margin-top: 0.5em;
 }
 
 .trick-table td.tt-lead {
@@ -1196,7 +1207,7 @@ label {
 }
 
 /* One card never breaks across lines; a throw wraps between cards. */
-.trick-table td > span,
+.trick-table td > span:not(.tt-unit),
 .trick-table .tt-unit > span {
   display: inline-block;
   white-space: nowrap;
