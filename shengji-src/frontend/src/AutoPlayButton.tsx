@@ -8,6 +8,15 @@ import type { JSX } from "react";
 /// Past this many cards the phone button only says how many.
 const MAX_LISTED = 7;
 
+/// The cards a phone "Play" button is about to play.
+export const PlayedCards = (props: { cards: string[] }): JSX.Element => (
+  <>
+    {props.cards.length > MAX_LISTED
+      ? `${props.cards.length} cards`
+      : props.cards.map((c, i) => <InlineCard card={c} key={i} />)}
+  </>
+);
+
 interface IProps {
   /// The selected cards, which the phone button lists.
   cards: string[];
@@ -79,9 +88,7 @@ const AutoPlayButton = (props: IProps): JSX.Element => {
           : autoplay !== null
             ? "Don't autoplay "
             : "Autoplay "}
-        {props.cards.length > MAX_LISTED
-          ? `${props.cards.length} cards`
-          : props.cards.map((c, i) => <InlineCard card={c} key={i} />)}
+        <PlayedCards cards={props.cards} />
       </button>
     );
   }

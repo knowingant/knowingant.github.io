@@ -1707,3 +1707,50 @@ label {
   right: 0;
   z-index: 90;
 }
+
+/* 1v1: the switch between the two seats, and the hand not on screen. */
+.phone-seats {
+  border-top: 1px solid rgba(128, 128, 128, 0.4);
+}
+
+.phone-seats .next {
+  color: #1933f9;
+  font-weight: bold;
+}
+
+.dark-mode .phone-seats .next {
+  color: #96a2fa;
+}
+
+.phone-seat-hand {
+  display: block;
+  width: 100%;
+  min-height: 42px;
+  padding: 4px 8px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 13px;
+  line-height: 17px;
+  text-align: left;
+}
+
+.phone-seat-hand span {
+  display: inline-block;
+}
+
+.phone-seat-hand .phone-seat-suit {
+  display: inline;
+  margin-right: 10px;
+}
+
+/* As tall as a row of buttons, so the board stays put between turns. */
+.phone-actions {
+  box-sizing: border-box;
+  min-height: 57px;
+}
+
+.phone-play-cards.wrap {
+  flex-wrap: wrap;
+  row-gap: 3px;
+}

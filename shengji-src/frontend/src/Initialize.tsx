@@ -30,6 +30,7 @@ import { GameScoringSettings } from "./ScoringSettings";
 
 import RatedBanner from "./RatedBanner";
 import PhoneFrame from "./PhoneFrame";
+import MoreSettings from "./MoreSettings";
 import CopyLinkButton from "./CopyLinkButton";
 import { usePhone } from "./phoneContext";
 
@@ -705,7 +706,6 @@ interface IProps {
 
 const Initialize = (props: IProps): JSX.Element => {
   const phone = usePhone();
-  const [showMore, setShowMore] = React.useState<boolean>(false);
   const { send } = React.useContext(WebsocketContext);
   const [showPicker, setShowPicker] = React.useState<boolean>(false);
   const setGameMode = (evt: React.ChangeEvent<HTMLSelectElement>): void => {
@@ -1696,26 +1696,13 @@ const Initialize = (props: IProps): JSX.Element => {
           {ratedUI}
           {mainSettingsUI}
           {numDecksUI}
-          <p>
-            <a
-              href={window.location.href}
-              onClick={(evt) => {
-                evt.preventDefault();
-                setShowMore(!showMore);
-              }}
-            >
-              {showMore ? "Fewer settings" : "More settings"}
-            </a>
-          </p>
-          {showMore ? (
-            <>
-              {timeControlUI}
-              {autocounterUI}
-              {moreSettingsUI}
-              {kickerUI}
-              {enough ? <ReadyCheck /> : null}
-            </>
-          ) : null}
+          <MoreSettings>
+            {timeControlUI}
+            {autocounterUI}
+            {moreSettingsUI}
+            {kickerUI}
+            {enough ? <ReadyCheck /> : null}
+          </MoreSettings>
         </div>
       </PhoneFrame>
     );

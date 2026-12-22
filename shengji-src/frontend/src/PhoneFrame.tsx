@@ -12,6 +12,8 @@ import SettingsButton from "./SettingsButton";
 import WatchHand, { isSpectator } from "./WatchHand";
 import { ClockBar } from "./TimeControl";
 import { GameState, Trump } from "./gen-types";
+import { PhoneSeatContext, SeatSwitch } from "./PhoneSeats";
+import { ddzInfo } from "./ddz/ddzInfo";
 import preloadedCards from "./preloadedCards";
 
 import type { JSX } from "react";
@@ -89,7 +91,8 @@ const TrumpLabel = (props: { trump: Trump }): JSX.Element => {
   );
 };
 
-/// Trump, and the attacking team's points once the round is being played.
+/// Trump, and the attacking team's points once the round is being played; the
+/// stake in Fight the Landlord.
 const Status = (props: { gameState: GameState }): JSX.Element | null => {
   const { gameState } = props;
   if ("Exchange" in gameState) {
@@ -109,6 +112,9 @@ const Status = (props: { gameState: GameState }): JSX.Element | null => {
         <span>{nonLandlordPointsWithPenalties}分</span>
       </>
     );
+  }
+  if ("Ddz" in gameState) {
+    return <span>{ddzInfo(gameState.Ddz.game.round).join(" · ")}</span>;
   }
   return null;
 };
@@ -131,6 +137,9 @@ const PhoneFrame = (props: IProps): JSX.Element => {
   const { state } = React.useContext(AppStateContext);
   const { tab, setTab, unread } = React.useContext(PhoneTabContext);
   const { showTable } = useLiveTable();
+  // The 1v1 seat that is not on screen: kept mounted for its buttons' state.
+  const seat = React.useContext(PhoneSeatContext);
+  const hidden = seat !== null && seat.self !== seat.shown;
   const gameState = state.gameState!;
   const inRound = !("Initialize" in gameState);
   const names = state.seats?.names ?? [state.name];
@@ -150,7 +159,10 @@ const PhoneFrame = (props: IProps): JSX.Element => {
   const open = tabs.some(([t]) => t === tab) ? tab : "main";
 
   return (
-    <div className="phone-frame">
+    <div
+      className="phone-frame"
+      style={hidden ? { display: "none" } : undefined}
+    >
       <div className="phone-top">
         <Status gameState={gameState} />
         <a
@@ -180,7 +192,7 @@ const PhoneFrame = (props: IProps): JSX.Element => {
       </div>
       {resetRequested ? reset : null}
       <div className="phone-middle" key={open}>
-        {open === "main" ? (
+        {hidden ? null : open === "main" ? (
           <>
             {props.children}
             {isSpectator(gameState, state.seats?.playerIds ?? []) ? (
@@ -201,6 +213,7 @@ const PhoneFrame = (props: IProps): JSX.Element => {
           <Chat messages={state.messages} phone />
         )}
       </div>
+      <SeatSwitch gameState={gameState} />
       {props.actions !== undefined ? (
         <div className="phone-actions">{props.actions}</div>
       ) : null}

@@ -11,8 +11,6 @@ import TitleHandler from "./TitleHandler";
 
 import { PhoneContext, usePhoneScreen } from "./phoneContext";
 import { useDeviceWidth } from "./useDeviceWidth";
-import { propagatedOf } from "./RatedBanner";
-import { GameState } from "./gen-types";
 
 import type { JSX } from "react";
 
@@ -64,15 +62,6 @@ const useHash = (): string => {
     return () => window.removeEventListener("hashchange", onHashChange);
   }, []);
   return hash;
-};
-
-/// Rooms with a phone layout: not Fight the Landlord, and 1v1 (two hands on
-/// screen) only between rounds.
-const hasPhoneLayout = (gameState: GameState): boolean => {
-  const mode = propagatedOf(gameState)?.player_mode;
-  return (
-    mode !== "DouDiZhu" && (mode !== "OneVsOne" || "Initialize" in gameState)
-  );
 };
 
 /// Shows its children in the phone layout, at the phone's own width, while
@@ -200,7 +189,7 @@ const Root = (): JSX.Element => {
   if (state.gameState !== null && state.roomName.length === 16) {
     if (state.connected) {
       return (
-        <PhonePage phone={phone && hasPhoneLayout(state.gameState)}>
+        <PhonePage phone={phone}>
           <Game headerMessages={headerMessages} />
         </PhonePage>
       );

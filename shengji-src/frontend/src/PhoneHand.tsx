@@ -5,20 +5,29 @@ import { PhoneCardFace, usePhoneCardStyle } from "./PhoneCard";
 import { SettingsContext } from "./AppStateProvider";
 import { useEngine } from "./useEngine";
 import ArrayUtils from "./util/array";
-import { HandCard, handCardKey, raisedKeys, splitRows } from "./phoneHandRows";
+import {
+  HandCard,
+  handCardKey,
+  numberCopies,
+  raisedKeys,
+  splitRows,
+} from "./phoneHandRows";
 
 import type { JSX } from "react";
 
-interface IProps {
-  hands: Hands;
-  trump: Trump;
-  playerId: number;
+interface IHandProps {
   selectedCards?: string[];
   onSelect?: (selected: string[]) => void;
   onCardClick?: (card: string) => void;
   /// Room for at least this many rows, so a growing hand (the draw) does not
   /// move the buttons above it.
   minRows?: number;
+}
+
+interface IProps extends IHandProps {
+  hands: Hands;
+  trump: Trump;
+  playerId: number;
 }
 
 const HandButton = (props: {
@@ -40,24 +49,23 @@ const HandButton = (props: {
   );
 };
 
-/// The hand in the phone layout: a row per suit (two or more for a long
-/// one), the cards overlapping to fit the width. Selected cards stay in
-/// place, raised.
-const PhoneHand = (props: IProps): JSX.Element => {
-  const { hands, playerId, trump, selectedCards, onSelect, onCardClick } =
-    props;
+/// A hand grouped by suit and sorted (the previous one until the engine has
+/// answered).
+export const useSortedHand = (
+  hand: { [card: string]: number } | undefined,
+  trump: Trump,
+): HandCard[][] => {
   const engine = useEngine();
   const { reverseCardOrder } = React.useContext(SettingsContext);
   const [groups, setGroups] = React.useState<HandCard[][]>([]);
-  const [tapped, setTapped] = React.useState<string[]>([]);
-
-  const hand = hands.hands[playerId];
   // Stable while the cards stay the same (a new state is a new object).
   const handKey = Object.entries(hand ?? {})
     .filter(([, count]) => count > 0)
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([card, count]) => `${card}:${count}`)
     .join(",");
+
+  const trumpKey = JSON.stringify(trump);
 
   React.useEffect(() => {
     let cancelled = false;
@@ -68,16 +76,7 @@ const PhoneHand = (props: IProps): JSX.Element => {
       if (cancelled) {
         return;
       }
-      const seen: { [card: string]: number } = {};
-      setGroups(
-        sorted.map((g) =>
-          g.map((card) => {
-            const n = seen[card] ?? 0;
-            seen[card] = n + 1;
-            return { card, n };
-          }),
-        ),
-      );
+      setGroups(numberCopies(sorted));
     };
     if (cards.length === 0) {
       show([]);
@@ -100,7 +99,22 @@ const PhoneHand = (props: IProps): JSX.Element => {
     return () => {
       cancelled = true;
     };
-  }, [handKey, playerId, trump, reverseCardOrder, engine]);
+  }, [handKey, trumpKey, reverseCardOrder, engine]);
+
+  return groups;
+};
+
+/// Rows of overlapping cards that fit the width: each group on rows of its
+/// own, two or more for a long one. Selected cards stay in place, raised.
+export const HandRows = (
+  props: IHandProps & {
+    groups: HandCard[][];
+    /// The most cards in a row.
+    maxRow?: number;
+  },
+): JSX.Element => {
+  const { groups, selectedCards, onSelect, onCardClick } = props;
+  const [tapped, setTapped] = React.useState<string[]>([]);
 
   const raised = raisedKeys(groups.flat(), selectedCards ?? [], tapped);
   const clickable = onSelect !== undefined || onCardClick !== undefined;
@@ -119,7 +133,7 @@ const PhoneHand = (props: IProps): JSX.Element => {
     }
   };
 
-  const suits = groups.map(splitRows);
+  const suits = groups.map((g) => splitRows(g, props.maxRow));
   const rowCount = Math.max(
     props.minRows ?? 0,
     suits.reduce((n, rows) => n + rows.length, 0),
@@ -146,6 +160,14 @@ const PhoneHand = (props: IProps): JSX.Element => {
         )),
       )}
     </div>
+  );
+};
+
+/// The hand in the phone layout: a row per suit.
+const PhoneHand = (props: IProps): JSX.Element => {
+  const { hands, playerId, trump, ...rest } = props;
+  return (
+    <HandRows groups={useSortedHand(hands.hands[playerId], trump)} {...rest} />
   );
 };
 

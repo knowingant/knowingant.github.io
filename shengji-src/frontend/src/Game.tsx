@@ -2,7 +2,7 @@ import * as React from "react";
 import classNames from "classnames";
 import Errors from "./Errors";
 import Initialize from "./Initialize";
-import Draw, { drawNextPlayer } from "./Draw";
+import Draw, { drawNextPlayer, pickupPlayer } from "./Draw";
 import Exchange, { exchangeNextPlayer } from "./Exchange";
 import { AppStateContext, leaveRoom } from "./AppStateProvider";
 import { TimerContext } from "./TimerProvider";
@@ -24,6 +24,7 @@ import { PhasePart } from "./phasePart";
 import { GameState } from "./gen-types";
 
 import { usePhone } from "./phoneContext";
+import PhoneSeats from "./PhoneSeats";
 import { PhoneTabProvider } from "./PhoneFrame";
 
 import type { JSX } from "react";
@@ -124,6 +125,21 @@ const Game = (props: IProps): JSX.Element => {
       );
   } else if ("Ddz" in gameState) {
     phase = <DdzTable state={gameState.Ddz} name={seatNames[0]} />;
+  } else if (phone && dualSeat && seats !== null) {
+    // Not the turn to draw: it alternates too fast to follow.
+    const next =
+      "Draw" in gameState ? pickupPlayer(gameState.Draw) : nextPlayer;
+    phase = (
+      <PhoneSeats
+        seats={seats.names.map((name, idx) => ({
+          id: seats.playerIds[idx],
+          name,
+        }))}
+        next={next}
+      >
+        {(seat) => renderPhase(seat.name, "all")}
+      </PhoneSeats>
+    );
   } else if (dualSeat && seats !== null) {
     // The board once, full width; the two seats side by side under it
     // (`.seats` is a two-column grid), so neither hand has to be scrolled

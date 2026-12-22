@@ -47,6 +47,24 @@ export const drawNextPlayer = (state: DrawPhase): number => {
   return state.propagated.players[state.position].id;
 };
 
+/// Who may pick up the bottom, or null while cards are left to draw or nobody
+/// has bid.
+export const pickupPlayer = (state: DrawPhase): number | null => {
+  const { bids, propagated } = state;
+  if (state.deck.length > 0) {
+    return null;
+  }
+  if (propagated.landlord !== null && propagated.landlord !== undefined) {
+    return propagated.landlord;
+  }
+  if (bids.length === 0) {
+    return null;
+  }
+  return propagated.first_landlord_selection_policy === "ByFirstBid"
+    ? bids[0].id
+    : bids[bids.length - 1].id;
+};
+
 /// Delay before re-sending a draw for a state we already drew from (the
 /// previous draw is either still in flight or was rejected).
 const AUTODRAW_RETRY_MS = 1000;

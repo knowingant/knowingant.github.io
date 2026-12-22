@@ -14,6 +14,12 @@ import { DdzTitle } from "./DdzLobby";
 import { DDZ_TRUMP, sortDdz } from "./ddzCards";
 import { TrickBrowseContext } from "../trickBrowse";
 
+import { ddzInfo } from "./ddzInfo";
+import PhoneFrame from "../PhoneFrame";
+import PhoneCard from "../PhoneCard";
+import { PlayedCards } from "../AutoPlayButton";
+import { usePhone } from "../phoneContext";
+
 import type { JSX } from "react";
 
 interface IProps {
@@ -45,6 +51,7 @@ const DdzTable = (props: IProps): JSX.Element => {
   const { choice: watchChoice } = React.useContext(WatchContext);
   // Stepping back through the trick table: each seat as it stood then.
   const { ddzTable: browsed } = React.useContext(TrickBrowseContext);
+  const phone = usePhone();
   const engine = useEngine();
   const [selected, setSelected] = React.useState<string[]>([]);
   const [canPlay, setCanPlay] = React.useState<boolean>(false);
@@ -197,23 +204,6 @@ const DdzTable = (props: IProps): JSX.Element => {
     );
   });
 
-  const info: string[] = [];
-  if (landlord !== null) {
-    info.push(`Stake ${round.stake}`);
-    const doubled = round.doubles.filter(
-      (d, seat) => seat !== landlord && d === true,
-    ).length;
-    if (doubled > 0) {
-      info.push(round.doubles[landlord] === true ? "redoubled" : "doubled");
-    }
-    if (round.bombs > 0) {
-      info.push(`bombs ${round.bombs}`);
-    }
-    if (result?.spring === true) {
-      info.push("spring");
-    }
-  }
-
   let actions: JSX.Element | null = null;
   if (mySeat >= 0) {
     if (round.stage === "Bidding" && myTurn) {
@@ -273,11 +263,17 @@ const DdzTable = (props: IProps): JSX.Element => {
             Pass
           </button>
           <button
-            className="big"
+            className="big phone-main"
             disabled={!canPlay}
             onClick={() => act({ Play: selected })}
           >
             Play
+            {phone && selected.length > 0 ? (
+              <>
+                {" "}
+                <PlayedCards cards={sortDdz(selected)} />
+              </>
+            ) : null}
           </button>
         </>
       );
@@ -292,23 +288,113 @@ const DdzTable = (props: IProps): JSX.Element => {
     }
   }
 
+  const playersUI = (
+    <Players
+      players={players}
+      observers={propagated.observers}
+      landlord={landlord === null ? null : game.seats[landlord]}
+      next={
+        round.turn === null || round.turn === undefined
+          ? null
+          : game.seats[round.turn]
+      }
+      name={props.name}
+      hideRank={true}
+      scores={scores}
+      landlordLabel={LANDLORD}
+    />
+  );
+  const actionsUI = (
+    <>
+      {actions}
+      {round.stage === "Playing" && !myTurn ? (
+        <button
+          className="big"
+          aria-pressed={autoPass}
+          title="Pass on your next turn"
+          onClick={() => setAutoPass(!autoPass)}
+        >
+          Auto-pass: {autoPass ? "on" : "off"}
+        </button>
+      ) : null}
+      {/* Only when one specific other player is being waited on (not
+              during the farmers' simultaneous doubling choice). */}
+      {round.stage !== "Finished" &&
+      round.turn !== null &&
+      round.turn !== undefined &&
+      round.turn !== mySeat ? (
+        <BeepButton />
+      ) : null}
+    </>
+  );
+  const handUI = (
+    <DdzHand cards={hand} selected={selected} onSelect={setSelected} />
+  );
+  const counterUI = (
+    <>
+      {mySeat < 0 && watchChoice.hideCounter ? null : (
+        <Autocounter groups={props.state.unseen} />
+      )}
+    </>
+  );
+
+  if (phone) {
+    return (
+      <PhoneFrame
+        title="Trick"
+        more={counterUI}
+        actions={mySeat >= 0 ? actionsUI : undefined}
+        hand={mySeat >= 0 && round.stage !== "Finished" ? handUI : undefined}
+      >
+        {playersUI}
+        <div className={classNames({ "trick-browsing": browsing })}>
+          {game.seats.map((id, seat) => (
+            <div
+              key={id}
+              className={classNames("phone-play", {
+                landlord: seat === landlord,
+              })}
+            >
+              <div
+                className={classNames("phone-play-name", {
+                  next: round.turn === seat,
+                })}
+              >
+                {nameOf(seat)}
+                {result !== null
+                  ? ` ${formatDelta(result.deltas[seat])}`
+                  : ` · ${round.hands[seat].length}`}
+              </div>
+              <div
+                className={classNames("phone-play-cards", {
+                  wrap: round.stage === "Finished",
+                })}
+              >
+                {seatCards(seat).length > 0
+                  ? seatCards(seat).map((card, idx) => (
+                      <PhoneCard card={card} key={idx} />
+                    ))
+                  : seatNote(seat)}
+              </div>
+            </div>
+          ))}
+          <div className="phone-play">
+            <div className="phone-play-name">Bottom</div>
+            <div className="phone-play-cards">
+              {sortDdz(round.bottom).map((card, idx) => (
+                <PhoneCard card={card} key={idx} />
+              ))}
+            </div>
+          </div>
+        </div>
+      </PhoneFrame>
+    );
+  }
+
   return (
     <div>
       <DdzTitle />
-      <Players
-        players={players}
-        observers={propagated.observers}
-        landlord={landlord === null ? null : game.seats[landlord]}
-        next={
-          round.turn === null || round.turn === undefined
-            ? null
-            : game.seats[round.turn]
-        }
-        name={props.name}
-        hideRank={true}
-        scores={scores}
-        landlordLabel={LANDLORD}
-      />
+      {playersUI}
       <div className={classNames("ddz-table", { "trick-browsing": browsing })}>
         {seats}
         <div className="labeled-play ddz-seat">
@@ -316,39 +402,13 @@ const DdzTable = (props: IProps): JSX.Element => {
           <div className="label">Bottom</div>
         </div>
       </div>
-      <p className="ddz-info">{info.join(" · ")}</p>
-      {mySeat >= 0 ? (
-        <div className="ddz-actions">
-          {actions}
-          {round.stage === "Playing" && !myTurn ? (
-            <button
-              className="big"
-              aria-pressed={autoPass}
-              title="Pass on your next turn"
-              onClick={() => setAutoPass(!autoPass)}
-            >
-              Auto-pass: {autoPass ? "on" : "off"}
-            </button>
-          ) : null}
-          {/* Only when one specific other player is being waited on (not
-              during the farmers' simultaneous doubling choice). */}
-          {round.stage !== "Finished" &&
-          round.turn !== null &&
-          round.turn !== undefined &&
-          round.turn !== mySeat ? (
-            <BeepButton />
-          ) : null}
-        </div>
-      ) : null}
-      {mySeat >= 0 && round.stage !== "Finished" ? (
-        <DdzHand cards={hand} selected={selected} onSelect={setSelected} />
-      ) : null}
+      <p className="ddz-info">{ddzInfo(round).join(" · ")}</p>
+      {mySeat >= 0 ? <div className="ddz-actions">{actionsUI}</div> : null}
+      {mySeat >= 0 && round.stage !== "Finished" ? handUI : null}
       {props.replay === true ? null : (
         <>
           <WatchHand gameState={{ Ddz: props.state }} />
-          {mySeat < 0 && watchChoice.hideCounter ? null : (
-            <Autocounter groups={props.state.unseen} />
-          )}
+          {counterUI}
         </>
       )}
     </div>

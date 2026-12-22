@@ -5,7 +5,14 @@ import ArrayUtils from "../util/array";
 import { SettingsContext } from "../AppStateProvider";
 import { DDZ_TRUMP, sortDdz } from "./ddzCards";
 
+import { usePhone } from "../phoneContext";
+import { HandRows } from "../PhoneHand";
+import { numberCopies } from "../phoneHandRows";
+
 import type { JSX } from "react";
+
+/// A full hand is two rows on a phone.
+const PHONE_ROW = 10;
 
 interface IProps {
   cards: string[];
@@ -20,12 +27,25 @@ interface IProps {
 const DdzHand = (props: IProps): JSX.Element => {
   const { cards, selected, onSelect } = props;
   const { reverseCardOrder } = React.useContext(SettingsContext);
+  const phone = usePhone();
   const selectable = selected !== undefined && onSelect !== undefined;
   const chosen = selectable ? sortDdz(selected, reverseCardOrder) : [];
   const rest = sortDdz(
     selectable ? ArrayUtils.minus(cards, selected) : cards,
     reverseCardOrder,
   );
+
+  if (phone) {
+    return (
+      <HandRows
+        groups={numberCopies([sortDdz(cards, reverseCardOrder)])}
+        maxRow={PHONE_ROW}
+        minRows={selectable ? 2 : undefined}
+        selectedCards={selected}
+        onSelect={onSelect}
+      />
+    );
+  }
 
   const row = (
     list: string[],

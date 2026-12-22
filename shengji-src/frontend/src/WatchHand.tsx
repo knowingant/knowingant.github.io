@@ -13,7 +13,7 @@ import type { JSX } from "react";
 const LANDLORD = " (地主)";
 
 /// The hands and trump of the current phase, or null in the lobby.
-const handsOf = (
+export const handsOf = (
   gameState: GameState,
 ): { hands: Hands; trump: Trump } | null => {
   if ("Draw" in gameState) {
