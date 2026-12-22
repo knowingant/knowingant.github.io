@@ -5,12 +5,15 @@ import Auth from "./Auth";
 import AccountBar from "./AccountBar";
 import { AppStateContext } from "./AppStateProvider";
 
+import { usePhone } from "./phoneContext";
+
 import type { JSX } from "react";
 
 /// The landing page: title, sign-in / registration, and (once signed in)
 /// the account bar and the join-room form. The leaderboards live on their
 /// own page (`#leaderboard`).
 const Landing = (): JSX.Element => {
+  const phone = usePhone();
   const { state, updateState } = React.useContext(AppStateContext);
 
   const title = (
@@ -21,7 +24,13 @@ const Landing = (): JSX.Element => {
     </h1>
   );
 
-  const intro = (
+  const intro = phone ? (
+    <p className="phone-links">
+      <a href="rules.html">Rules</a>
+      <a href="#leaderboard">Leaderboards</a>
+      <a href="#matches">Matches</a>
+    </p>
+  ) : (
     <>
       <p>
         Play rated 升级 / Tractor / 找朋友 / Finding Friends / 斗地主 / Fight

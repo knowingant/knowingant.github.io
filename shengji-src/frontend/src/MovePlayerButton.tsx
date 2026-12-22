@@ -44,3 +44,5 @@ function MovePlayerButton(
 
 export const MovePlayerLeft = MovePlayerButton(-1, "<");
 export const MovePlayerRight = MovePlayerButton(1, ">");
+export const MovePlayerUp = MovePlayerButton(-1, "↑");
+export const MovePlayerDown = MovePlayerButton(1, "↓");

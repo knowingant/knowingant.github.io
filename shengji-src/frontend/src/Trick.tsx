@@ -7,6 +7,9 @@ import LabeledPlay from "./LabeledPlay";
 import { PlayedCards, Player, Trick } from "./gen-types";
 import ArrayUtils from "./util/array";
 
+import PhoneCard from "./PhoneCard";
+import { usePhone } from "./phoneContext";
+
 import type { JSX } from "react";
 
 interface IProps {
@@ -20,6 +23,7 @@ interface IProps {
   showTrickInPlayerOrder: boolean;
 }
 const TrickE = (props: IProps): JSX.Element => {
+  const phone = usePhone();
   const namesById = ArrayUtils.mapObject(props.players, (p: Player) => [
     String(p.id),
     p.name,
@@ -114,6 +118,56 @@ const TrickE = (props: IProps): JSX.Element => {
         ) : (
           <></>
         );
+
+        if (phone) {
+          const played = playedByID[id];
+          const lead = props.trick.played_cards[0]?.id === id;
+          const groups = (
+            cardsFromMappingByID[id] ?? (played ? [played.cards] : [])
+          ).filter((g) => g.length > 0);
+          return (
+            <div
+              key={id}
+              className={classNames("phone-play", {
+                winning,
+                landlord:
+                  id === props.landlord || props.landlords_team?.includes(id),
+              })}
+            >
+              <div
+                className={classNames("phone-play-name", {
+                  next:
+                    props.next !== undefined &&
+                    props.next !== null &&
+                    props.next === id,
+                })}
+              >
+                {namesById[id]}
+                {id === props.landlord ? " " + props.landlord_suffix : ""}
+                {better ? " (-)" : ""}
+              </div>
+              <div className="phone-play-cards">
+                {groups.map((g, gidx) => (
+                  <React.Fragment key={gidx}>
+                    {gidx > 0 ? (
+                      <span className="phone-plus">{lead ? "+" : ""}</span>
+                    ) : null}
+                    {g.map((card, idx) => (
+                      <PhoneCard card={card} key={idx} />
+                    ))}
+                  </React.Fragment>
+                ))}
+                {(played?.bad_throw_cards ?? []).length > 0 ? (
+                  <span className="phone-bad-throw">
+                    {played.bad_throw_cards!.map((card, idx) => (
+                      <PhoneCard card={card} key={idx} />
+                    ))}
+                  </span>
+                ) : null}
+              </div>
+            </div>
+          );
+        }
 
         const className = classNames(
           winning

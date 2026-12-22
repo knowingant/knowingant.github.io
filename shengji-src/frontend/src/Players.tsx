@@ -1,11 +1,18 @@
 import * as React from "react";
 
 import classNames from "classnames";
-import { MovePlayerLeft, MovePlayerRight } from "./MovePlayerButton";
+import {
+  MovePlayerDown,
+  MovePlayerLeft,
+  MovePlayerRight,
+  MovePlayerUp,
+} from "./MovePlayerButton";
 import { Player, RatingView } from "./gen-types";
 import { WebsocketContext } from "./WebsocketProvider";
 import { AppStateContext } from "./AppStateProvider";
 import { accountHref } from "./AccountPage";
+
+import { usePhone } from "./phoneContext";
 
 import type { JSX } from "react";
 
@@ -52,6 +59,7 @@ const Players = (props: IProps): JSX.Element => {
     next,
     name,
   } = props;
+  const phone = usePhone();
   const { send } = React.useContext(WebsocketContext);
   const { state } = React.useContext(AppStateContext);
   const ratings = state.roomRatings?.ratings;
@@ -94,6 +102,52 @@ const Players = (props: IProps): JSX.Element => {
       ];
     }
   };
+
+  if (phone && movable === true) {
+    // The waiting room: a line per seat, in seat order.
+    const locked = movableDisabled === true;
+    return (
+      <div className="phone-players">
+        {players.map((player) => (
+          <div key={player.id}>
+            <span>
+              {makeDescriptor(player)}
+              {player.id === landlord
+                ? (props.landlordLabel ?? " (当庄)")
+                : null}
+              {ownNames.has(player.name) ? " (You!)" : null}
+            </span>
+            <button
+              onClick={() => send({ Action: { MakeObserver: player.id } })}
+              disabled={locked}
+            >
+              ✔️
+            </button>
+            <MovePlayerUp players={players} player={player} disabled={locked} />
+            <MovePlayerDown
+              players={players}
+              player={player}
+              disabled={locked}
+            />
+          </div>
+        ))}
+        {observers.map((player) => (
+          <div key={player.id}>
+            <span style={{ textDecoration: "line-through" }}>
+              {makeDescriptor(player)}
+              {ownNames.has(player.name) ? " (You!)" : null}
+            </span>
+            <button
+              onClick={() => send({ Action: { MakePlayer: player.id } })}
+              disabled={locked}
+            >
+              💤
+            </button>
+          </div>
+        ))}
+      </div>
+    );
+  }
 
   return (
     <table className="players">

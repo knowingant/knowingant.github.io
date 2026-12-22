@@ -10,6 +10,7 @@ import InlineCard from "./InlineCard";
 import { WebsocketContext } from "./WebsocketProvider";
 import { PhasePart, showsBoard, showsFooter, showsSeat } from "./phasePart";
 import { DEFAULT_AUTODRAW_SPEED_MS } from "./state/Settings";
+import { usePhone } from "./phoneContext";
 
 import type { JSX } from "react";
 
@@ -28,6 +29,7 @@ interface IDrawProps {
 interface IDrawInnerProps extends IDrawProps {
   /// Seat-bound send from `WebsocketContext` (see `SeatProvider`).
   send: (msg: any) => void;
+  phone: boolean;
 }
 
 interface IDrawState {
@@ -267,6 +269,145 @@ class DrawInner extends React.Component<IDrawInnerProps, IDrawState> {
         },
       };
     }
+    const playersUI = (
+      <Players
+        players={this.props.state.propagated.players}
+        observers={this.props.state.propagated.observers}
+        landlord={landlord}
+        next={next}
+        name={this.props.name}
+      />
+    );
+    const kittyUI = (
+      <LabeledPlay
+        className="kitty"
+        cards={this.props.state.kitty}
+        trump={{ NoTrump: {} }}
+        label="底牌"
+      />
+    );
+    const bidUI = (
+      <BidArea
+        board={playersUI}
+        footer={kittyUI}
+        bids={this.props.state.bids}
+        autobid={this.props.state.autobid!}
+        hands={this.props.state.hands}
+        epoch={0}
+        name={this.props.name}
+        trump={trump}
+        landlord={landlord!}
+        players={this.props.state.propagated.players}
+        bidPolicy={this.props.state.propagated.bid_policy!}
+        bidReinforcementPolicy={
+          this.props.state.propagated.bid_reinforcement_policy!
+        }
+        jokerBidPolicy={this.props.state.propagated.joker_bid_policy!}
+        numDecks={this.props.state.num_decks}
+        header={
+          <>
+            <h2>
+              Bids ({this.props.state.deck.length} cards remaining in the deck)
+            </h2>
+            {showsBoard(this.props.part) &&
+            this.props.state.removed_cards!.length > 0 ? (
+              <p>
+                Note:{" "}
+                {this.props.state.removed_cards!.map((c) => (
+                  <InlineCard key={c} card={c} />
+                ))}{" "}
+                have been removed from the deck
+              </p>
+            ) : null}
+          </>
+        }
+        prefixButtons={
+          <>
+            <button
+              onClick={(evt: React.SyntheticEvent) => {
+                evt.preventDefault();
+                this.drawCard();
+              }}
+              disabled={!canDraw}
+              className="big"
+            >
+              Draw card
+            </button>
+            <label>
+              auto-draw
+              <input
+                type="checkbox"
+                name="autodraw"
+                checked={this.state.autodraw || this.timed()}
+                disabled={this.timed()}
+                onChange={this.onAutodrawClicked}
+              />
+            </label>
+          </>
+        }
+        suffixButtons={
+          <>
+            <button
+              onClick={this.pickUpKitty}
+              disabled={
+                pickupWait > 0 ||
+                this.props.state.deck.length > 0 ||
+                (this.props.state.bids.length === 0 &&
+                  this.props.state.autobid === null &&
+                  !(
+                    landlord !== null &&
+                    landlord !== undefined &&
+                    players[landlord].level === "NT"
+                  )) ||
+                (landlord !== null && landlord !== playerId) ||
+                (landlord === null &&
+                  ((this.props.state.propagated
+                    .first_landlord_selection_policy === "ByWinningBid" &&
+                    this.props.state.bids[this.props.state.bids.length - 1]
+                      .id !== playerId) ||
+                    (this.props.state.propagated
+                      .first_landlord_selection_policy === "ByFirstBid" &&
+                      this.props.state.bids[0].id !== playerId)))
+              }
+              className="big pickup-button"
+            >
+              Pick up cards from the bottom
+              {/* A badge on the corner, so the countdown never changes
+                      the button's width (which re-wrapped the row and moved
+                      the hand). */}
+              {pickupWait > 0 ? (
+                <span className="pickup-wait">{pickupWait}s</span>
+              ) : null}
+            </button>
+            <button
+              onClick={this.revealCard}
+              disabled={
+                landlord === null ||
+                landlord === undefined ||
+                this.props.state.deck.length > 0 ||
+                this.props.state.bids.length > 0 ||
+                this.props.state.autobid !== null ||
+                (this.props.state.revealed_cards || 0) >=
+                  this.props.state.kitty.length ||
+                (landlord !== null &&
+                  landlord !== undefined &&
+                  players[landlord].level === "NT")
+              }
+              className="big"
+            >
+              Reveal card from the bottom
+            </button>
+            <BeepButton />
+          </>
+        }
+        bidTakeBacksEnabled={
+          this.props.state.propagated.bid_takeback_policy === "AllowBidTakeback"
+        }
+      />
+    );
+    if (this.props.phone) {
+      return bidUI;
+    }
     return (
       <div>
         {showsBoard(this.props.part) && (
@@ -275,142 +416,11 @@ class DrawInner extends React.Component<IDrawInnerProps, IDrawState> {
               gameMode={this.props.state.game_mode}
               chatLink={this.props.state.propagated.chat_link}
             />
-            <Players
-              players={this.props.state.propagated.players}
-              observers={this.props.state.propagated.observers}
-              landlord={landlord}
-              next={next}
-              name={this.props.name}
-            />
+            {playersUI}
           </>
         )}
-        {showsSeat(this.props.part) && (
-          <BidArea
-            bids={this.props.state.bids}
-            autobid={this.props.state.autobid!}
-            hands={this.props.state.hands}
-            epoch={0}
-            name={this.props.name}
-            trump={trump}
-            landlord={landlord!}
-            players={this.props.state.propagated.players}
-            bidPolicy={this.props.state.propagated.bid_policy!}
-            bidReinforcementPolicy={
-              this.props.state.propagated.bid_reinforcement_policy!
-            }
-            jokerBidPolicy={this.props.state.propagated.joker_bid_policy!}
-            numDecks={this.props.state.num_decks}
-            header={
-              <>
-                <h2>
-                  Bids ({this.props.state.deck.length} cards remaining in the
-                  deck)
-                </h2>
-                {showsBoard(this.props.part) &&
-                this.props.state.removed_cards!.length > 0 ? (
-                  <p>
-                    Note:{" "}
-                    {this.props.state.removed_cards!.map((c) => (
-                      <InlineCard key={c} card={c} />
-                    ))}{" "}
-                    have been removed from the deck
-                  </p>
-                ) : null}
-              </>
-            }
-            prefixButtons={
-              <>
-                <button
-                  onClick={(evt: React.SyntheticEvent) => {
-                    evt.preventDefault();
-                    this.drawCard();
-                  }}
-                  disabled={!canDraw}
-                  className="big"
-                >
-                  Draw card
-                </button>
-                <label>
-                  auto-draw
-                  <input
-                    type="checkbox"
-                    name="autodraw"
-                    checked={this.state.autodraw || this.timed()}
-                    disabled={this.timed()}
-                    onChange={this.onAutodrawClicked}
-                  />
-                </label>
-              </>
-            }
-            suffixButtons={
-              <>
-                <button
-                  onClick={this.pickUpKitty}
-                  disabled={
-                    pickupWait > 0 ||
-                    this.props.state.deck.length > 0 ||
-                    (this.props.state.bids.length === 0 &&
-                      this.props.state.autobid === null &&
-                      !(
-                        landlord !== null &&
-                        landlord !== undefined &&
-                        players[landlord].level === "NT"
-                      )) ||
-                    (landlord !== null && landlord !== playerId) ||
-                    (landlord === null &&
-                      ((this.props.state.propagated
-                        .first_landlord_selection_policy === "ByWinningBid" &&
-                        this.props.state.bids[this.props.state.bids.length - 1]
-                          .id !== playerId) ||
-                        (this.props.state.propagated
-                          .first_landlord_selection_policy === "ByFirstBid" &&
-                          this.props.state.bids[0].id !== playerId)))
-                  }
-                  className="big pickup-button"
-                >
-                  Pick up cards from the bottom
-                  {/* A badge on the corner, so the countdown never changes
-                      the button's width (which re-wrapped the row and moved
-                      the hand). */}
-                  {pickupWait > 0 ? (
-                    <span className="pickup-wait">{pickupWait}s</span>
-                  ) : null}
-                </button>
-                <button
-                  onClick={this.revealCard}
-                  disabled={
-                    landlord === null ||
-                    landlord === undefined ||
-                    this.props.state.deck.length > 0 ||
-                    this.props.state.bids.length > 0 ||
-                    this.props.state.autobid !== null ||
-                    (this.props.state.revealed_cards || 0) >=
-                      this.props.state.kitty.length ||
-                    (landlord !== null &&
-                      landlord !== undefined &&
-                      players[landlord].level === "NT")
-                  }
-                  className="big"
-                >
-                  Reveal card from the bottom
-                </button>
-                <BeepButton />
-              </>
-            }
-            bidTakeBacksEnabled={
-              this.props.state.propagated.bid_takeback_policy ===
-              "AllowBidTakeback"
-            }
-          />
-        )}
-        {showsFooter(this.props.part) && (
-          <LabeledPlay
-            className="kitty"
-            cards={this.props.state.kitty}
-            trump={{ NoTrump: {} }}
-            label="底牌"
-          />
-        )}
+        {showsSeat(this.props.part) && bidUI}
+        {showsFooter(this.props.part) && kittyUI}
       </div>
     );
   }
@@ -420,7 +430,8 @@ class DrawInner extends React.Component<IDrawInnerProps, IDrawState> {
 /// class component above.
 const Draw = (props: IDrawProps): JSX.Element => {
   const { send } = React.useContext(WebsocketContext);
-  return <DrawInner {...props} send={send} />;
+  const phone = usePhone();
+  return <DrawInner {...props} send={send} phone={phone} />;
 };
 
 export default Draw;

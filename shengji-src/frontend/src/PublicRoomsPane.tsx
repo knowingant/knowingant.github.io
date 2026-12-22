@@ -2,6 +2,7 @@ import * as React from "react";
 import { useEffect, useState, type JSX } from "react";
 import styled from "styled-components";
 import { apiUrl } from "./api";
+import { usePhone } from "./phoneContext";
 
 const Row = styled.div`
   display: table-row;
@@ -45,6 +46,7 @@ interface IProps {
 }
 
 const PublicRoomsPane = (props: IProps): JSX.Element => {
+  const phone = usePhone();
   const [publicRooms, setPublicRooms] = useState<any[]>([]);
 
   useEffect(() => {
@@ -65,6 +67,34 @@ const PublicRoomsPane = (props: IProps): JSX.Element => {
       console.log(err);
     }
   };
+
+  if (phone) {
+    return (
+      <div className="phone-rooms">
+        <div className="phone-rooms-heading">
+          <h3>Public Rooms</h3>
+          <button onClick={loadPublicRooms} className="normal">
+            Refresh
+          </button>
+        </div>
+        {publicRooms.length === 0 && <p>No public rooms available</p>}
+        {publicRooms.map((room) => (
+          <div className="phone-room" key={room.name}>
+            <code>{room.name}</code>
+            <span>
+              {room.num_players} {room.num_players === 1 ? "player" : "players"}
+            </span>
+            <button
+              className="normal"
+              onClick={() => props.setRoomName(room.name)}
+            >
+              Pick
+            </button>
+          </div>
+        ))}
+      </div>
+    );
+  }
 
   return (
     <div className="">

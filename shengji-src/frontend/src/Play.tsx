@@ -37,6 +37,8 @@ import {
   prefillCardInfoCache,
   prefillExplainScoringCache,
 } from "./util/cachePrefill";
+import PhoneFrame from "./PhoneFrame";
+import { usePhone } from "./phoneContext";
 
 import type { JSX } from "react";
 
@@ -61,6 +63,7 @@ interface IProps {
 
 const Play = (props: IProps): JSX.Element => {
   const { send } = React.useContext(WebsocketContext);
+  const phone = usePhone();
   const settings = React.useContext(SettingsContext);
   const { choice: watchChoice } = React.useContext(WatchContext);
   const { trick: browsedTrick } = React.useContext(TrickBrowseContext);
@@ -349,6 +352,271 @@ const Play = (props: IProps): JSX.Element => {
   const seat = showsSeat(props.part);
   const footer = showsFooter(props.part);
 
+  const boardNotes = (
+    <>
+      <Friends gameMode={playPhase.game_mode} showPlayed={true} />
+      {playPhase.removed_cards!.length > 0 ? (
+        <p>
+          Note:{" "}
+          {playPhase.removed_cards!.map((c) => (
+            <InlineCard key={c} card={c} />
+          ))}{" "}
+          have been removed from the deck
+        </p>
+      ) : null}
+    </>
+  );
+  const pointsBarUI = (
+    <ProgressBarDisplay
+      points={playPhase.points}
+      penalties={playPhase.penalties}
+      decks={playPhase.decks!}
+      trump={playPhase.trump}
+      players={playPhase.propagated.players}
+      landlordTeam={playPhase.landlords_team}
+      landlord={playPhase.landlord}
+      hideLandlordPoints={playPhase.propagated.hide_landlord_points!}
+      gameScoringParameters={playPhase.propagated.game_scoring_parameters!}
+      smallerTeamSize={smallerTeamSize}
+    />
+  );
+  const trickUI = (
+    <Trick
+      trick={browsedTrick ?? playPhase.trick}
+      players={playPhase.propagated.players}
+      landlord={playPhase.landlord}
+      landlord_suffix={landlordSuffix}
+      landlords_team={playPhase.landlords_team}
+      next={browsedTrick !== null ? null : nextPlayer}
+      name={props.name}
+      showTrickInPlayerOrder={props.showTrickInPlayerOrder}
+    />
+  );
+  const endedNote = (
+    <p className="game-ended-early">
+      The remaining cards can&apos;t change the result, so this round is over
+    </p>
+  );
+  const remainingUI = (
+    <div>
+      <p>Cards remaining (that were not played):</p>
+      {playPhase.propagated.players.map((p) => (
+        <LabeledPlay
+          key={p.id}
+          trump={playPhase.trump}
+          label={p.name}
+          cards={getCardsFromHand(p.id).flatMap((g) => g.cards)}
+        />
+      ))}
+    </div>
+  );
+  const autoPlayUI = (
+    <AutoPlayButton
+      cards={selected}
+      onSubmit={playCards}
+      playDescription={
+        chosen !== null && lastPlay === undefined ? chosen.description : null
+      }
+      canSubmit={canPlay!}
+      currentWinner={playPhase.trick.current_winner!}
+      unsetAutoPlayWhenWinnerChanges={props.unsetAutoPlayWhenWinnerChanges}
+      isCurrentPlayerTurn={isCurrentPlayerTurn}
+    />
+  );
+  const helperUI = (
+    <>
+      {!isSpectator &&
+      playPhase.trick.player_queue.includes(currentPlayer.id) ? (
+        <TrickFormatHelper
+          format={playPhase.trick.trick_format ?? null}
+          trick={playPhase.trick}
+          bombPolicy={playPhase.propagated.bomb_policy ?? "NoBombs"}
+          hands={playPhase.hands}
+          playerId={currentPlayer.id}
+          trickDrawPolicy={playPhase.propagated.trick_draw_policy!}
+          setSelected={(newSelected) => {
+            updateSelectionAndGrouping(
+              newSelected,
+              playPhase.trump,
+              playPhase.propagated.tractor_requirements!,
+            );
+          }}
+        />
+      ) : null}
+    </>
+  );
+  const groupingsUI = (
+    <>
+      {lastPlay === undefined && isCurrentPlayerTurn && grouping.length > 1 && (
+        <div className="groupings">
+          {naturalGroupings.length > 1 && chosen === null && (
+            <>
+              <p>Select interpretation:</p>
+              {naturalGroupings.map((g, gidx) => (
+                <button
+                  key={gidx}
+                  onClick={(evt) => {
+                    evt.preventDefault();
+                    setChosen(g);
+                  }}
+                  className="big"
+                >
+                  {describeGrouping(g)}
+                </button>
+              ))}
+            </>
+          )}
+          {otherGroupings.length > 0 && (
+            <p>
+              <a
+                href={window.location.href}
+                onClick={(evt) => {
+                  evt.preventDefault();
+                  setShowMoreGroupings(!showMoreGroupings);
+                }}
+              >
+                {showMoreGroupings
+                  ? "Hide other groupings"
+                  : "Other ways to throw"}
+              </a>
+            </p>
+          )}
+          {showMoreGroupings && (
+            <div className="other-groupings">
+              {[...naturalGroupings, ...otherGroupings].map((g, gidx) => (
+                <button
+                  key={gidx}
+                  onClick={(evt) => {
+                    evt.preventDefault();
+                    setChosen(g);
+                  }}
+                  className={classNames("normal", {
+                    "grouping-chosen": chosen === g,
+                  })}
+                >
+                  {describeGrouping(g)}
+                </button>
+              ))}
+            </div>
+          )}
+          {chosen !== null && chosen.natural === false && (
+            <p>Playing as {describeGrouping(chosen)}</p>
+          )}
+        </div>
+      )}
+    </>
+  );
+  const handUI = (
+    <Cards
+      hands={playPhase.hands}
+      playerId={currentPlayer.id}
+      trump={playPhase.trump}
+      selectedCards={selected}
+      onSelect={(newSelected) => {
+        updateSelectionAndGrouping(
+          newSelected,
+          playPhase.trump,
+          playPhase.propagated.tractor_requirements!,
+        );
+      }}
+      notifyEmpty={isCurrentPlayerTurn}
+    />
+  );
+  const footerUI = (
+    <>
+      {!(isSpectator && watchChoice.hideCounter) && (
+        <Autocounter groups={playPhase.unseen} />
+      )}
+      {playPhase.last_trick !== undefined &&
+      playPhase.last_trick !== null &&
+      props.showLastTrick ? (
+        <div>
+          <p>Previous trick</p>
+          <Trick
+            trick={playPhase.last_trick}
+            players={playPhase.propagated.players}
+            landlord={playPhase.landlord}
+            landlord_suffix={landlordSuffix}
+            landlords_team={playPhase.landlords_team}
+            name={props.name}
+            showTrickInPlayerOrder={props.showTrickInPlayerOrder}
+          />
+        </div>
+      ) : null}
+      {playPhase.propagated.game_scoring_parameters ? (
+        <Points
+          points={playPhase.points}
+          penalties={playPhase.penalties}
+          decks={playPhase.decks || []}
+          players={playPhase.propagated.players}
+          landlordTeam={playPhase.landlords_team}
+          landlord={playPhase.landlord}
+          trump={playPhase.trump}
+          hideLandlordPoints={
+            playPhase.propagated.hide_landlord_points || false
+          }
+          gameScoringParameters={playPhase.propagated.game_scoring_parameters}
+          smallerTeamSize={smallerTeamSize}
+        />
+      ) : null}
+      <LabeledPlay
+        trump={playPhase.trump}
+        className="kitty"
+        cards={playPhase.kitty}
+        label="底牌"
+      />
+    </>
+  );
+
+  if (phone) {
+    const finishTrick =
+      playPhase.trick.player_queue.length === 0 && !playPhase.game_ended_early;
+    return (
+      <PhoneFrame
+        title="Trick"
+        more={footerUI}
+        actions={
+          isSpectator ? undefined : (
+            <>
+              {groupingsUI}
+              {canFinish ? (
+                <button className="big phone-main" onClick={startNewGame}>
+                  Finish game
+                </button>
+              ) : finishTrick ? (
+                <button className="big phone-main" onClick={endTrick}>
+                  Finish trick
+                </button>
+              ) : (
+                <>
+                  {autoPlayUI}
+                  {helperUI}
+                </>
+              )}
+              {canTakeBack &&
+              playPhase.propagated.play_takeback_policy ===
+                "AllowPlayTakeback" ? (
+                <button className="big" onClick={takeBackCards}>
+                  Take back last play
+                </button>
+              ) : null}
+            </>
+          )
+        }
+        hand={isSpectator || canFinish ? undefined : handUI}
+      >
+        {shouldBeBeeping ? <Beeper /> : null}
+        {boardNotes}
+        {settings.showPointsAboveGame && (
+          <div className="phone-points-bar">{pointsBarUI}</div>
+        )}
+        {trickUI}
+        {playPhase.game_ended_early && endedNote}
+        {canFinish && !noCardsLeft && remainingUI}
+      </PhoneFrame>
+    );
+  }
+
   return (
     <div>
       {shouldBeBeeping && seat ? <Beeper /> : null}
@@ -367,64 +635,18 @@ const Play = (props: IProps): JSX.Element => {
             next={nextPlayer}
           />
           <Trump trump={playPhase.trump} />
-          <Friends gameMode={playPhase.game_mode} showPlayed={true} />
-          {playPhase.removed_cards!.length > 0 ? (
-            <p>
-              Note:{" "}
-              {playPhase.removed_cards!.map((c) => (
-                <InlineCard key={c} card={c} />
-              ))}{" "}
-              have been removed from the deck
-            </p>
-          ) : null}
-          {settings.showPointsAboveGame && (
-            <ProgressBarDisplay
-              points={playPhase.points}
-              penalties={playPhase.penalties}
-              decks={playPhase.decks!}
-              trump={playPhase.trump}
-              players={playPhase.propagated.players}
-              landlordTeam={playPhase.landlords_team}
-              landlord={playPhase.landlord}
-              hideLandlordPoints={playPhase.propagated.hide_landlord_points!}
-              gameScoringParameters={
-                playPhase.propagated.game_scoring_parameters!
-              }
-              smallerTeamSize={smallerTeamSize}
-            />
-          )}
+          {boardNotes}
+          {settings.showPointsAboveGame && pointsBarUI}
           <div
             className={classNames({ "trick-browsing": browsedTrick !== null })}
           >
-            <Trick
-              trick={browsedTrick ?? playPhase.trick}
-              players={playPhase.propagated.players}
-              landlord={playPhase.landlord}
-              landlord_suffix={landlordSuffix}
-              landlords_team={playPhase.landlords_team}
-              next={browsedTrick !== null ? null : nextPlayer}
-              name={props.name}
-              showTrickInPlayerOrder={props.showTrickInPlayerOrder}
-            />
+            {trickUI}
           </div>
         </>
       )}
       {seat && (
         <>
-          <AutoPlayButton
-            onSubmit={playCards}
-            playDescription={
-              chosen !== null && lastPlay === undefined
-                ? chosen.description
-                : null
-            }
-            canSubmit={canPlay!}
-            currentWinner={playPhase.trick.current_winner!}
-            unsetAutoPlayWhenWinnerChanges={
-              props.unsetAutoPlayWhenWinnerChanges
-            }
-            isCurrentPlayerTurn={isCurrentPlayerTurn}
-          />
+          {autoPlayUI}
           {playPhase.propagated.play_takeback_policy ===
             "AllowPlayTakeback" && (
             <button
@@ -447,12 +669,7 @@ const Play = (props: IProps): JSX.Element => {
           </button>
         </>
       )}
-      {board && playPhase.game_ended_early && (
-        <p className="game-ended-early">
-          The remaining cards can&apos;t change the result, so this round is
-          over
-        </p>
-      )}
+      {board && playPhase.game_ended_early && endedNote}
       {seat && (
         <>
           {canFinish && (
@@ -463,158 +680,15 @@ const Play = (props: IProps): JSX.Element => {
           <BeepButton />
         </>
       )}
-      {footer && canFinish && !noCardsLeft && (
-        <div>
-          <p>Cards remaining (that were not played):</p>
-          {playPhase.propagated.players.map((p) => (
-            <LabeledPlay
-              key={p.id}
-              trump={playPhase.trump}
-              label={p.name}
-              cards={getCardsFromHand(p.id).flatMap((g) => g.cards)}
-            />
-          ))}
-        </div>
-      )}
+      {footer && canFinish && !noCardsLeft && remainingUI}
       {seat && !canFinish && (
         <>
-          {!isSpectator &&
-          playPhase.trick.player_queue.includes(currentPlayer.id) ? (
-            <TrickFormatHelper
-              format={playPhase.trick.trick_format ?? null}
-              trick={playPhase.trick}
-              bombPolicy={playPhase.propagated.bomb_policy ?? "NoBombs"}
-              hands={playPhase.hands}
-              playerId={currentPlayer.id}
-              trickDrawPolicy={playPhase.propagated.trick_draw_policy!}
-              setSelected={(newSelected) => {
-                updateSelectionAndGrouping(
-                  newSelected,
-                  playPhase.trump,
-                  playPhase.propagated.tractor_requirements!,
-                );
-              }}
-            />
-          ) : null}
-          {lastPlay === undefined &&
-            isCurrentPlayerTurn &&
-            grouping.length > 1 && (
-              <div className="groupings">
-                {naturalGroupings.length > 1 && chosen === null && (
-                  <>
-                    <p>Select interpretation:</p>
-                    {naturalGroupings.map((g, gidx) => (
-                      <button
-                        key={gidx}
-                        onClick={(evt) => {
-                          evt.preventDefault();
-                          setChosen(g);
-                        }}
-                        className="big"
-                      >
-                        {describeGrouping(g)}
-                      </button>
-                    ))}
-                  </>
-                )}
-                {otherGroupings.length > 0 && (
-                  <p>
-                    <a
-                      href={window.location.href}
-                      onClick={(evt) => {
-                        evt.preventDefault();
-                        setShowMoreGroupings(!showMoreGroupings);
-                      }}
-                    >
-                      {showMoreGroupings
-                        ? "Hide other groupings"
-                        : "Other ways to throw"}
-                    </a>
-                  </p>
-                )}
-                {showMoreGroupings && (
-                  <div className="other-groupings">
-                    {[...naturalGroupings, ...otherGroupings].map((g, gidx) => (
-                      <button
-                        key={gidx}
-                        onClick={(evt) => {
-                          evt.preventDefault();
-                          setChosen(g);
-                        }}
-                        className={classNames("normal", {
-                          "grouping-chosen": chosen === g,
-                        })}
-                      >
-                        {describeGrouping(g)}
-                      </button>
-                    ))}
-                  </div>
-                )}
-                {chosen !== null && chosen.natural === false && (
-                  <p>Playing as {describeGrouping(chosen)}</p>
-                )}
-              </div>
-            )}
-          <Cards
-            hands={playPhase.hands}
-            playerId={currentPlayer.id}
-            trump={playPhase.trump}
-            selectedCards={selected}
-            onSelect={(newSelected) => {
-              updateSelectionAndGrouping(
-                newSelected,
-                playPhase.trump,
-                playPhase.propagated.tractor_requirements!,
-              );
-            }}
-            notifyEmpty={isCurrentPlayerTurn}
-          />
+          {helperUI}
+          {groupingsUI}
+          {handUI}
         </>
       )}
-      {footer && !(isSpectator && watchChoice.hideCounter) && (
-        <Autocounter groups={playPhase.unseen} />
-      )}
-      {footer &&
-      playPhase.last_trick !== undefined &&
-      playPhase.last_trick !== null &&
-      props.showLastTrick ? (
-        <div>
-          <p>Previous trick</p>
-          <Trick
-            trick={playPhase.last_trick}
-            players={playPhase.propagated.players}
-            landlord={playPhase.landlord}
-            landlord_suffix={landlordSuffix}
-            landlords_team={playPhase.landlords_team}
-            name={props.name}
-            showTrickInPlayerOrder={props.showTrickInPlayerOrder}
-          />
-        </div>
-      ) : null}
-      {footer && playPhase.propagated.game_scoring_parameters ? (
-        <Points
-          points={playPhase.points}
-          penalties={playPhase.penalties}
-          decks={playPhase.decks || []}
-          players={playPhase.propagated.players}
-          landlordTeam={playPhase.landlords_team}
-          landlord={playPhase.landlord}
-          trump={playPhase.trump}
-          hideLandlordPoints={
-            playPhase.propagated.hide_landlord_points || false
-          }
-          gameScoringParameters={playPhase.propagated.game_scoring_parameters}
-          smallerTeamSize={smallerTeamSize}
-        />
-      ) : null}
-      {footer && (
-        <LabeledPlay
-          trump={playPhase.trump}
-          className="kitty"
-          cards={playPhase.kitty}
-          label="底牌"
-        />
-      )}
+      {footer && footerUI}
     </div>
   );
 };

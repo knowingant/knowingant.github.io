@@ -9,6 +9,11 @@ import Replay from "./Replay";
 import Credits from "./Credits";
 import TitleHandler from "./TitleHandler";
 
+import { PhoneContext, usePhoneScreen } from "./phoneContext";
+import { useDeviceWidth } from "./useDeviceWidth";
+import { propagatedOf } from "./RatedBanner";
+import { GameState } from "./gen-types";
+
 import type { JSX } from "react";
 
 /// The username of the `#user/<username>` route, or null for every other
@@ -61,12 +66,43 @@ const useHash = (): string => {
   return hash;
 };
 
+/// Rooms with a phone layout: not Fight the Landlord, and 1v1 (two hands on
+/// screen) only between rounds.
+const hasPhoneLayout = (gameState: GameState): boolean => {
+  const mode = propagatedOf(gameState)?.player_mode;
+  return (
+    mode !== "DouDiZhu" && (mode !== "OneVsOne" || "Initialize" in gameState)
+  );
+};
+
+/// Shows its children in the phone layout, at the phone's own width, while
+/// `phone` is set. It stays mounted either way, so turning the phone does not
+/// reset the page.
+const PhonePage = (props: {
+  phone: boolean;
+  children: React.ReactNode;
+}): JSX.Element => {
+  const { phone } = props;
+  useDeviceWidth(phone);
+  // Dialogs are rendered outside this subtree, so the body is marked too.
+  React.useEffect(() => {
+    document.body.classList.toggle("phone-page", phone);
+    return () => document.body.classList.remove("phone-page");
+  }, [phone]);
+  return (
+    <PhoneContext.Provider value={phone}>
+      <div className={phone ? "phone" : undefined}>{props.children}</div>
+    </PhoneContext.Provider>
+  );
+};
+
 /// Top-level switch between the landing page (sign-in / join room), an
 /// account page, the leaderboards and the in-room game view. Everything
 /// shared (header messages, dark mode) lives here.
 const Root = (): JSX.Element => {
   const { state } = React.useContext(AppStateContext);
   const hash = useHash();
+  const phone = usePhoneScreen();
   const accountUsername = accountRouteUsername(hash);
   const matchesUser = matchesRouteUser(hash);
 
@@ -163,7 +199,11 @@ const Root = (): JSX.Element => {
 
   if (state.gameState !== null && state.roomName.length === 16) {
     if (state.connected) {
-      return <Game headerMessages={headerMessages} />;
+      return (
+        <PhonePage phone={phone && hasPhoneLayout(state.gameState)}>
+          <Game headerMessages={headerMessages} />
+        </PhonePage>
+      );
     }
     return (
       <>
@@ -176,13 +216,13 @@ const Root = (): JSX.Element => {
     );
   } else {
     return (
-      <div>
+      <PhonePage phone={phone}>
         {headerMessages}
         <Landing />
         <hr />
         <Credits />
         <TitleHandler playerName={state.name} />
-      </div>
+      </PhonePage>
     );
   }
 };

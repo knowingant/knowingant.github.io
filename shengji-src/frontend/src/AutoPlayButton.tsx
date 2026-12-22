@@ -1,8 +1,16 @@
 import * as React from "react";
 
+import InlineCard from "./InlineCard";
+import { usePhone } from "./phoneContext";
+
 import type { JSX } from "react";
 
+/// Past this many cards the phone button only says how many.
+const MAX_LISTED = 7;
+
 interface IProps {
+  /// The selected cards, which the phone button lists.
+  cards: string[];
   onSubmit: () => void;
   playDescription: null | string;
   canSubmit: boolean;
@@ -58,8 +66,31 @@ const AutoPlayButton = (props: IProps): JSX.Element => {
       setAutoplay({ observedWinner: currentWinner });
     }
   };
+  const phone = usePhone();
+  if (phone && props.cards.length > 0) {
+    return (
+      <button
+        className="big phone-main"
+        onClick={handleClick}
+        disabled={!canSubmit}
+      >
+        {isCurrentPlayerTurn
+          ? "Play "
+          : autoplay !== null
+            ? "Don't autoplay "
+            : "Autoplay "}
+        {props.cards.length > MAX_LISTED
+          ? `${props.cards.length} cards`
+          : props.cards.map((c, i) => <InlineCard card={c} key={i} />)}
+      </button>
+    );
+  }
   return (
-    <button className="big" onClick={handleClick} disabled={!canSubmit}>
+    <button
+      className="big phone-main"
+      onClick={handleClick}
+      disabled={!canSubmit}
+    >
       {isCurrentPlayerTurn
         ? `Play selected cards${
             playDescription !== null ? " (" + playDescription + ")" : ""

@@ -15,6 +15,9 @@ import {
   getPrefillPromise,
 } from "./util/cachePrefill";
 
+import PhoneCard from "./PhoneCard";
+import { usePhone } from "./phoneContext";
+
 import type { JSX } from "react";
 
 const SvgCard = React.lazy(async () => await import("./SvgCard"));
@@ -32,7 +35,7 @@ interface IProps {
   onMouseLeave?: (event: React.MouseEvent) => void;
 }
 
-const Card = (props: IProps): JSX.Element => {
+const DesktopCard = (props: IProps): JSX.Element => {
   const settings = React.useContext(SettingsContext);
   const engine = useEngine();
   const [cardInfo, setCardInfo] = React.useState<CardInfo | null>(null);
@@ -346,6 +349,17 @@ const Card = (props: IProps): JSX.Element => {
     }
   }
 };
+
+const Card = (props: IProps): JSX.Element =>
+  usePhone() ? (
+    <PhoneCard
+      card={props.card}
+      className={props.className}
+      onClick={props.onClick}
+    />
+  ) : (
+    <DesktopCard {...props} />
+  );
 
 const computeCanvasBounds = (font: string, dpr: number): TextMetrics => {
   const c = document.createElement("canvas");

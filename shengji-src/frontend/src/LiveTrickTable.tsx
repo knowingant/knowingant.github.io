@@ -3,6 +3,7 @@ import { AppStateContext } from "./AppStateProvider";
 import { propagatedOf } from "./RatedBanner";
 import TrickTable from "./TrickTable";
 import { TrickBrowseContext } from "./trickBrowse";
+import { usePhone } from "./phoneContext";
 import type { GameState, Trick } from "./gen-types";
 import {
   ddzRoundPlayers,
@@ -242,8 +243,11 @@ export const TrickBrowseProvider = (props: {
 };
 
 /// The table of the live room. It sits in the chat column, or under the
-/// game on touch screens (`tt-side` / `tt-inline`, see style.css).
+/// game on touch screens (`tt-side` / `tt-inline`, see style.css), or in the
+/// phone layout's log tab, where tapping a play does not browse to it (the
+/// board is on another tab).
 const LiveTrickTable = (props: { className: string }): JSX.Element | null => {
+  const phone = usePhone();
   const { table, team, ddz } = useLiveTable();
   const { cursor, setCursor } = React.useContext(CursorContext);
   const { state } = React.useContext(AppStateContext);
@@ -265,7 +269,7 @@ const LiveTrickTable = (props: { className: string }): JSX.Element | null => {
         showPoints={!ddz}
         current={cursor === null ? null : cells[cursor]}
         onSelect={
-          playing
+          playing && !phone
             ? (c) => {
                 const i = cells.findIndex(
                   (x) => x.trick === c.trick && x.player === c.player,

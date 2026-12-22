@@ -459,269 +459,7 @@ var WasmOrRpcProvider = function (props) {
 
 /***/ }),
 
-/***/ 2895:
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
-
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   L9: () => (/* binding */ explainScoringCache),
-/* harmony export */   O3: () => (/* binding */ getExplainScoringKey),
-/* harmony export */   PU: () => (/* binding */ cardInfoCache),
-/* harmony export */   bM: () => (/* binding */ prefillExplainScoringCache),
-/* harmony export */   i7: () => (/* binding */ getPrefillPromise),
-/* harmony export */   j9: () => (/* binding */ prefillCardInfoCache),
-/* harmony export */   us: () => (/* binding */ getTrumpKey)
-/* harmony export */ });
-/* unused harmony exports isPrefillInProgress, markPrefillStarted */
-/* harmony import */ var _preloadedCards__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(7236);
-var __awaiter = (undefined && undefined.__awaiter) || function (thisArg, _arguments, P, generator) {
-    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
-};
-var __generator = (undefined && undefined.__generator) || function (thisArg, body) {
-    var _ = { label: 0, sent: function() { if (t[0] & 1) throw t[1]; return t[1]; }, trys: [], ops: [] }, f, y, t, g = Object.create((typeof Iterator === "function" ? Iterator : Object).prototype);
-    return g.next = verb(0), g["throw"] = verb(1), g["return"] = verb(2), typeof Symbol === "function" && (g[Symbol.iterator] = function() { return this; }), g;
-    function verb(n) { return function (v) { return step([n, v]); }; }
-    function step(op) {
-        if (f) throw new TypeError("Generator is already executing.");
-        while (g && (g = 0, op[0] && (_ = 0)), _) try {
-            if (f = 1, y && (t = op[0] & 2 ? y["return"] : op[0] ? y["throw"] || ((t = y["return"]) && t.call(y), 0) : y.next) && !(t = t.call(y, op[1])).done) return t;
-            if (y = 0, t) op = [op[0] & 2, t.value];
-            switch (op[0]) {
-                case 0: case 1: t = op; break;
-                case 4: _.label++; return { value: op[1], done: false };
-                case 5: _.label++; y = op[1]; op = [0]; continue;
-                case 7: op = _.ops.pop(); _.trys.pop(); continue;
-                default:
-                    if (!(t = _.trys, t = t.length > 0 && t[t.length - 1]) && (op[0] === 6 || op[0] === 2)) { _ = 0; continue; }
-                    if (op[0] === 3 && (!t || (op[1] > t[0] && op[1] < t[3]))) { _.label = op[1]; break; }
-                    if (op[0] === 6 && _.label < t[1]) { _.label = t[1]; t = op; break; }
-                    if (t && _.label < t[2]) { _.label = t[2]; _.ops.push(op); break; }
-                    if (t[2]) _.ops.pop();
-                    _.trys.pop(); continue;
-            }
-            op = body.call(thisArg, _);
-        } catch (e) { op = [6, e]; y = 0; } finally { f = t = 0; }
-        if (op[0] & 5) throw op[1]; return { value: op[0] ? op[1] : void 0, done: true };
-    }
-};
-
-// Cache for card info to avoid repeated async calls
-var cardInfoCache = {};
-// Cache for explainScoring results
-var explainScoringCache = {};
-// Track which trumps are currently being prefilled to avoid duplicate requests
-var prefillInProgressMap = {};
-function isPrefillInProgress(trump) {
-    var trumpKey = getTrumpKey(trump);
-    return (prefillInProgressMap[trumpKey] !== undefined &&
-        prefillInProgressMap[trumpKey] !== null);
-}
-function markPrefillStarted(trump, promise) {
-    var trumpKey = getTrumpKey(trump);
-    prefillInProgressMap[trumpKey] = promise;
-}
-function markPrefillCompleted(trump) {
-    var trumpKey = getTrumpKey(trump);
-    delete prefillInProgressMap[trumpKey];
-}
-function getPrefillPromise(trump) {
-    var trumpKey = getTrumpKey(trump);
-    return prefillInProgressMap[trumpKey] || null;
-}
-// Helper to create a stable cache key from trump
-var getTrumpKey = function (trump) {
-    if ("Standard" in trump) {
-        return "std_".concat(trump.Standard.suit, "_").concat(trump.Standard.number);
-    }
-    else if ("NoTrump" in trump) {
-        return "nt_".concat(trump.NoTrump.number || "none");
-    }
-    return "unknown";
-};
-// Prefill card info cache for all cards with a given trump using batch API
-var prefillCardInfoCache = function (engine, trump) { return __awaiter(void 0, void 0, void 0, function () {
-    var trumpKey, existingPromise, prefillPromise;
-    return __generator(this, function (_a) {
-        trumpKey = getTrumpKey(trump);
-        existingPromise = getPrefillPromise(trump);
-        if (existingPromise) {
-            // Prefill already in progress for this trump, return existing promise
-            return [2 /*return*/, existingPromise];
-        }
-        prefillPromise = (function () { return __awaiter(void 0, void 0, void 0, function () {
-            var requestsToMake, _i, preloadedCards_1, cardInfo, cacheKey, unknownCacheKey, batchResponse, error_1, _loop_1, _a, requestsToMake_1, _b, card, cacheKey;
-            return __generator(this, function (_c) {
-                switch (_c.label) {
-                    case 0:
-                        requestsToMake = [];
-                        // Get all unique card values from preloadedCards
-                        for (_i = 0, preloadedCards_1 = _preloadedCards__WEBPACK_IMPORTED_MODULE_0__/* ["default"] */ .A; _i < preloadedCards_1.length; _i++) {
-                            cardInfo = preloadedCards_1[_i];
-                            cacheKey = "".concat(cardInfo.value, "_").concat(trumpKey);
-                            // Skip if already cached
-                            if (cacheKey in cardInfoCache) {
-                                continue;
-                            }
-                            requestsToMake.push({ card: cardInfo.value, cacheKey: cacheKey });
-                        }
-                        unknownCacheKey = "\uD83C\uDCA0_".concat(trumpKey);
-                        if (!(unknownCacheKey in cardInfoCache)) {
-                            requestsToMake.push({ card: "🂠", cacheKey: unknownCacheKey });
-                        }
-                        // If nothing to fetch, return early
-                        if (requestsToMake.length === 0) {
-                            // Card info cache already filled for this trump
-                            return [2 /*return*/];
-                        }
-                        _c.label = 1;
-                    case 1:
-                        _c.trys.push([1, 3, , 4]);
-                        return [4 /*yield*/, engine.batchGetCardInfo({
-                                requests: requestsToMake.map(function (r) { return ({
-                                    card: r.card,
-                                    trump: trump,
-                                }); }),
-                            })];
-                    case 2:
-                        batchResponse = _c.sent();
-                        // Process batch response
-                        // Validate response structure
-                        if (!batchResponse ||
-                            !batchResponse.results ||
-                            !Array.isArray(batchResponse.results)) {
-                            throw new Error("Invalid batch response structure: ".concat(JSON.stringify(batchResponse)));
-                        }
-                        if (batchResponse.results.length !== requestsToMake.length) {
-                            console.warn("Response length mismatch: expected ".concat(requestsToMake.length, ", got ").concat(batchResponse.results.length));
-                        }
-                        // Store results in cache
-                        batchResponse.results.forEach(function (info, index) {
-                            if (index >= requestsToMake.length) {
-                                console.warn("Skipping extra response at index ".concat(index));
-                                return;
-                            }
-                            var cacheKey = requestsToMake[index].cacheKey;
-                            cardInfoCache[cacheKey] = info;
-                        });
-                        return [3 /*break*/, 4];
-                    case 3:
-                        error_1 = _c.sent();
-                        console.error("❌ Error batch fetching card info:", error_1);
-                        console.error("Error details:", error_1 instanceof Error ? error_1.stack : error_1);
-                        _loop_1 = function (card, cacheKey) {
-                            var cardData = _preloadedCards__WEBPACK_IMPORTED_MODULE_0__/* ["default"] */ .A.find(function (c) { return c.value === card; });
-                            cardInfoCache[cacheKey] = {
-                                suit: null,
-                                effective_suit: "Unknown",
-                                value: card,
-                                display_value: (cardData === null || cardData === void 0 ? void 0 : cardData.display_value) || card,
-                                typ: (cardData === null || cardData === void 0 ? void 0 : cardData.typ) || "unknown",
-                                number: (cardData === null || cardData === void 0 ? void 0 : cardData.number) || null,
-                                points: (cardData === null || cardData === void 0 ? void 0 : cardData.points) || 0,
-                            };
-                        };
-                        // Fallback to individual requests or static data
-                        for (_a = 0, requestsToMake_1 = requestsToMake; _a < requestsToMake_1.length; _a++) {
-                            _b = requestsToMake_1[_a], card = _b.card, cacheKey = _b.cacheKey;
-                            _loop_1(card, cacheKey);
-                        }
-                        return [3 /*break*/, 4];
-                    case 4: return [2 /*return*/];
-                }
-            });
-        }); })();
-        // Store the promise and set up cleanup
-        markPrefillStarted(trump, prefillPromise);
-        // Clear the in-progress flag when done
-        prefillPromise.finally(function () {
-            markPrefillCompleted(trump);
-        });
-        return [2 /*return*/, prefillPromise];
-    });
-}); };
-// Create a cache key for explainScoring requests
-var getExplainScoringKey = function (params, smallerLandlordTeamSize, decks) {
-    // Create a stable key based on the request parameters
-    return JSON.stringify({
-        params: params,
-        smallerLandlordTeamSize: smallerLandlordTeamSize,
-        deckCount: decks.length,
-        // We assume deck configuration is the same for a given count
-    });
-};
-// Prefill explainScoring cache
-var prefillExplainScoringCache = function (engine, params, decks) { return __awaiter(void 0, void 0, void 0, function () {
-    var promises, _loop_2, _i, _a, smallerTeamSize;
-    return __generator(this, function (_b) {
-        switch (_b.label) {
-            case 0:
-                promises = [];
-                _loop_2 = function (smallerTeamSize) {
-                    var cacheKey = getExplainScoringKey(params, smallerTeamSize, decks);
-                    if (cacheKey in explainScoringCache) {
-                        return "continue";
-                    }
-                    var promise = engine
-                        .explainScoring({
-                        params: params,
-                        smaller_landlord_team_size: smallerTeamSize,
-                        decks: decks,
-                    })
-                        .then(function (result) {
-                        explainScoringCache[cacheKey] = result;
-                    })
-                        .catch(function (error) {
-                        console.error("Error prefilling explainScoring cache:", error);
-                        // Fallback to empty result
-                        explainScoringCache[cacheKey] = {
-                            results: [],
-                            step_size: 10,
-                            total_points: 100,
-                        };
-                    });
-                    promises.push(promise);
-                };
-                // Prefill both regular and bonus scoring
-                for (_i = 0, _a = [false, true]; _i < _a.length; _i++) {
-                    smallerTeamSize = _a[_i];
-                    _loop_2(smallerTeamSize);
-                }
-                return [4 /*yield*/, Promise.all(promises)];
-            case 1:
-                _b.sent();
-                return [2 /*return*/];
-        }
-    });
-}); };
-
-
-/***/ }),
-
-/***/ 3701:
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
-
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   A: () => (__WEBPACK_DEFAULT_EXPORT__)
-/* harmony export */ });
-/* unused harmony export WasmContext */
-/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(6540);
-
-var WasmContext = react__WEBPACK_IMPORTED_MODULE_0__.createContext({
-    decodeWireFormat: function (_) {
-        throw new Error("cannot decode wire format");
-    },
-});
-/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (WasmContext);
-
-
-/***/ }),
-
-/***/ 3830:
+/***/ 2217:
 /***/ ((__unused_webpack_module, __unused_webpack___webpack_exports__, __webpack_require__) => {
 
 
@@ -1620,6 +1358,39 @@ var Errors = function (props) {
 
 // EXTERNAL MODULE: ./node_modules/styled-components/dist/styled-components.browser.esm.js + 9 modules
 var styled_components_browser_esm = __webpack_require__(1510);
+;// ./src/phoneContext.ts
+
+/// Whether the phone layout is in use. Provided by `Root` around the pages
+/// that have one; everything else (and every desktop) sees `false`.
+var PhoneContext = react.createContext(false);
+var usePhone = function () { return react.useContext(PhoneContext); };
+var MAX_PHONE_WIDTH = 600;
+/// A touch screen no wider than a phone, held upright. This looks at the
+/// screen, not the viewport: without a viewport meta phones report ~980px,
+/// and the on-screen keyboard changes the viewport's height.
+var isPhoneScreen = function () {
+    var _a;
+    return window.matchMedia("(pointer: coarse)").matches &&
+        Math.min(window.screen.width, window.screen.height) <= MAX_PHONE_WIDTH &&
+        ((_a = window.screen.orientation) === null || _a === void 0 ? void 0 : _a.type.startsWith("landscape")) !== true;
+};
+/// `isPhoneScreen`, kept up to date as the phone is turned.
+var usePhoneScreen = function () {
+    var _a = react.useState(isPhoneScreen), phone = _a[0], setPhone = _a[1];
+    react.useEffect(function () {
+        var _a, _b;
+        var update = function () { return setPhone(isPhoneScreen()); };
+        window.addEventListener("resize", update);
+        (_b = (_a = window.screen.orientation) === null || _a === void 0 ? void 0 : _a.addEventListener) === null || _b === void 0 ? void 0 : _b.call(_a, "change", update);
+        return function () {
+            var _a, _b;
+            window.removeEventListener("resize", update);
+            (_b = (_a = window.screen.orientation) === null || _a === void 0 ? void 0 : _a.removeEventListener) === null || _b === void 0 ? void 0 : _b.call(_a, "change", update);
+        };
+    }, []);
+    return phone;
+};
+
 ;// ./src/PublicRoomsPane.tsx
 var __makeTemplateObject = (undefined && undefined.__makeTemplateObject) || function (cooked, raw) {
     if (Object.defineProperty) { Object.defineProperty(cooked, "raw", { value: raw }); } else { cooked.raw = raw; }
@@ -1665,6 +1436,7 @@ var __generator = (undefined && undefined.__generator) || function (thisArg, bod
 
 
 
+
 var Row = styled_components_browser_esm/* default */.Ay.div(templateObject_1 || (templateObject_1 = __makeTemplateObject(["\n  display: table-row;\n  line-height: 23px;\n"], ["\n  display: table-row;\n  line-height: 23px;\n"])));
 var LabelCell = styled_components_browser_esm/* default */.Ay.div(templateObject_2 || (templateObject_2 = __makeTemplateObject(["\n  display: table-cell;\n  padding-right: 2em;\n  font-weight: bold;\n  width: 200px;\n"], ["\n  display: table-cell;\n  padding-right: 2em;\n  font-weight: bold;\n  width: 200px;\n"])));
 var Cell = styled_components_browser_esm/* default */.Ay.div(templateObject_3 || (templateObject_3 = __makeTemplateObject(["\n  display: table-cell;\n"], ["\n  display: table-cell;\n"])));
@@ -1676,6 +1448,7 @@ var PublicRoomRow = function (_a) {
         react.createElement(Cell, null, numPlayers)));
 };
 var PublicRoomsPane = function (props) {
+    var phone = usePhone();
     var _a = (0,react.useState)([]), publicRooms = _a[0], setPublicRooms = _a[1];
     (0,react.useEffect)(function () {
         loadPublicRooms();
@@ -1705,6 +1478,20 @@ var PublicRoomsPane = function (props) {
             console.log(err);
         }
     };
+    if (phone) {
+        return (react.createElement("div", { className: "phone-rooms" },
+            react.createElement("div", { className: "phone-rooms-heading" },
+                react.createElement("h3", null, "Public Rooms"),
+                react.createElement("button", { onClick: loadPublicRooms, className: "normal" }, "Refresh")),
+            publicRooms.length === 0 && react.createElement("p", null, "No public rooms available"),
+            publicRooms.map(function (room) { return (react.createElement("div", { className: "phone-room", key: room.name },
+                react.createElement("code", null, room.name),
+                react.createElement("span", null,
+                    room.num_players,
+                    " ",
+                    room.num_players === 1 ? "player" : "players"),
+                react.createElement("button", { className: "normal", onClick: function () { return props.setRoomName(room.name); } }, "Pick"))); })));
+    }
     return (react.createElement("div", { className: "" },
         react.createElement("h3", null, "Public Rooms"),
         react.createElement("div", null,
@@ -1742,9 +1529,11 @@ var JoinRoom_spreadArray = (undefined && undefined.__spreadArray) || function (t
 
 
 
+
 var JoinRoom = function (props) {
     var _a = react.useState(false), editable = _a[0], setEditable = _a[1];
     var _b = react.useState(props.room_name.length !== 16), shouldGenerate = _b[0], setShouldGenerate = _b[1];
+    var phone = usePhone();
     var send = react.useContext(WebsocketProvider_WebsocketContext).send;
     var _c = react.useContext(AppStateContext), state = _c.state, updateState = _c.updateState;
     var setTimeout = react.useContext(TimerProvider/* TimerContext */.P).setTimeout;
@@ -1788,6 +1577,16 @@ var JoinRoom = function (props) {
     };
     if (shouldGenerate) {
         setTimeout(generateRoomName, 0);
+    }
+    if (phone) {
+        return (react.createElement("div", null,
+            react.createElement("form", { className: "phone-join", onSubmit: handleSubmit },
+                react.createElement("h3", null, "Room Name"),
+                react.createElement("div", { className: "phone-room-name" },
+                    react.createElement("input", { type: "text", placeholder: "Enter a room code", value: props.room_name, onChange: handleRoomChange, maxLength: 16, autoCapitalize: "none", autoCorrect: "off", spellCheck: false }),
+                    react.createElement("button", { type: "button", "aria-label": "Generate new room", onClick: function () { return generateRoomName(); } }, "\uD83C\uDFB2")),
+                react.createElement("input", { type: "submit", value: "Join (or create) the game!", disabled: props.room_name.length !== 16 || props.name.length === 0 })),
+            react.createElement(src_PublicRoomsPane, { setRoomName: props.setRoomName })));
     }
     return (react.createElement("div", null,
         react.createElement("form", { className: "join-room", onSubmit: handleSubmit },
@@ -2355,10 +2154,12 @@ var AccountBar = function () {
 
 
 
+
 /// The landing page: title, sign-in / registration, and (once signed in)
 /// the account bar and the join-room form. The leaderboards live on their
 /// own page (`#leaderboard`).
 var Landing = function () {
+    var phone = usePhone();
     var _a = react.useContext(AppStateContext), state = _a.state, updateState = _a.updateState;
     var title = (react.createElement("h1", null,
         "\u5347\u7EA7 / ",
@@ -2369,7 +2170,10 @@ var Landing = function () {
         " / \u6597\u5730\u4E3B /",
         " ",
         react.createElement("span", { className: "red" }, "Fight the Landlord")));
-    var intro = (react.createElement(react.Fragment, null,
+    var intro = phone ? (react.createElement("p", { className: "phone-links" },
+        react.createElement("a", { href: "rules.html" }, "Rules"),
+        react.createElement("a", { href: "#leaderboard" }, "Leaderboards"),
+        react.createElement("a", { href: "#matches" }, "Matches"))) : (react.createElement(react.Fragment, null,
         react.createElement("p", null, "Play rated \u5347\u7EA7 / Tractor / \u627E\u670B\u53CB / Finding Friends / \u6597\u5730\u4E3B / Fight the Landlord online."),
         react.createElement("p", null,
             "If you're not familiar with the rules, check them out",
@@ -3330,6 +3134,8 @@ function MovePlayerButton(relative, children) {
 }
 var MovePlayerLeft = MovePlayerButton(-1, "<");
 var MovePlayerRight = MovePlayerButton(1, ">");
+var MovePlayerUp = MovePlayerButton(-1, "↑");
+var MovePlayerDown = MovePlayerButton(1, "↓");
 
 ;// ./src/AccountPage.tsx
 
@@ -3594,6 +3400,7 @@ var AccountPage = function (props) {
 
 
 
+
 /// " (1512)"; "" when the rating is not known (nobody has sent us the
 /// room's ratings yet).
 var ratingSuffix = function (rating) {
@@ -3609,6 +3416,7 @@ var seatUsername = function (seatName) {
 var Players = function (props) {
     var _a, _b, _c;
     var players = props.players, observers = props.observers, landlord = props.landlord, landlords_team = props.landlords_team, movable = props.movable, movableDisabled = props.movableDisabled, next = props.next, name = props.name;
+    var phone = usePhone();
     var send = react.useContext(WebsocketProvider_WebsocketContext).send;
     var state = react.useContext(AppStateContext).state;
     var ratings = (_a = state.roomRatings) === null || _a === void 0 ? void 0 : _a.ratings;
@@ -3643,6 +3451,29 @@ var Players = function (props) {
             ];
         }
     };
+    if (phone && movable === true) {
+        // The waiting room: a line per seat, in seat order.
+        var locked_1 = movableDisabled === true;
+        return (react.createElement("div", { className: "phone-players" },
+            players.map(function (player) {
+                var _a;
+                return (react.createElement("div", { key: player.id },
+                    react.createElement("span", null,
+                        makeDescriptor(player),
+                        player.id === landlord
+                            ? ((_a = props.landlordLabel) !== null && _a !== void 0 ? _a : " (当庄)")
+                            : null,
+                        ownNames.has(player.name) ? " (You!)" : null),
+                    react.createElement("button", { onClick: function () { return send({ Action: { MakeObserver: player.id } }); }, disabled: locked_1 }, "\u2714\uFE0F"),
+                    react.createElement(MovePlayerUp, { players: players, player: player, disabled: locked_1 }),
+                    react.createElement(MovePlayerDown, { players: players, player: player, disabled: locked_1 })));
+            }),
+            observers.map(function (player) { return (react.createElement("div", { key: player.id },
+                react.createElement("span", { style: { textDecoration: "line-through" } },
+                    makeDescriptor(player),
+                    ownNames.has(player.name) ? " (You!)" : null),
+                react.createElement("button", { onClick: function () { return send({ Action: { MakePlayer: player.id } }); }, disabled: locked_1 }, "\uD83D\uDCA4"))); })));
+    }
     return (react.createElement("table", { className: "players" },
         react.createElement("tbody", null,
             react.createElement("tr", null,
@@ -3882,7 +3713,57 @@ var AutocounterSelect = function (props) {
 
 // EXTERNAL MODULE: ./src/util/cachePrefill.ts
 var cachePrefill = __webpack_require__(2895);
+;// ./src/PhoneCard.tsx
+
+
+
+
+/// The face of a card in the phone layout: a large rank over the suit (the
+/// desktop drawings are unreadable at this size).
+var PhoneCardFace = function (props) {
+    var card = unicodeToCard(props.card);
+    switch (card.type) {
+        case "unknown":
+            return null;
+        case "big_joker":
+            return react.createElement(react.Fragment, null, "HJ");
+        case "little_joker":
+            return react.createElement(react.Fragment, null, "LJ");
+        case "suit_card":
+            return (react.createElement(react.Fragment, null,
+                card.rank,
+                react.createElement("br", null),
+                cardToUnicodeSuit(card)));
+    }
+};
+var usePhoneCardStyle = function (card) {
+    var suitColorOverrides = react.useContext(SettingsContext).suitColorOverrides;
+    var typ = card in cardLookup ? cardLookup[card].typ : "🂠";
+    return {
+        className: typ === "🂠" ? "unknown" : typ,
+        color: suitColorOverrides[typ],
+    };
+};
+/// A card outside the hand (on the table, in the bottom, a bid).
+var PhoneCard = function (props) {
+    var _a = usePhoneCardStyle(props.card), className = _a.className, color = _a.color;
+    return (react.createElement("span", { className: classnames_default()("phone-card", className, props.className), style: { color: color }, onClick: props.onClick },
+        react.createElement(PhoneCardFace, { card: props.card })));
+};
+/* harmony default export */ const src_PhoneCard = (PhoneCard);
+
 ;// ./src/Card.tsx
+var Card_assign = (undefined && undefined.__assign) || function () {
+    Card_assign = Object.assign || function(t) {
+        for (var s, i = 1, n = arguments.length; i < n; i++) {
+            s = arguments[i];
+            for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p))
+                t[p] = s[p];
+        }
+        return t;
+    };
+    return Card_assign.apply(this, arguments);
+};
 var Card_awaiter = (undefined && undefined.__awaiter) || function (thisArg, _arguments, P, generator) {
     function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
     return new (P || (P = Promise))(function (resolve, reject) {
@@ -3927,13 +3808,15 @@ var Card_generator = (undefined && undefined.__generator) || function (thisArg, 
 
 
 
+
+
 var SvgCard = react.lazy(function () { return Card_awaiter(void 0, void 0, void 0, function () { return Card_generator(this, function (_a) {
     switch (_a.label) {
         case 0: return [4 /*yield*/, __webpack_require__.e(/* import() */ 61).then(__webpack_require__.bind(__webpack_require__, 3469))];
         case 1: return [2 /*return*/, _a.sent()];
     }
 }); }); });
-var Card = function (props) {
+var DesktopCard = function (props) {
     var settings = react.useContext(SettingsContext);
     var engine = useEngine();
     var _a = react.useState(null), cardInfo = _a[0], setCardInfo = _a[1];
@@ -4157,6 +4040,9 @@ var Card = function (props) {
         }
     }
 };
+var Card = function (props) {
+    return usePhone() ? (react.createElement(src_PhoneCard, { card: props.card, className: props.className, onClick: props.onClick })) : (react.createElement(DesktopCard, Card_assign({}, props)));
+};
 var computeCanvasBounds = function (font, dpr) {
     var c = document.createElement("canvas");
     c.style.display = "none";
@@ -4213,7 +4099,175 @@ var CardCanvas = function (props) {
 };
 /* harmony default export */ const src_Card = (Card);
 
+;// ./src/phoneHandRows.ts
+/// The most cards of a suit shown in one row of the phone hand; past this
+/// too little of each overlapped card would be left to tap.
+var MAX_ROW = 12;
+/// Split a suit into as few rows as fit, as even as possible.
+var splitRows = function (cards) {
+    var rows = Math.ceil(cards.length / MAX_ROW);
+    var out = [];
+    var start = 0;
+    for (var i = 0; i < rows; i++) {
+        var size = Math.ceil((cards.length - start) / (rows - i));
+        out.push(cards.slice(start, start + size));
+        start += size;
+    }
+    return out;
+};
+var handCardKey = function (c) { return "".concat(c.card, "#").concat(c.n); };
+/// Which copies show as selected. The selection itself only counts cards,
+/// so of identical ones prefer those that were tapped (`tapped` keys).
+var raisedKeys = function (cards, selected, tapped) {
+    var left = {};
+    selected.forEach(function (c) {
+        var _a;
+        left[c] = ((_a = left[c]) !== null && _a !== void 0 ? _a : 0) + 1;
+    });
+    var raised = new Set();
+    var take = function (c) {
+        var _a;
+        if (((_a = left[c.card]) !== null && _a !== void 0 ? _a : 0) > 0 && !raised.has(handCardKey(c))) {
+            left[c.card] -= 1;
+            raised.add(handCardKey(c));
+        }
+    };
+    cards.filter(function (c) { return tapped.includes(handCardKey(c)); }).forEach(take);
+    cards.forEach(take);
+    return raised;
+};
+
+;// ./src/PhoneHand.tsx
+var PhoneHand_spreadArray = (undefined && undefined.__spreadArray) || function (to, from, pack) {
+    if (pack || arguments.length === 2) for (var i = 0, l = from.length, ar; i < l; i++) {
+        if (ar || !(i in from)) {
+            if (!ar) ar = Array.prototype.slice.call(from, 0, i);
+            ar[i] = from[i];
+        }
+    }
+    return to.concat(ar || Array.prototype.slice.call(from));
+};
+
+
+
+
+
+
+
+var HandButton = function (props) {
+    var _a = usePhoneCardStyle(props.card), className = _a.className, color = _a.color;
+    return (react.createElement("button", { type: "button", className: classnames_default()("phone-card", className, { raised: props.raised }), style: { color: color }, "aria-pressed": props.raised, onClick: props.onClick },
+        react.createElement(PhoneCardFace, { card: props.card })));
+};
+/// The hand in the phone layout: a row per suit (two or more for a long
+/// one), the cards overlapping to fit the width. Selected cards stay in
+/// place, raised.
+var PhoneHand = function (props) {
+    var _a, _b;
+    var hands = props.hands, playerId = props.playerId, trump = props.trump, selectedCards = props.selectedCards, onSelect = props.onSelect, onCardClick = props.onCardClick;
+    var engine = useEngine();
+    var reverseCardOrder = react.useContext(SettingsContext).reverseCardOrder;
+    var _c = react.useState([]), groups = _c[0], setGroups = _c[1];
+    var _d = react.useState([]), tapped = _d[0], setTapped = _d[1];
+    var hand = hands.hands[playerId];
+    // Stable while the cards stay the same (a new state is a new object).
+    var handKey = Object.entries(hand !== null && hand !== void 0 ? hand : {})
+        .filter(function (_a) {
+        var count = _a[1];
+        return count > 0;
+    })
+        .sort(function (_a, _b) {
+        var a = _a[0];
+        var b = _b[0];
+        return a.localeCompare(b);
+    })
+        .map(function (_a) {
+        var card = _a[0], count = _a[1];
+        return "".concat(card, ":").concat(count);
+    })
+        .join(",");
+    react.useEffect(function () {
+        var cancelled = false;
+        var cards = Object.entries(hand !== null && hand !== void 0 ? hand : {}).flatMap(function (_a) {
+            var c = _a[0], ct = _a[1];
+            return Array(ct).fill(c);
+        });
+        var show = function (sorted) {
+            if (cancelled) {
+                return;
+            }
+            var seen = {};
+            setGroups(sorted.map(function (g) {
+                return g.map(function (card) {
+                    var _a;
+                    var n = (_a = seen[card]) !== null && _a !== void 0 ? _a : 0;
+                    seen[card] = n + 1;
+                    return { card: card, n: n };
+                });
+            }));
+        };
+        if (cards.length === 0) {
+            show([]);
+        }
+        else {
+            engine
+                .sortAndGroupCards({ cards: cards, trump: trump })
+                .then(function (sorted) {
+                var suits = sorted.map(function (g) { return PhoneHand_spreadArray([], g.cards, true); });
+                if (reverseCardOrder) {
+                    suits.reverse();
+                    suits.forEach(function (g) { return g.reverse(); });
+                }
+                show(suits);
+            })
+                .catch(function (error) {
+                console.error("Error sorting cards:", error);
+                show([cards]);
+            });
+        }
+        return function () {
+            cancelled = true;
+        };
+    }, [handKey, playerId, trump, reverseCardOrder, engine]);
+    var raised = raisedKeys(groups.flat(), selectedCards !== null && selectedCards !== void 0 ? selectedCards : [], tapped);
+    var clickable = onSelect !== undefined || onCardClick !== undefined;
+    var handleClick = function (c) {
+        onCardClick === null || onCardClick === void 0 ? void 0 : onCardClick(c.card);
+        if (selectedCards === undefined || onSelect === undefined) {
+            return;
+        }
+        var key = handCardKey(c);
+        if (raised.has(key)) {
+            setTapped(Array.from(raised).filter(function (k) { return k !== key; }));
+            onSelect(array.minus(selectedCards, [c.card]));
+        }
+        else {
+            setTapped(PhoneHand_spreadArray(PhoneHand_spreadArray([], Array.from(raised), true), [key], false));
+            onSelect(PhoneHand_spreadArray(PhoneHand_spreadArray([], selectedCards, true), [c.card], false));
+        }
+    };
+    var suits = groups.map(splitRows);
+    var rowCount = Math.max((_a = props.minRows) !== null && _a !== void 0 ? _a : 0, suits.reduce(function (n, rows) { return n + rows.length; }, 0));
+    var size = rowCount <= 4 ? "tall" : rowCount <= 6 ? "medium" : "short";
+    return (react.createElement("div", { className: classnames_default()("phone-hand", size), style: { "--rows": (_b = props.minRows) !== null && _b !== void 0 ? _b : 0 } }, suits.map(function (rows, si) {
+        return rows.map(function (row, ri) { return (react.createElement("div", { className: "phone-hand-row", key: "".concat(si, "-").concat(ri) }, row.map(function (c) { return (react.createElement("div", { className: "phone-hand-slot", key: handCardKey(c) },
+            react.createElement(HandButton, { card: c.card, raised: raised.has(handCardKey(c)), onClick: clickable ? function () { return handleClick(c); } : undefined }))); }))); });
+    })));
+};
+/* harmony default export */ const src_PhoneHand = (PhoneHand);
+
 ;// ./src/Cards.tsx
+var Cards_assign = (undefined && undefined.__assign) || function () {
+    Cards_assign = Object.assign || function(t) {
+        for (var s, i = 1, n = arguments.length; i < n; i++) {
+            s = arguments[i];
+            for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p))
+                t[p] = s[p];
+        }
+        return t;
+    };
+    return Cards_assign.apply(this, arguments);
+};
 var Cards_awaiter = (undefined && undefined.__awaiter) || function (thisArg, _arguments, P, generator) {
     function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
     return new (P || (P = Promise))(function (resolve, reject) {
@@ -4265,7 +4319,9 @@ var Cards_spreadArray = (undefined && undefined.__spreadArray) || function (to, 
 
 
 
-var Cards = function (props) {
+
+
+var DesktopCards = function (props) {
     var _a = react.useState(null), highlightedSuit = _a[0], setHighlightedSuit = _a[1];
     var _b = react.useState([]), selectedCardGroups = _b[0], setSelectedCardGroups = _b[1];
     var _c = react.useState([]), unselectedCardGroups = _c[0], setUnselectedCardGroups = _c[1];
@@ -4432,6 +4488,9 @@ var Cards = function (props) {
                     ? "highlighted"
                     : null), onClick: handleSelect(c.card), card: c.card, collapseRight: idx !== g.length - 1, trump: props.trump, onMouseEnter: function (_) { return setHighlightedSuit(c.suit); }, onMouseLeave: function (_) { return setHighlightedSuit(null); } })); }))); }),
             unselectedCardGroups.length === 0 && (react.createElement(src_Card, { trump: props.trump, card: "\uD83C\uDCA0" })))));
+};
+var Cards = function (props) {
+    return usePhone() ? react.createElement(src_PhoneHand, Cards_assign({}, props)) : react.createElement(DesktopCards, Cards_assign({}, props));
 };
 /* harmony default export */ const src_Cards = (Cards);
 
@@ -5144,1087 +5203,6 @@ var GameScoringSettings = function (props) {
                     }, checked: bonusEnabled })))));
 };
 
-;// ./src/Initialize.tsx
-var Initialize_assign = (undefined && undefined.__assign) || function () {
-    Initialize_assign = Object.assign || function(t) {
-        for (var s, i = 1, n = arguments.length; i < n; i++) {
-            s = arguments[i];
-            for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p))
-                t[p] = s[p];
-        }
-        return t;
-    };
-    return Initialize_assign.apply(this, arguments);
-};
-var Initialize_awaiter = (undefined && undefined.__awaiter) || function (thisArg, _arguments, P, generator) {
-    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
-};
-var Initialize_generator = (undefined && undefined.__generator) || function (thisArg, body) {
-    var _ = { label: 0, sent: function() { if (t[0] & 1) throw t[1]; return t[1]; }, trys: [], ops: [] }, f, y, t, g = Object.create((typeof Iterator === "function" ? Iterator : Object).prototype);
-    return g.next = verb(0), g["throw"] = verb(1), g["return"] = verb(2), typeof Symbol === "function" && (g[Symbol.iterator] = function() { return this; }), g;
-    function verb(n) { return function (v) { return step([n, v]); }; }
-    function step(op) {
-        if (f) throw new TypeError("Generator is already executing.");
-        while (g && (g = 0, op[0] && (_ = 0)), _) try {
-            if (f = 1, y && (t = op[0] & 2 ? y["return"] : op[0] ? y["throw"] || ((t = y["return"]) && t.call(y), 0) : y.next) && !(t = t.call(y, op[1])).done) return t;
-            if (y = 0, t) op = [op[0] & 2, t.value];
-            switch (op[0]) {
-                case 0: case 1: t = op; break;
-                case 4: _.label++; return { value: op[1], done: false };
-                case 5: _.label++; y = op[1]; op = [0]; continue;
-                case 7: op = _.ops.pop(); _.trys.pop(); continue;
-                default:
-                    if (!(t = _.trys, t = t.length > 0 && t[t.length - 1]) && (op[0] === 6 || op[0] === 2)) { _ = 0; continue; }
-                    if (op[0] === 3 && (!t || (op[1] > t[0] && op[1] < t[3]))) { _.label = op[1]; break; }
-                    if (op[0] === 6 && _.label < t[1]) { _.label = t[1]; t = op; break; }
-                    if (t && _.label < t[2]) { _.label = t[2]; _.ops.push(op); break; }
-                    if (t[2]) _.ops.pop();
-                    _.trys.pop(); continue;
-            }
-            op = body.call(thisArg, _);
-        } catch (e) { op = [6, e]; y = 0; } finally { f = t = 0; }
-        if (op[0] & 5) throw op[1]; return { value: op[0] ? op[1] : void 0, done: true };
-    }
-};
-var Initialize_spreadArray = (undefined && undefined.__spreadArray) || function (to, from, pack) {
-    if (pack || arguments.length === 2) for (var i = 0, l = from.length, ar; i < l; i++) {
-        if (ar || !(i in from)) {
-            if (!ar) ar = Array.prototype.slice.call(from, 0, i);
-            ar[i] = from[i];
-        }
-    }
-    return to.concat(ar || Array.prototype.slice.call(from));
-};
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-var Initialize_Picker = react.lazy(function () { return Initialize_awaiter(void 0, void 0, void 0, function () { return Initialize_generator(this, function (_a) {
-    switch (_a.label) {
-        case 0: return [4 /*yield*/, Promise.resolve(/* import() */).then(__webpack_require__.bind(__webpack_require__, 4063))];
-        case 1: return [2 /*return*/, _a.sent()];
-    }
-}); }); });
-/// The ranks a match can be played to. The server rejects anything below 3.
-// prettier-ignore
-var firstToRankOptions = [
-    '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A', 'NT'
-];
-var Initialize_contentStyle = {
-    position: "absolute",
-    top: "50%",
-    left: "50%",
-    width: "80%",
-    transform: "translate(-50%, -50%)",
-};
-var DifficultySettings = function (props) {
-    var _a = react.useState(false), modalOpen = _a[0], setModalOpen = _a[1];
-    var s = (react.createElement(react.Fragment, null,
-        react.createElement("div", null,
-            react.createElement("label", null,
-                "Friend selection restriction:",
-                " ",
-                react.createElement("select", { value: props.state.propagated.friend_selection_policy, onChange: props.setFriendSelectionPolicy },
-                    react.createElement("option", { value: "Unrestricted" }, "Non-trump cards"),
-                    react.createElement("option", { value: "TrumpsIncluded" }, "All cards, including trumps"),
-                    react.createElement("option", { value: "HighestCardNotAllowed" }, "Non-trump cards, except the highest"),
-                    react.createElement("option", { value: "PointCardNotAllowed" }, "Non-trump, non-point cards (except K when playing A)")))),
-        react.createElement("div", null,
-            react.createElement("label", null,
-                "Multiple joining policy:",
-                " ",
-                react.createElement("select", { value: props.state.propagated.multiple_join_policy, onChange: props.setMultipleJoinPolicy },
-                    react.createElement("option", { value: "Unrestricted" }, "Players can join the defending team multiple times."),
-                    react.createElement("option", { value: "NoDoubleJoin" }, "Each player can only join the defending team once.")))),
-        react.createElement("div", null,
-            react.createElement("label", null,
-                "Rank advancement policy:",
-                " ",
-                react.createElement("select", { value: props.state.propagated.advancement_policy, onChange: props.setAdvancementPolicy },
-                    react.createElement("option", { value: "Unrestricted" }, "A must be defended"),
-                    react.createElement("option", { value: "FullyUnrestricted" }, "Unrestricted"),
-                    react.createElement("option", { value: "DefendPoints" }, "Points (5, 10, K) and A must be defended")))),
-        react.createElement("div", null,
-            react.createElement("label", null,
-                "Point visibility:",
-                " ",
-                react.createElement("select", { value: props.state.propagated.hide_landlord_points ? "hide" : "show", onChange: props.setHideLandlordsPoints },
-                    react.createElement("option", { value: "show" }, "Show all players' points"),
-                    react.createElement("option", { value: "hide" }, "Hide defending team's points")))),
-        react.createElement("div", null,
-            react.createElement("label", null,
-                "Penalty for points left in the bottom:",
-                " ",
-                react.createElement("select", { value: props.state.propagated.kitty_penalty, onChange: props.setKittyPenalty },
-                    react.createElement("option", { value: "Times" }, "Twice the size of the last trick"),
-                    react.createElement("option", { value: "Power" }, "Two to the power of the size of the last trick")))),
-        react.createElement("div", null,
-            react.createElement("label", null,
-                "Penalty for incorrect throws:",
-                " ",
-                react.createElement("select", { value: props.state.propagated.throw_penalty, onChange: props.setThrowPenalty },
-                    react.createElement("option", { value: "None" }, "No penalty"),
-                    react.createElement("option", { value: "TenPointsPerAttempt" }, "Ten points per bad throw")))),
-        react.createElement("div", null,
-            react.createElement("label", null,
-                "Play takeback:",
-                " ",
-                react.createElement("select", { value: props.state.propagated.play_takeback_policy, onChange: props.setPlayTakebackPolicy },
-                    react.createElement("option", { value: "AllowPlayTakeback" }, "Allow taking back plays"),
-                    react.createElement("option", { value: "NoPlayTakeback" }, "Disallow taking back plays")))),
-        react.createElement("div", null,
-            react.createElement("label", null,
-                "Bid takeback:",
-                " ",
-                react.createElement("select", { value: props.state.propagated.bid_takeback_policy, onChange: props.setBidTakebackPolicy },
-                    react.createElement("option", { value: "AllowBidTakeback" }, "Allow bid takeback"),
-                    react.createElement("option", { value: "NoBidTakeback" }, "No bid takeback"))))));
-    return (react.createElement("div", null,
-        react.createElement("label", null,
-            "Difficulty settings:",
-            " ",
-            react.createElement("button", { className: "normal", onClick: function (evt) {
-                    evt.preventDefault();
-                    setModalOpen(true);
-                } }, "Open"),
-            react.createElement((lib_default()), { isOpen: modalOpen, onRequestClose: function () { return setModalOpen(false); }, shouldCloseOnOverlayClick: true, shouldCloseOnEsc: true, style: { content: Initialize_contentStyle } }, s))));
-};
-var DeckSettings = function (props) {
-    var _a = react.useState(false), modalOpen = _a[0], setModalOpen = _a[1];
-    var isNotDefault = function (d) {
-        return !(d.min === "2" && !d.exclude_big_joker && !d.exclude_small_joker);
-    };
-    var onChange = function (decks) {
-        // exclude the decks that are the same as default
-        var filtered = decks.filter(function (d) { return isNotDefault(d); });
-        props.setSpecialDecks(filtered);
-    };
-    var setDeckAtIndex = function (deck, index) {
-        var newDecks = Initialize_spreadArray([], props.decks, true);
-        newDecks[index] = deck;
-        onChange(newDecks);
-    };
-    var numbers = [
-        "2",
-        "3",
-        "4",
-        "5",
-        "6",
-        "7",
-        "8",
-        "9",
-        "10",
-        "J",
-        "Q",
-        "K",
-        "A",
-    ];
-    var s = (react.createElement(react.Fragment, null, props.decks.map(function (d, i) { return (react.createElement("div", { key: i, style: {
-            display: "inline-block",
-            border: "1px solid #000",
-            padding: "5px",
-            margin: "5px",
-        } },
-        "Deck ",
-        i + 1,
-        isNotDefault(d) ? " (modified)" : " (standard)",
-        react.createElement("form", null,
-            react.createElement("label", { style: { display: "block" } },
-                "Include HJ (\u5927\u738B)",
-                " ",
-                react.createElement("input", { type: "checkbox", checked: !d.exclude_big_joker, onChange: function (evt) {
-                        return setDeckAtIndex(Initialize_assign(Initialize_assign({}, d), { exclude_big_joker: !evt.target.checked }), i);
-                    } })),
-            react.createElement("label", { style: { display: "block" } },
-                "Include LJ (\u5C0F\u738B)",
-                " ",
-                react.createElement("input", { type: "checkbox", checked: !d.exclude_small_joker, onChange: function (evt) {
-                        return setDeckAtIndex(Initialize_assign(Initialize_assign({}, d), { exclude_small_joker: !evt.target.checked }), i);
-                    } })),
-            react.createElement("label", null,
-                "Minimum card:",
-                " ",
-                react.createElement("select", { value: d.min, onChange: function (evt) {
-                        return setDeckAtIndex(Initialize_assign(Initialize_assign({}, d), { min: evt.target.value }), i);
-                    } }, numbers.map(function (n) { return (react.createElement("option", { key: n, value: n }, n)); })))))); })));
-    return (react.createElement("div", null,
-        react.createElement("label", null,
-            "More deck customization:",
-            " ",
-            react.createElement("button", { className: "normal", onClick: function (evt) {
-                    evt.preventDefault();
-                    setModalOpen(true);
-                } }, "Open"),
-            react.createElement((lib_default()), { isOpen: modalOpen, onRequestClose: function () { return setModalOpen(false); }, shouldCloseOnOverlayClick: true, shouldCloseOnEsc: true, style: { content: Initialize_contentStyle } }, s))));
-};
-var TractorRequirementsE = function (props) {
-    return (react.createElement("div", null,
-        react.createElement("label", null, "Tractor requirements: "),
-        react.createElement("input", { type: "number", style: { width: "3em" }, onChange: function (v) {
-                return props.onChange(Initialize_assign(Initialize_assign({}, props.tractorRequirements), { min_count: v.target.valueAsNumber }));
-            }, value: props.tractorRequirements.min_count, min: "2", max: props.numDecks }),
-        react.createElement("label", null, " cards wide by "),
-        react.createElement("input", { type: "number", style: { width: "3em" }, onChange: function (v) {
-                return props.onChange(Initialize_assign(Initialize_assign({}, props.tractorRequirements), { min_length: v.target.valueAsNumber }));
-            }, value: props.tractorRequirements.min_length, min: "2", max: "12" }),
-        react.createElement("label", null, " tuples long")));
-};
-var ScoringSettings = function (props) {
-    var _a = react.useState(false), modalOpen = _a[0], setModalOpen = _a[1];
-    return (react.createElement("div", null,
-        react.createElement("label", null,
-            "Scoring settings:",
-            " ",
-            react.createElement("button", { className: "normal", onClick: function (evt) {
-                    evt.preventDefault();
-                    setModalOpen(true);
-                } }, "Open"),
-            react.createElement((lib_default()), { isOpen: modalOpen, onRequestClose: function () { return setModalOpen(false); }, shouldCloseOnOverlayClick: true, shouldCloseOnEsc: true, style: { content: Initialize_contentStyle } },
-                react.createElement(GameScoringSettings, { params: props.state.propagated.game_scoring_parameters, decks: props.decks })))));
-};
-var UncommonSettings = function (props) {
-    var _a, _b, _c;
-    var _d = react.useState(false), modalOpen = _d[0], setModalOpen = _d[1];
-    var s = (react.createElement(react.Fragment, null,
-        react.createElement("div", null,
-            react.createElement("label", null,
-                "Game shadowing policy:",
-                " ",
-                react.createElement("select", { value: props.state.propagated.game_shadowing_policy, onChange: props.setGameShadowingPolicy },
-                    react.createElement("option", { value: "AllowMultipleSessions" }, "Allow spectators to watch a player's hand"),
-                    react.createElement("option", { value: "SingleSessionOnly" }, "Do not allow spectators to watch hands")))),
-        react.createElement("div", null,
-            react.createElement("label", null,
-                "Landlord selection from bid:",
-                " ",
-                react.createElement("select", { value: props.state.propagated.first_landlord_selection_policy, onChange: props.setFirstLandlordSelectionPolicy },
-                    react.createElement("option", { value: "ByWinningBid" }, "Winning bid decides both landlord and trump"),
-                    react.createElement("option", { value: "ByFirstBid" }, "First bid decides landlord, winning bid decides trump")))),
-        react.createElement("div", null,
-            react.createElement("label", null,
-                "Trump policy for cards revealed from the bottom:",
-                " ",
-                react.createElement("select", { value: props.state.propagated.kitty_bid_policy, onChange: props.setKittyBidPolicy },
-                    react.createElement("option", { value: "FirstCard" }, "First card revealed"),
-                    react.createElement("option", { value: "FirstCardOfLevelOrHighest" }, "First card revealed of the appropriate rank")))),
-        react.createElement("div", null,
-            react.createElement("label", null,
-                "Bid policy:",
-                " ",
-                react.createElement("select", { value: props.state.propagated.bid_policy, onChange: props.setBidPolicy },
-                    react.createElement("option", { value: "JokerOrHigherSuit" }, "Joker or higher suit bids to outbid non-joker bids with the same number of cards"),
-                    react.createElement("option", { value: "JokerOrGreaterLength" }, "Joker bids to outbid non-joker bids with the same number of cards"),
-                    react.createElement("option", { value: "GreaterLength" }, "All bids must have more cards than the previous bids")))),
-        react.createElement("div", null,
-            react.createElement("label", null,
-                "Bid reinforcement policy:",
-                " ",
-                react.createElement("select", { value: props.state.propagated.bid_reinforcement_policy, onChange: props.setBidReinforcementPolicy },
-                    react.createElement("option", { value: "ReinforceWhileWinning" }, "The current winning bid can be reinforced"),
-                    react.createElement("option", { value: "ReinforceWhileEquivalent" }, "A bid can be reinforced after it is overturned"),
-                    react.createElement("option", { value: "OverturnOrReinforceWhileWinning" }, "The current winning bid can be overturned by the same bidder")))),
-        react.createElement("div", null,
-            react.createElement("label", null,
-                "Joker bid policy:",
-                " ",
-                react.createElement("select", { value: props.state.propagated.joker_bid_policy, onChange: props.setJokerBidPolicy },
-                    react.createElement("option", { value: "BothTwoOrMore" }, "At least two jokers (or number of decks) to bid no trump"),
-                    react.createElement("option", { value: "BothNumDecks" }, "All the low or high jokers to bid no trump"),
-                    react.createElement("option", { value: "LJNumDecksHJNumDecksLessOne" }, "All the low jokers or all but one high joker to bid no trump"),
-                    react.createElement("option", { value: "Disabled" }, "No trump / joker bids disabled")))),
-        react.createElement(TractorRequirementsE, { tractorRequirements: props.state.propagated.tractor_requirements, numDecks: props.numDecksEffective, onChange: function (req) { return props.setTractorRequirements(req); } }),
-        props.numDecksEffective >= 4 && (react.createElement("div", null,
-            react.createElement("label", null,
-                "Bomb cards (4+ identical cards beat any play of the same size):",
-                " ",
-                react.createElement("select", { value: (_a = props.state.propagated.bomb_policy) !== null && _a !== void 0 ? _a : "NoBombs", onChange: props.setBombPolicy },
-                    react.createElement("option", { value: "NoBombs" }, "Disabled"),
-                    react.createElement("option", { value: "AllowBombs" }, "Enabled (any suit, no suit-following required)"),
-                    react.createElement("option", { value: "AllowBombsSuitFollowing" }, "Enabled (must follow suit)"))))),
-        react.createElement("div", null,
-            react.createElement("label", null,
-                "Rainbow tricks (same rank across \u22654 suits):",
-                " ",
-                react.createElement("select", { value: ((_b = props.state.propagated.compound_formats) === null || _b === void 0 ? void 0 : _b.rainbows) != null
-                        ? "enabled"
-                        : "disabled", onChange: function (evt) {
-                        var _a, _b, _c;
-                        if (evt.target.value === "enabled") {
-                            props.setCompoundFormats({
-                                rainbows: (_b = (_a = props.state.propagated.compound_formats) === null || _a === void 0 ? void 0 : _a.rainbows) !== null && _b !== void 0 ? _b : ((_c = props.state.propagated.num_decks) !== null && _c !== void 0 ? _c : 2) * 2 + 1,
-                            });
-                        }
-                        else {
-                            props.setCompoundFormats({ rainbows: null });
-                        }
-                    } },
-                    react.createElement("option", { value: "disabled" }, "Disabled"),
-                    react.createElement("option", { value: "enabled" }, "Enabled"))),
-            ((_c = props.state.propagated.compound_formats) === null || _c === void 0 ? void 0 : _c.rainbows) != null && (react.createElement("label", null,
-                " ",
-                "Minimum cards:",
-                " ",
-                react.createElement("input", { type: "number", min: 4, value: props.state.propagated.compound_formats.rainbows, onChange: function (evt) {
-                        var n = parseInt(evt.target.value, 10);
-                        if (!isNaN(n) && n >= 4) {
-                            props.setCompoundFormats({ rainbows: n });
-                        }
-                    } })))),
-        react.createElement("div", null,
-            react.createElement("label", null,
-                "Should reveal kitty at end of game:",
-                " ",
-                react.createElement("select", { value: props.state.propagated.should_reveal_kitty_at_end_of_game
-                        ? "show"
-                        : "hide", onChange: props.setShouldRevealKittyAtEndOfGame },
-                    react.createElement("option", { value: "hide" }, "Do not reveal contents of the kitty at the end of the game in chat"),
-                    react.createElement("option", { value: "show" }, "Reveal contents of the kitty at the end of the game in chat")))),
-        react.createElement("div", null,
-            react.createElement("label", null,
-                "Show player which defeats throw:",
-                " ",
-                react.createElement("select", { value: props.state.propagated.hide_throw_halting_player ? "hide" : "show", onChange: props.setHideThrowHaltingPlayer },
-                    react.createElement("option", { value: "hide" }, "Hide the player who defeats a potential throw"),
-                    react.createElement("option", { value: "show" }, "Show the player who defeats a potential throw")))),
-        react.createElement("div", null,
-            react.createElement("label", null,
-                "Jacks variation:",
-                " ",
-                react.createElement("select", { value: props.state.propagated.jack_variation, onChange: props.setJackVariation },
-                    react.createElement("option", { value: "SingleJack" }, "Winning the last trick with a single J will set the leader's team to rank 2"),
-                    react.createElement("option", { value: "Disabled" }, "Disable the J variation"))))));
-    return (react.createElement("div", null,
-        react.createElement("label", null,
-            "More game settings:",
-            " ",
-            react.createElement("button", { className: "normal", onClick: function (evt) {
-                    evt.preventDefault();
-                    setModalOpen(true);
-                } }, "Open"),
-            react.createElement((lib_default()), { isOpen: modalOpen, onRequestClose: function () { return setModalOpen(false); }, shouldCloseOnOverlayClick: true, shouldCloseOnEsc: true, style: { content: Initialize_contentStyle } }, s))));
-};
-var Initialize = function (props) {
-    var _a;
-    var send = react.useContext(WebsocketProvider_WebsocketContext).send;
-    var _b = react.useState(false), showPicker = _b[0], setShowPicker = _b[1];
-    var setGameMode = function (evt) {
-        evt.preventDefault();
-        if (evt.target.value === "Tractor") {
-            send({ Action: { SetGameMode: "Tractor" } });
-        }
-        else {
-            send({
-                Action: {
-                    SetGameMode: {
-                        FindingFriends: {
-                            num_friends: null,
-                        },
-                    },
-                },
-            });
-        }
-    };
-    var setNumFriends = function (evt) {
-        evt.preventDefault();
-        if (evt.target.value === "") {
-            send({
-                Action: {
-                    SetGameMode: {
-                        FindingFriends: {
-                            num_friends: null,
-                        },
-                    },
-                },
-            });
-        }
-        else {
-            var num = parseInt(evt.target.value, 10);
-            send({
-                Action: {
-                    SetGameMode: {
-                        FindingFriends: {
-                            num_friends: num,
-                        },
-                    },
-                },
-            });
-        }
-    };
-    var onSelectString = function (action) {
-        return function (evt) {
-            var _a;
-            evt.preventDefault();
-            if (evt.target.value !== "") {
-                send({ Action: (_a = {}, _a[action] = evt.target.value, _a) });
-            }
-        };
-    };
-    var onSelectStringDefault = function (action, defaultValue) {
-        return function (evt) {
-            var _a, _b;
-            evt.preventDefault();
-            if (evt.target.value !== "") {
-                send({ Action: (_a = {}, _a[action] = evt.target.value, _a) });
-            }
-            else {
-                send({ Action: (_b = {}, _b[action] = defaultValue, _b) });
-            }
-        };
-    };
-    var setFriendSelectionPolicy = onSelectString("SetFriendSelectionPolicy");
-    var setMultipleJoinPolicy = onSelectString("SetMultipleJoinPolicy");
-    var setFirstLandlordSelectionPolicy = onSelectString("SetFirstLandlordSelectionPolicy");
-    var setBidPolicy = onSelectString("SetBidPolicy");
-    var setBidReinforcementPolicy = onSelectString("SetBidReinforcementPolicy");
-    var setJokerBidPolicy = onSelectString("SetJokerBidPolicy");
-    var setKittyTheftPolicy = onSelectString("SetKittyTheftPolicy");
-    var setKittyBidPolicy = onSelectString("SetKittyBidPolicy");
-    var setTrickDrawPolicy = onSelectString("SetTrickDrawPolicy");
-    var setThrowEvaluationPolicy = onSelectString("SetThrowEvaluationPolicy");
-    var setPlayTakebackPolicy = onSelectString("SetPlayTakebackPolicy");
-    var setGameShadowingPolicy = onSelectString("SetGameShadowingPolicy");
-    var setBidTakebackPolicy = onSelectString("SetBidTakebackPolicy");
-    var setGameVisibility = onSelectString("SetGameVisibility");
-    var setShouldRevealKittyAtEndOfGame = function (evt) {
-        evt.preventDefault();
-        if (evt.target.value !== "") {
-            send({
-                Action: {
-                    SetShouldRevealKittyAtEndOfGame: evt.target.value === "show",
-                },
-            });
-        }
-    };
-    var setHideThrowHaltingPlayer = function (evt) {
-        evt.preventDefault();
-        if (evt.target.value !== "") {
-            send({
-                Action: {
-                    SetHideThrowHaltingPlayer: evt.target.value === "hide",
-                },
-            });
-        }
-    };
-    var setJackVariation = function (evt) {
-        evt.preventDefault();
-        if (evt.target.value !== "") {
-            send({
-                Action: {
-                    SetJackVariation: evt.target.value,
-                },
-            });
-        }
-    };
-    var setBombPolicy = onSelectString("SetBombPolicy");
-    var setKittyPenalty = onSelectStringDefault("SetKittyPenalty", null);
-    var setAdvancementPolicy = onSelectStringDefault("SetAdvancementPolicy", "Unrestricted");
-    var setThrowPenalty = onSelectStringDefault("SetThrowPenalty", null);
-    var setHideLandlordsPoints = function (evt) {
-        evt.preventDefault();
-        send({ Action: { SetHideLandlordsPoints: evt.target.value === "hide" } });
-    };
-    var setRated = function (evt) {
-        evt.preventDefault();
-        send({ Action: { SetRated: evt.target.value === "yes" } });
-    };
-    var setFirstToRank = function (evt) {
-        evt.preventDefault();
-        if (evt.target.value !== "") {
-            send({ Action: { SetFirstToRank: evt.target.value } });
-        }
-    };
-    // 1v1 rooms: two users, each controlling both seats of one team. Tractor
-    // only, no reordering / observer juggling. The type can be switched from
-    // the lobby between matches (`SetPlayerMode`, a server-level message).
-    var oneVsOne = props.state.propagated.player_mode === "OneVsOne";
-    var setPlayerMode = function (evt) {
-        evt.preventDefault();
-        send({ SetPlayerMode: evt.target.value });
-    };
-    // `rated` defaults to true on the server (serde default).
-    var rated = isRated(props.state.propagated);
-    var firstToRank = firstToRankOf(props.state.propagated);
-    var roundsFinished = roundsFinishedOf(props.state.propagated);
-    // A match is in progress once one of its rounds has finished. Everything
-    // that defines the match is frozen until it ends (the server rejects it).
-    var matchInProgress = roundsFinished > 0;
-    var startVotes = (_a = props.state.propagated.start_votes) !== null && _a !== void 0 ? _a : [];
-    var startGame = function (evt) {
-        evt.preventDefault();
-        // Clicking "ready" again takes the click back (the first round of a
-        // match waits for everyone; later rounds start at once).
-        send({
-            Action: alreadyVotedToStart && !matchInProgress ? "UnreadyGame" : "StartGame",
-        });
-    };
-    var setEmoji = function (emoji) {
-        send({
-            Action: {
-                SetLandlordEmoji: emoji,
-            },
-        });
-    };
-    var modeAsString = props.state.propagated.game_mode === "Tractor"
-        ? "Tractor"
-        : "FindingFriends";
-    var numFriends = props.state.propagated.game_mode === "Tractor" ||
-        props.state.propagated.game_mode.FindingFriends.num_friends === null
-        ? ""
-        : props.state.propagated.game_mode.FindingFriends.num_friends;
-    var decksEffective = props.state.propagated.num_decks !== undefined &&
-        props.state.propagated.num_decks !== null &&
-        props.state.propagated.num_decks > 0
-        ? props.state.propagated.num_decks
-        : Math.max(Math.ceil(props.state.propagated.players.length / 2), 1);
-    var decks = Initialize_spreadArray([], (props.state.propagated.special_decks || []), true);
-    while (decks.length < decksEffective) {
-        decks.push({
-            exclude_big_joker: false,
-            exclude_small_joker: false,
-            min: "2",
-        });
-    }
-    decks.length = decksEffective;
-    var currentPlayer = props.state.propagated.players.find(function (p) { return p.name === props.name; });
-    if (currentPlayer === undefined) {
-        currentPlayer = props.state.propagated.observers.find(function (p) { return p.name === props.name; });
-    }
-    if (currentPlayer === undefined) {
-        currentPlayer = {
-            id: -1,
-            name: props.name,
-            level: "",
-            metalevel: 0,
-        };
-    }
-    // Mirrors the server: a rated match starts with everyone at one rank.
-    var ranksDiffer = rated &&
-        !matchInProgress &&
-        new Set(props.state.propagated.players.map(function (p) { return "".concat(p.level, "/").concat(p.metalevel); })).size > 1;
-    // The first round of a match needs every player to click start; later
-    // rounds just need one click. Clicking again once you have voted is
-    // harmless, so the button stays enabled either way.
-    var alreadyVotedToStart = currentPlayer.id >= 0 && startVotes.includes(currentPlayer.id);
-    var startProgress = "".concat(startVotes.length, "/").concat(props.state.propagated.players.length);
-    var startLabel = matchInProgress
-        ? "Start next round"
-        : alreadyVotedToStart
-            ? "You're ready (".concat(startProgress, ") \u2014 click to cancel")
-            : "Start match (".concat(startProgress, " ready)");
-    var saveGameSettings = function (evt) {
-        evt.preventDefault();
-        localStorage.setItem("gameSettingsInLocalStorage", JSON.stringify(props.state.propagated));
-    };
-    var setGameSettings = function (gameSettings) {
-        if (gameSettings !== null) {
-            var kittySizeSet = false;
-            var kittySize = null;
-            for (var _i = 0, _a = Object.entries(gameSettings); _i < _a.length; _i++) {
-                var _b = _a[_i], key = _b[0], value = _b[1];
-                switch (key) {
-                    case "game_mode":
-                        // 1v1 rooms are always Tractor; the server rejects anything else.
-                        if (!oneVsOne) {
-                            send({
-                                Action: {
-                                    SetGameMode: value,
-                                },
-                            });
-                        }
-                        break;
-                    case "rated":
-                        send({
-                            Action: {
-                                SetRated: value === undefined || value === null || value,
-                            },
-                        });
-                        break;
-                    case "first_to_rank":
-                        if (value !== undefined && value !== null && value !== "") {
-                            send({
-                                Action: {
-                                    SetFirstToRank: value,
-                                },
-                            });
-                        }
-                        break;
-                    case "player_mode":
-                        // Fixed when the room is created; there is no client action.
-                        break;
-                    case "num_decks":
-                        send({
-                            Action: {
-                                SetNumDecks: value,
-                            },
-                        });
-                        if (kittySizeSet) {
-                            // reset the size again, as setting deck num resets kitty_size to default
-                            send({
-                                Action: {
-                                    SetKittySize: kittySize,
-                                },
-                            });
-                        }
-                        break;
-                    case "special_decks":
-                        send({
-                            Action: {
-                                SetSpecialDecks: value,
-                            },
-                        });
-                        break;
-                    case "kitty_size":
-                        send({
-                            Action: {
-                                SetKittySize: value,
-                            },
-                        });
-                        kittySizeSet = true;
-                        kittySize = value;
-                        break;
-                    case "friend_selection_policy":
-                        send({
-                            Action: {
-                                SetFriendSelectionPolicy: value,
-                            },
-                        });
-                        break;
-                    case "multiple_join_policy":
-                        send({
-                            Action: {
-                                SetMultipleJoinPolicy: value,
-                            },
-                        });
-                        break;
-                    case "first_landlord_selection_policy":
-                        send({
-                            Action: {
-                                SetFirstLandlordSelectionPolicy: value,
-                            },
-                        });
-                        break;
-                    case "hide_landlord_points":
-                        send({
-                            Action: {
-                                SetHideLandlordsPoints: value,
-                            },
-                        });
-                        break;
-                    case "hide_played_cards":
-                        if (value === true) {
-                            send({ Action: { SetHidePlayedCards: value } });
-                        }
-                        break;
-                    case "autocounter":
-                        if (gameSettings.hide_played_cards !== true) {
-                            send({ Action: { SetAutocounter: value } });
-                        }
-                        break;
-                    case "advancement_policy":
-                        send({
-                            Action: {
-                                SetAdvancementPolicy: value,
-                            },
-                        });
-                        break;
-                    case "kitty_bid_policy":
-                        send({
-                            Action: {
-                                SetKittyBidPolicy: value,
-                            },
-                        });
-                        break;
-                    case "kitty_penalty":
-                        send({
-                            Action: {
-                                SetKittyPenalty: value,
-                            },
-                        });
-                        break;
-                    case "kitty_theft_policy":
-                        send({
-                            Action: {
-                                SetKittyTheftPolicy: value,
-                            },
-                        });
-                        break;
-                    case "throw_penalty":
-                        send({
-                            Action: {
-                                SetThrowPenalty: value,
-                            },
-                        });
-                        break;
-                    case "trick_draw_policy":
-                        send({
-                            Action: {
-                                SetTrickDrawPolicy: value,
-                            },
-                        });
-                        break;
-                    case "throw_evaluation_policy":
-                        send({
-                            Action: {
-                                SetThrowEvaluationPolicy: value,
-                            },
-                        });
-                        break;
-                    case "landlord_emoji":
-                        send({
-                            Action: {
-                                SetLandlordEmoji: value,
-                            },
-                        });
-                        break;
-                    case "bid_policy":
-                        send({
-                            Action: {
-                                SetBidPolicy: value,
-                            },
-                        });
-                        break;
-                    case "bid_reinforcement_policy":
-                        send({
-                            Action: {
-                                SetBidReinforcementPolicy: value,
-                            },
-                        });
-                        break;
-                    case "joker_bid_policy":
-                        send({
-                            Action: {
-                                SetJokerBidPolicy: value,
-                            },
-                        });
-                        break;
-                    case "should_reveal_kitty_at_end_of_game":
-                        send({
-                            Action: {
-                                SetShouldRevealKittyAtEndOfGame: value,
-                            },
-                        });
-                        break;
-                    case "hide_throw_halting_player":
-                        send({ Action: { SetHideThrowHaltingPlayer: value } });
-                        break;
-                    case "jack_variation":
-                        send({ Action: { SetJackVariation: value } });
-                        break;
-                    case "game_scoring_parameters":
-                        send({
-                            Action: {
-                                SetGameScoringParameters: value,
-                            },
-                        });
-                        break;
-                    case "play_takeback_policy":
-                        send({
-                            Action: {
-                                SetPlayTakebackPolicy: value,
-                            },
-                        });
-                        break;
-                    case "bid_takeback_policy":
-                        send({
-                            Action: {
-                                SetBidTakebackPolicy: value,
-                            },
-                        });
-                        break;
-                    case "game_shadowing_policy":
-                        send({
-                            Action: {
-                                SetGameShadowingPolicy: value,
-                            },
-                        });
-                        break;
-                    case "tractor_requirements":
-                        send({
-                            Action: {
-                                SetTractorRequirements: value,
-                            },
-                        });
-                        break;
-                    case "time_control":
-                        send({ Action: { SetTimeControl: value } });
-                        break;
-                    case "game_visibility":
-                        send({
-                            Action: {
-                                SetGameVisibility: value,
-                            },
-                        });
-                        break;
-                    case "compound_formats":
-                        send({
-                            Action: {
-                                SetCompoundFormats: value,
-                            },
-                        });
-                        break;
-                }
-            }
-        }
-    };
-    var loadGameSettings = function (evt) {
-        evt.preventDefault();
-        var settings = localStorage.getItem("gameSettingsInLocalStorage");
-        if (settings !== null) {
-            var gameSettings_1;
-            try {
-                gameSettings_1 = JSON.parse(settings);
-                var fetchAsync = function () { return Initialize_awaiter(void 0, void 0, void 0, function () {
-                    var fetchResult, fetchJSON, combined;
-                    return Initialize_generator(this, function (_a) {
-                        switch (_a.label) {
-                            case 0: return [4 /*yield*/, fetch((0,api/* apiUrl */.y0)("default_settings.json"))];
-                            case 1:
-                                fetchResult = _a.sent();
-                                return [4 /*yield*/, fetchResult.json()];
-                            case 2:
-                                fetchJSON = _a.sent();
-                                combined = Initialize_assign(Initialize_assign({}, fetchJSON), gameSettings_1);
-                                if (combined.bonus_level_policy !== undefined &&
-                                    combined.game_scoring_parameters !== undefined &&
-                                    combined.bonus_level_policy !==
-                                        combined.game_scoring_parameters.bonus_level_policy) {
-                                    combined.game_scoring_parameters.bonus_level_policy =
-                                        combined.bonus_level_policy;
-                                }
-                                setGameSettings(combined);
-                                return [2 /*return*/];
-                        }
-                    });
-                }); };
-                fetchAsync().catch(function (e) {
-                    console.error(e);
-                    localStorage.setItem("gameSettingsInLocalStorage", JSON.stringify(props.state.propagated));
-                });
-            }
-            catch (_a) {
-                localStorage.setItem("gameSettingsInLocalStorage", JSON.stringify(props.state.propagated));
-            }
-        }
-    };
-    var resetGameSettings = function (evt) {
-        evt.preventDefault();
-        var fetchAsync = function () { return Initialize_awaiter(void 0, void 0, void 0, function () {
-            var fetchResult, fetchJSON;
-            return Initialize_generator(this, function (_a) {
-                switch (_a.label) {
-                    case 0: return [4 /*yield*/, fetch((0,api/* apiUrl */.y0)("default_settings.json"))];
-                    case 1:
-                        fetchResult = _a.sent();
-                        return [4 /*yield*/, fetchResult.json()];
-                    case 2:
-                        fetchJSON = _a.sent();
-                        setGameSettings(fetchJSON);
-                        return [2 /*return*/];
-                }
-            });
-        }); };
-        fetchAsync().catch(function (e) { return console.error(e); });
-    };
-    return (react.createElement("div", null,
-        react.createElement(src_Header, { gameMode: props.state.propagated.game_mode, chatLink: props.state.propagated.chat_link }),
-        react.createElement(src_Players, { players: props.state.propagated.players, observers: props.state.propagated.observers, landlord: props.state.propagated.landlord, next: null, movable: !oneVsOne, movableDisabled: matchInProgress, name: props.name }),
-        react.createElement("p", null,
-            "Send link to other players to allow them to join the game:",
-            " ",
-            react.createElement("a", { href: window.location.href, target: "_blank", rel: "noreferrer" },
-                react.createElement("code", null, window.location.href))),
-        matchInProgress && (react.createElement("p", { className: "match-in-progress" },
-            "Match in progress \u2014 first to rank ",
-            firstToRank,
-            ", round",
-            " ",
-            roundsFinished + 1,
-            " ",
-            react.createElement("button", { type: "button", className: "normal", onClick: function () { return send({ Action: "EndMatch" }); } }, "End match"))),
-        props.state.propagated.players.length >= 3 ? (react.createElement(react.Fragment, null,
-            react.createElement("button", { className: "big", disabled: ranksDiffer, onClick: startGame, title: matchInProgress
-                    ? "Deal the next round of this match"
-                    : "The first round of a match starts once every player has clicked start" }, startLabel),
-            react.createElement(src_ReadyCheck, null),
-            ranksDiffer && (react.createElement("p", { className: "auth-hint" }, "Rated matches start with everyone at the same rank.")))) : (react.createElement("h2", null, "Waiting for players...")),
-        oneVsOne ? null : (react.createElement(RandomizePlayersButton, { players: props.state.propagated.players, disabled: matchInProgress }, "Randomize player order")),
-        react.createElement(src_Kicker, { players: props.state.propagated.players, onKick: function (playerId) { return send({ Kick: playerId }); } }),
-        react.createElement("div", { className: "game-settings" },
-            react.createElement("h3", null, "Game settings"),
-            matchInProgress && (react.createElement("p", { className: "auth-hint" }, "Some settings locked while match in progress.")),
-            react.createElement("div", null,
-                react.createElement("label", null,
-                    "Rated:",
-                    " ",
-                    react.createElement("select", { value: rated ? "yes" : "no", onChange: setRated, disabled: matchInProgress },
-                        react.createElement("option", { value: "yes" }, "Yes"),
-                        react.createElement("option", { value: "no" }, "No")))),
-            react.createElement(TimeControlSelect, { propagated: props.state.propagated, disabled: matchInProgress }),
-            react.createElement("div", null,
-                react.createElement("label", null,
-                    "First to rank:",
-                    " ",
-                    react.createElement("select", { value: firstToRank, onChange: setFirstToRank, disabled: matchInProgress }, firstToRankOptions.map(function (rank) { return (react.createElement("option", { value: rank, key: rank }, rank)); })))),
-            react.createElement("div", null,
-                react.createElement("label", null,
-                    "Room type:",
-                    " ",
-                    react.createElement("select", { value: oneVsOne ? "OneVsOne" : "Standard", onChange: setPlayerMode, disabled: matchInProgress },
-                        react.createElement("option", { value: "Standard" }, "Standard (4+ players)"),
-                        react.createElement("option", { value: "OneVsOne" }, "1v1 (each player controls two hands)"),
-                        react.createElement("option", { value: "DouDiZhu" }, "\u6597\u5730\u4E3B / Fight the Landlord (3 players)")))),
-            react.createElement("div", null, oneVsOne ? (react.createElement("label", null, "Game mode: \u5347\u7EA7 / Tractor (1v1 rooms are always Tractor)")) : (react.createElement("label", null,
-                "Game mode:",
-                " ",
-                react.createElement("select", { value: modeAsString, onChange: setGameMode, disabled: matchInProgress },
-                    react.createElement("option", { value: "Tractor" }, "\u5347\u7EA7 / Tractor"),
-                    react.createElement("option", { value: "FindingFriends" }, "\u627E\u670B\u53CB / Finding Friends"))))),
-            react.createElement("div", null, !oneVsOne && props.state.propagated.game_mode !== "Tractor" ? (react.createElement("label", null,
-                "Number of friends:",
-                " ",
-                react.createElement("select", { value: numFriends, onChange: setNumFriends, disabled: matchInProgress },
-                    react.createElement("option", { value: "" }, "default"),
-                    array.range(Math.max(Math.floor(props.state.propagated.players.length / 2) - 1, 0), function (idx) { return (react.createElement("option", { value: idx + 1, key: idx }, idx + 1)); })))) : null),
-            react.createElement("div", null,
-                react.createElement(AutocounterSelect, { propagated: props.state.propagated })),
-            react.createElement(src_NumDecksSelector, { numPlayers: props.state.propagated.players.length, numDecks: props.state.propagated.num_decks, onChange: function (newNumDecks) {
-                    return send({ Action: { SetNumDecks: newNumDecks } });
-                } }),
-            react.createElement(DeckSettings, { decks: decks, setSpecialDecks: function (d) { return send({ Action: { SetSpecialDecks: d } }); } }),
-            react.createElement(src_KittySizeSelector, { numPlayers: props.state.propagated.players.length, decks: decks, kittySize: props.state.propagated.kitty_size, onChange: function (newKittySize) {
-                    return send({ Action: { SetKittySize: newKittySize } });
-                } }),
-            react.createElement("div", null,
-                react.createElement("label", null,
-                    "Bids after cards are exchanged from the bottom:",
-                    " ",
-                    react.createElement("select", { value: props.state.propagated.kitty_theft_policy, onChange: setKittyTheftPolicy },
-                        react.createElement("option", { value: "AllowKittyTheft" }, "Allowed (\u7092\u5730\u76AE)"),
-                        react.createElement("option", { value: "NoKittyTheft" }, "Not allowed")))),
-            react.createElement("div", null,
-                react.createElement("label", null,
-                    "Card protection policy:",
-                    " ",
-                    react.createElement("select", { value: props.state.propagated.trick_draw_policy, onChange: setTrickDrawPolicy },
-                        react.createElement("option", { value: "NoProtections" }, "No protections"),
-                        react.createElement("option", { value: "LongerTuplesProtected" }, "Longer tuple (triple) is protected from shorter (pair)"),
-                        react.createElement("option", { value: "OnlyDrawTractorOnTractor" }, "Only tractors can draw tractors"),
-                        react.createElement("option", { value: "LongerTuplesProtectedAndOnlyDrawTractorOnTractor" }, "Longer tuples are protected from shorter, and only tractors can draw tractors"),
-                        react.createElement("option", { value: "NoFormatBasedDraw" }, "No format-based requirements (pairs do not draw pairs)")))),
-            react.createElement("div", null,
-                react.createElement("label", null,
-                    "Multi-throw evaluation policy:",
-                    " ",
-                    react.createElement("select", { value: props.state.propagated.throw_evaluation_policy, onChange: setThrowEvaluationPolicy },
-                        react.createElement("option", { value: "All" }, "Subsequent throw must beat all cards to win"),
-                        react.createElement("option", { value: "Highest" }, "Subsequent throw must beat highest card to win"),
-                        react.createElement("option", { value: "TrickUnitLength" }, "Subsequent throw must beat largest component to win")))),
-            react.createElement(ScoringSettings, { state: props.state, decks: decks }),
-            react.createElement(UncommonSettings, { state: props.state, numDecksEffective: decksEffective, setBidPolicy: setBidPolicy, setBidReinforcementPolicy: setBidReinforcementPolicy, setJokerBidPolicy: setJokerBidPolicy, setShouldRevealKittyAtEndOfGame: setShouldRevealKittyAtEndOfGame, setHideThrowHaltingPlayer: setHideThrowHaltingPlayer, setFirstLandlordSelectionPolicy: setFirstLandlordSelectionPolicy, setGameShadowingPolicy: setGameShadowingPolicy, setKittyBidPolicy: setKittyBidPolicy, setJackVariation: setJackVariation, setTractorRequirements: function (requirements) {
-                    return send({ Action: { SetTractorRequirements: requirements } });
-                }, setBombPolicy: setBombPolicy, setCompoundFormats: function (formats) {
-                    return send({ Action: { SetCompoundFormats: formats } });
-                } }),
-            react.createElement(DifficultySettings, { state: props.state, matchInProgress: matchInProgress, setFriendSelectionPolicy: setFriendSelectionPolicy, setMultipleJoinPolicy: setMultipleJoinPolicy, setAdvancementPolicy: setAdvancementPolicy, setHideLandlordsPoints: setHideLandlordsPoints, setKittyPenalty: setKittyPenalty, setThrowPenalty: setThrowPenalty, setPlayTakebackPolicy: setPlayTakebackPolicy, setBidTakebackPolicy: setBidTakebackPolicy }),
-            react.createElement("div", null,
-                react.createElement("label", null,
-                    "Game Visibility",
-                    " ",
-                    react.createElement("select", { value: props.state.propagated.game_visibility, onChange: setGameVisibility },
-                        react.createElement("option", { value: "Unlisted" }, "Unlisted"),
-                        react.createElement("option", { value: "Public" }, "Public")))),
-            react.createElement("h3", null, "Continuation settings"),
-            react.createElement(src_LandlordSelector, { players: props.state.propagated.players, landlordId: props.state.propagated.landlord, onChange: function (newLandlord) {
-                    return send({ Action: { SetLandlord: newLandlord } });
-                }, disabled: matchInProgress }),
-            react.createElement(src_RankSelector, { rank: currentPlayer.level, metaRank: currentPlayer.metalevel, onChangeRank: function (newRank) {
-                    return send({ Action: { SetRank: newRank } });
-                }, onChangeMetaRank: function (newMetaRank) {
-                    return send({ Action: { SetMetaRank: newMetaRank } });
-                }, disabled: matchInProgress }),
-            react.createElement("h3", null, "Misc settings"),
-            react.createElement("div", null,
-                react.createElement("label", null,
-                    "Landlord label:",
-                    " ",
-                    props.state.propagated.landlord_emoji !== null &&
-                        props.state.propagated.landlord_emoji !== undefined &&
-                        props.state.propagated.landlord_emoji !== ""
-                        ? props.state.propagated.landlord_emoji
-                        : "当庄",
-                    " ",
-                    react.createElement("button", { className: "normal", onClick: function () {
-                            setShowPicker(!showPicker);
-                        } }, showPicker ? "Hide" : "Pick"),
-                    react.createElement("button", { className: "normal", disabled: props.state.propagated.landlord_emoji == null, onClick: function () {
-                            send({ Action: { SetLandlordEmoji: null } });
-                        } }, "Default"),
-                    showPicker ? (react.createElement(react.Suspense, { fallback: "..." },
-                        react.createElement(Initialize_Picker, { onEmojiClick: function (ecd) { return setEmoji(ecd.emoji); }, emojiStyle: emoji_picker_react_esm.EmojiStyle.NATIVE }))) : null)),
-            react.createElement("div", null,
-                react.createElement("label", null,
-                    "Setting Management:",
-                    react.createElement("button", { className: "normal", "data-tooltip-id": "saveTip", "data-tooltip-content": "Save game settings", onClick: saveGameSettings }, "Save"),
-                    react.createElement(react_tooltip_min/* Tooltip */.m_, { id: "saveTip", place: "top" }),
-                    react.createElement("button", { className: "normal", "data-tooltip-id": "loadTip", "data-tooltip-content": "Load saved game settings", onClick: loadGameSettings }, "Load"),
-                    react.createElement(react_tooltip_min/* Tooltip */.m_, { id: "loadTip", place: "top" }),
-                    react.createElement("button", { className: "normal", "data-tooltip-id": "resetTip", "data-tooltip-content": "Reset game settings to defaults", "data-ti": "resetTip", onClick: resetGameSettings }, "Reset"),
-                    react.createElement(react_tooltip_min/* Tooltip */.m_, { id: "resetTip", place: "top" }))))));
-};
-/* harmony default export */ const src_Initialize = (Initialize);
-
-;// ./src/LabeledPlay.tsx
-
-
-
-var LabeledPlay = function (props) {
-    var className = classnames_default()("label", {
-        next: props.next !== undefined &&
-            props.next !== null &&
-            props.id === props.next,
-    });
-    var cards = (props.cards || []).map(function (card, idx) { return (react.createElement(src_Card, { card: card, key: idx, trump: props.trump, collapseRight: idx !== (props.cards || []).length - 1 })); });
-    var groupedCards = props.groupedCards !== undefined
-        ? props.groupedCards.map(function (c, gidx) { return (react.createElement("div", { className: "card-group", key: gidx }, c.map(function (card, idx) { return (react.createElement(src_Card, { trump: props.trump, card: card, key: "".concat(gidx, "-").concat(idx), collapseRight: idx !== c.length - 1 })); }))); })
-        : cards;
-    return (react.createElement("div", { className: classnames_default()("labeled-play", props.className, {
-            clickable: props.onClick !== undefined,
-        }), onClick: props.onClick !== undefined
-            ? function (evt) {
-                evt.preventDefault();
-                if (props.onClick) {
-                    props.onClick();
-                }
-            }
-            : undefined },
-        react.createElement("div", { className: "play" }, groupedCards),
-        props.moreCards !== undefined && props.moreCards.length > 0 ? (react.createElement("div", { className: "play more" }, props.moreCards.map(function (card, idx) { return (react.createElement(src_Card, { trump: props.trump, card: card, key: idx, smaller: true, collapseRight: props.moreCards && idx !== props.moreCards.length - 1 })); }))) : null,
-        react.createElement("div", { className: className }, props.label)));
-};
-/* harmony default export */ const src_LabeledPlay = (LabeledPlay);
-
 ;// ./src/BeepButton.tsx
 
 
@@ -6236,1219 +5214,6 @@ var BeepButton = function () {
         } }, "\uD83D\uDECE\uFE0F"));
 };
 /* harmony default export */ const src_BeepButton = (BeepButton);
-
-;// ./src/bidOrder.ts
-var bidOrder_spreadArray = (undefined && undefined.__spreadArray) || function (to, from, pack) {
-    if (pack || arguments.length === 2) for (var i = 0, l = from.length, ar; i < l; i++) {
-        if (ar || !(i in from)) {
-            if (!ar) ar = Array.prototype.slice.call(from, 0, i);
-            ar[i] = from[i];
-        }
-    }
-    return to.concat(ar || Array.prototype.slice.call(from));
-};
-var bidKey = function (bid) { return "".concat(bid.card, "|").concat(bid.count); };
-var compareBids = function (a, b) {
-    if (a.card < b.card) {
-        return -1;
-    }
-    else if (a.card > b.card) {
-        return 1;
-    }
-    else {
-        return a.count - b.count;
-    }
-};
-/// Orders the bid options by when they became available. Options that were
-/// already shown keep their places relative to each other and new ones go at
-/// the end, so drawing a card never slides a new option under the cursor of
-/// someone about to click an old one. Options that arrive together (the first
-/// load, or several at once after a bid is taken back) are sorted by card and
-/// count among themselves.
-var orderBidsByArrival = function (shown, valid) {
-    var validByKey = new Map();
-    valid.forEach(function (bid) {
-        if (!validByKey.has(bidKey(bid))) {
-            validByKey.set(bidKey(bid), bid);
-        }
-    });
-    var kept = [];
-    shown.forEach(function (bid) {
-        var current = validByKey.get(bidKey(bid));
-        if (current !== undefined) {
-            kept.push(current);
-            validByKey.delete(bidKey(bid));
-        }
-    });
-    var added = Array.from(validByKey.values()).sort(compareBids);
-    return bidOrder_spreadArray(bidOrder_spreadArray([], kept, true), added, true);
-};
-
-;// ./src/BidArea.tsx
-
-
-
-
-
-
-var BidArea = function (props) {
-    var _a, _b;
-    var send = react.useContext(WebsocketProvider_WebsocketContext).send;
-    var engine = useEngine();
-    var _c = react.useState([]), validBids = _c[0], setValidBids = _c[1];
-    var _d = react.useState(false), isLoadingBids = _d[0], setIsLoadingBids = _d[1];
-    var trump = props.trump == null ? { NoTrump: {} } : props.trump;
-    var takeBackBid = function (evt) {
-        evt.preventDefault();
-        send({ Action: "TakeBackBid" });
-    };
-    var players = {};
-    var playerId = -1;
-    props.players.forEach(function (p) {
-        players[p.id] = p;
-        if (p.name === props.name) {
-            playerId = p.id;
-        }
-    });
-    // Load valid bids when player is not a spectator
-    react.useEffect(function () {
-        if (playerId >= 0) {
-            setIsLoadingBids(true);
-            engine
-                .findValidBids({
-                id: playerId,
-                bids: props.bids,
-                hands: props.hands,
-                players: props.players,
-                landlord: props.landlord,
-                epoch: props.epoch,
-                bid_policy: props.bidPolicy,
-                bid_reinforcement_policy: props.bidReinforcementPolicy,
-                joker_bid_policy: props.jokerBidPolicy,
-                num_decks: props.numDecks,
-            })
-                .then(function (bids) {
-                setValidBids(function (shown) { return orderBidsByArrival(shown, bids); });
-                setIsLoadingBids(false);
-            })
-                .catch(function (error) {
-                console.error("Error finding valid bids:", error);
-                setValidBids([]);
-                setIsLoadingBids(false);
-            });
-        }
-    }, [
-        playerId,
-        props.bids,
-        props.hands,
-        props.players,
-        props.landlord,
-        props.epoch,
-        props.bidPolicy,
-        props.bidReinforcementPolicy,
-        props.jokerBidPolicy,
-        props.numDecks,
-        engine,
-    ]);
-    if (playerId === null || playerId < 0) {
-        // Spectator mode
-        return (react.createElement("div", null,
-            props.header,
-            props.autobid !== null ? (react.createElement(src_LabeledPlay, { label: "".concat(players[props.autobid.id].name, " (from bottom)"), trump: trump, cards: [props.autobid.card] })) : null,
-            props.bids.map(function (bid, idx) {
-                var name = players[bid.id].name;
-                return (react.createElement(src_LabeledPlay, { label: name, key: idx, trump: trump, cards: Array(bid.count).fill(bid.card) }));
-            }),
-            props.bids.length === 0 && props.autobid === null ? (react.createElement(src_LabeledPlay, { trump: trump, label: "No bids yet...", cards: ["🂠"] })) : null));
-    }
-    else {
-        var levelId = props.landlord !== null && props.landlord !== undefined
-            ? props.landlord
-            : playerId;
-        var trump_1 = props.trump !== null && props.trump !== undefined
-            ? props.trump
-            : {
-                NoTrump: {
-                    number: players[levelId].level !== "NT" ? players[levelId].level : null,
-                },
-            };
-        return (react.createElement("div", null,
-            react.createElement("div", null,
-                props.header,
-                props.autobid !== null ? (react.createElement(src_LabeledPlay, { label: "".concat(players[props.autobid.id].name, " (from bottom)"), cards: [props.autobid.card], trump: trump_1 })) : null,
-                props.bids.map(function (bid, idx) {
-                    var name = players[bid.id].name;
-                    return (react.createElement(src_LabeledPlay, { label: name, key: idx, trump: trump_1, cards: Array(bid.count).fill(bid.card) }));
-                }),
-                props.trump !== undefined &&
-                    "NoTrump" in props.trump &&
-                    ((_b = (_a = props.trump) === null || _a === void 0 ? void 0 : _a.NoTrump) === null || _b === void 0 ? void 0 : _b.number) === null ? (react.createElement(react.Fragment, null, "No bidding in no trump!")) : props.bids.length === 0 && props.autobid === null ? (react.createElement(src_LabeledPlay, { trump: trump_1, label: "No bids yet...", cards: ["🂠"] })) : null),
-            props.prefixButtons,
-            props.bidTakeBacksEnabled ? (react.createElement("button", { onClick: takeBackBid, disabled: props.bids.length === 0 ||
-                    props.bids[props.bids.length - 1].id !== playerId ||
-                    props.bids[props.bids.length - 1].epoch !== props.epoch, className: "big" }, "Take back bid")) : null,
-            props.suffixButtons,
-            validBids.length > 0 ? (react.createElement("p", null, "Click a bid option to bid")) : isLoadingBids ? (react.createElement("p", null, "Loading bid options...")) : (react.createElement("p", null, "No available bids!")),
-            validBids.map(function (bid, idx) {
-                return (react.createElement(src_LabeledPlay, { trump: trump_1, cards: Array(bid.count).fill(bid.card), key: "".concat(bid.card, "|").concat(bid.count), label: "Bid option ".concat(idx + 1), onClick: function () {
-                        send({ Action: { Bid: [bid.card, bid.count] } });
-                    } }));
-            }),
-            react.createElement(src_Cards, { hands: props.hands, playerId: playerId, trump: trump_1 })));
-    }
-};
-/* harmony default export */ const src_BidArea = (BidArea);
-
-;// ./src/phasePart.ts
-var showsBoard = function (part) {
-    return part === undefined || part === "all" || part === "board";
-};
-var showsSeat = function (part) {
-    return part === undefined || part === "all" || part === "seat";
-};
-var showsFooter = function (part) {
-    return part === undefined || part === "all" || part === "footer";
-};
-
-;// ./src/Draw.tsx
-var __extends = (undefined && undefined.__extends) || (function () {
-    var extendStatics = function (d, b) {
-        extendStatics = Object.setPrototypeOf ||
-            ({ __proto__: [] } instanceof Array && function (d, b) { d.__proto__ = b; }) ||
-            function (d, b) { for (var p in b) if (Object.prototype.hasOwnProperty.call(b, p)) d[p] = b[p]; };
-        return extendStatics(d, b);
-    };
-    return function (d, b) {
-        if (typeof b !== "function" && b !== null)
-            throw new TypeError("Class extends value " + String(b) + " is not a constructor or null");
-        extendStatics(d, b);
-        function __() { this.constructor = d; }
-        d.prototype = b === null ? Object.create(b) : (__.prototype = b.prototype, new __());
-    };
-})();
-var Draw_assign = (undefined && undefined.__assign) || function () {
-    Draw_assign = Object.assign || function(t) {
-        for (var s, i = 1, n = arguments.length; i < n; i++) {
-            s = arguments[i];
-            for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p))
-                t[p] = s[p];
-        }
-        return t;
-    };
-    return Draw_assign.apply(this, arguments);
-};
-/* tslint:disable:max-classes-per-file variable-name forin */
-
-
-
-
-
-
-
-
-
-
-var PICKUP_DELAY_MS = 5000;
-/// Who should act next in the Draw phase: the player at `position` while
-/// cards remain, otherwise the last bidder (who picks up the kitty).
-var drawNextPlayer = function (state) {
-    if (state.deck.length === 0 && state.bids.length > 0) {
-        return state.bids[state.bids.length - 1].id;
-    }
-    return state.propagated.players[state.position].id;
-};
-/// Delay before re-sending a draw for a state we already drew from (the
-/// previous draw is either still in flight or was rejected).
-var AUTODRAW_RETRY_MS = 1000;
-var DrawInner = /** @class */ (function (_super) {
-    __extends(DrawInner, _super);
-    function DrawInner(props) {
-        var _this = _super.call(this, props) || this;
-        _this.timeout = null;
-        /// The draw-state key the pending timer was armed for.
-        _this.timerKey = null;
-        /// The draw-state key at the time of the last `DrawCard` we sent.
-        _this.lastSentKey = null;
-        _this.drawCardAudio = null;
-        /// When the bottom may be picked up again (server rule: 5 s after the last
-        /// draw or beatable bid). Mirrors the server so the button shows a
-        /// countdown instead of an error. An instance field, not state: it changes
-        /// on every drawn card and the draw itself already re-renders.
-        _this.pickupReadyAt = null;
-        /// The once-a-second re-render while the countdown is showing.
-        _this.countdownTimer = null;
-        _this.state = {
-            autodraw: true,
-        };
-        _this.drawCard = _this.drawCard.bind(_this);
-        _this.pickUpKitty = _this.pickUpKitty.bind(_this);
-        _this.revealCard = _this.revealCard.bind(_this);
-        _this.onAutodrawClicked = _this.onAutodrawClicked.bind(_this);
-        return _this;
-    }
-    DrawInner.prototype.componentDidMount = function () {
-        this.armAutodraw();
-    };
-    DrawInner.prototype.componentDidUpdate = function (prevProps) {
-        this.armAutodraw();
-        var prev = prevProps.state;
-        var cur = this.props.state;
-        var drew = prev.deck.length !== cur.deck.length;
-        var last = cur.bids[cur.bids.length - 1];
-        var beatableBid = prev.bids.length !== cur.bids.length &&
-            last !== undefined &&
-            !(last.card === "🃏" && last.count === cur.num_decks);
-        if (drew || beatableBid) {
-            this.pickupReadyAt = Date.now() + PICKUP_DELAY_MS;
-            this.tickCountdown();
-        }
-    };
-    /// Seconds until the bottom may be picked up (0 when it may).
-    DrawInner.prototype.pickupWaitSecs = function () {
-        if (this.pickupReadyAt === null) {
-            return 0;
-        }
-        return Math.max(0, Math.ceil((this.pickupReadyAt - Date.now()) / 1000));
-    };
-    DrawInner.prototype.componentWillUnmount = function () {
-        this.cancelTimer();
-        if (this.countdownTimer !== null) {
-            this.props.clearTimeout(this.countdownTimer);
-            this.countdownTimer = null;
-        }
-    };
-    /// Keep one timer ticking once a second until the pickup wait is over, so
-    /// the countdown on the button updates without a render per drawn card.
-    DrawInner.prototype.tickCountdown = function () {
-        var _this = this;
-        if (this.countdownTimer !== null) {
-            return;
-        }
-        this.countdownTimer = this.props.setTimeout(function () {
-            _this.countdownTimer = null;
-            _this.forceUpdate();
-            if (_this.pickupWaitSecs() > 0) {
-                _this.tickCountdown();
-            }
-        }, 1000);
-    };
-    DrawInner.prototype.cancelTimer = function () {
-        if (this.timeout !== null) {
-            this.props.clearTimeout(this.timeout);
-            this.timeout = null;
-        }
-        this.timerKey = null;
-    };
-    DrawInner.prototype.canDraw = function () {
-        return (this.props.state.propagated.players[this.props.state.position].name ===
-            this.props.name && this.props.state.deck.length > 0);
-    };
-    /// Identifies "the draw we are about to make": changes after every
-    /// successful draw by anyone.
-    DrawInner.prototype.drawKey = function () {
-        return "".concat(this.props.state.position, ":").concat(this.props.state.deck.length);
-    };
-    /// (Re-)arm the autodraw timer whenever drawing is possible and no timer is
-    /// pending for the current state. This is deliberately not gated on a
-    /// false -> true transition of `canDraw`: if a draw is rejected by the
-    /// server (the state does not change but an error arrives), the next
-    /// update re-arms it and the draw self-recovers. A re-arm for a state we
-    /// already sent a draw for uses a longer delay, so a re-render while the
-    /// draw is in flight does not fire a duplicate.
-    /// Timed rooms always autodraw, unless the clock is paused.
-    DrawInner.prototype.timed = function () {
-        var _a, _b, _c;
-        var p = this.props.state.propagated;
-        return (((_a = p.time_control) === null || _a === void 0 ? void 0 : _a.enabled) !== false &&
-            (((_b = p.clock) === null || _b === void 0 ? void 0 : _b.paused_at_ms) === null || ((_c = p.clock) === null || _c === void 0 ? void 0 : _c.paused_at_ms) === undefined));
-    };
-    DrawInner.prototype.armAutodraw = function () {
-        var _this = this;
-        var _a;
-        if (!showsSeat(this.props.part) ||
-            !this.canDraw() ||
-            !(this.state.autodraw || this.timed())) {
-            // Nothing to draw (any more): drop a pending retry timer, otherwise it
-            // could fire once it is our turn again with the deck already empty.
-            this.cancelTimer();
-            return;
-        }
-        var key = this.drawKey();
-        if (this.timeout !== null) {
-            if (this.timerKey === key) {
-                return;
-            }
-            // The state advanced while a (retry) timer was pending: replace it
-            // with a timer at the normal speed.
-            this.cancelTimer();
-        }
-        var chosen = (_a = this.props.autodrawSpeedMs) !== null && _a !== void 0 ? _a : DEFAULT_AUTODRAW_SPEED_MS;
-        // Timed rooms: no slower than the slow setting.
-        var speed = this.timed() ? Math.min(chosen, 500) : chosen;
-        var delay = key === this.lastSentKey ? Math.max(speed, AUTODRAW_RETRY_MS) : speed;
-        this.timerKey = key;
-        this.timeout = this.props.setTimeout(function () {
-            _this.timeout = null;
-            _this.timerKey = null;
-            _this.drawCard();
-        }, delay);
-    };
-    DrawInner.prototype.drawCard = function () {
-        var canDraw = this.canDraw();
-        this.cancelTimer();
-        if (canDraw) {
-            this.lastSentKey = this.drawKey();
-            if (this.props.playDrawCardSound) {
-                if (this.drawCardAudio === null) {
-                    this.drawCardAudio = new Audio("434472_dersuperanton_taking-card.mp3");
-                }
-                this.drawCardAudio.play();
-            }
-            this.props.send({ Action: "DrawCard" });
-        }
-    };
-    DrawInner.prototype.pickUpKitty = function (evt) {
-        evt.preventDefault();
-        this.props.send({ Action: "PickUpKitty" });
-    };
-    DrawInner.prototype.revealCard = function (evt) {
-        evt.preventDefault();
-        this.props.send({ Action: "RevealCard" });
-    };
-    DrawInner.prototype.onAutodrawClicked = function (evt) {
-        this.setState({
-            autodraw: evt.target.checked,
-        });
-        if (evt.target.checked) {
-            this.drawCard();
-        }
-        else {
-            this.cancelTimer();
-        }
-    };
-    DrawInner.prototype.render = function () {
-        var _this = this;
-        var canDraw = this.canDraw();
-        var next = drawNextPlayer(this.props.state);
-        var pickupWait = this.pickupWaitSecs();
-        var players = {};
-        var playerId = -1;
-        this.props.state.propagated.players.forEach(function (p) {
-            players[p.id] = p;
-            if (p.name === _this.props.name) {
-                playerId = p.id;
-            }
-        });
-        var landlord = this.props.state.propagated.landlord;
-        var trump;
-        if (landlord !== null &&
-            landlord !== undefined &&
-            players[landlord] !== undefined) {
-            trump = {
-                NoTrump: {
-                    number: players[landlord].level !== "NT" &&
-                        players[landlord].level !== undefined &&
-                        players[landlord].level !== null
-                        ? players[landlord].level
-                        : null,
-                },
-            };
-        }
-        return (react.createElement("div", null,
-            showsBoard(this.props.part) && (react.createElement(react.Fragment, null,
-                react.createElement(src_Header, { gameMode: this.props.state.game_mode, chatLink: this.props.state.propagated.chat_link }),
-                react.createElement(src_Players, { players: this.props.state.propagated.players, observers: this.props.state.propagated.observers, landlord: landlord, next: next, name: this.props.name }))),
-            showsSeat(this.props.part) && (react.createElement(src_BidArea, { bids: this.props.state.bids, autobid: this.props.state.autobid, hands: this.props.state.hands, epoch: 0, name: this.props.name, trump: trump, landlord: landlord, players: this.props.state.propagated.players, bidPolicy: this.props.state.propagated.bid_policy, bidReinforcementPolicy: this.props.state.propagated.bid_reinforcement_policy, jokerBidPolicy: this.props.state.propagated.joker_bid_policy, numDecks: this.props.state.num_decks, header: react.createElement(react.Fragment, null,
-                    react.createElement("h2", null,
-                        "Bids (",
-                        this.props.state.deck.length,
-                        " cards remaining in the deck)"),
-                    showsBoard(this.props.part) &&
-                        this.props.state.removed_cards.length > 0 ? (react.createElement("p", null,
-                        "Note:",
-                        " ",
-                        this.props.state.removed_cards.map(function (c) { return (react.createElement(src_InlineCard, { key: c, card: c })); }),
-                        " ",
-                        "have been removed from the deck")) : null), prefixButtons: react.createElement(react.Fragment, null,
-                    react.createElement("button", { onClick: function (evt) {
-                            evt.preventDefault();
-                            _this.drawCard();
-                        }, disabled: !canDraw, className: "big" }, "Draw card"),
-                    react.createElement("label", null,
-                        "auto-draw",
-                        react.createElement("input", { type: "checkbox", name: "autodraw", checked: this.state.autodraw || this.timed(), disabled: this.timed(), onChange: this.onAutodrawClicked }))), suffixButtons: react.createElement(react.Fragment, null,
-                    react.createElement("button", { onClick: this.pickUpKitty, disabled: pickupWait > 0 ||
-                            this.props.state.deck.length > 0 ||
-                            (this.props.state.bids.length === 0 &&
-                                this.props.state.autobid === null &&
-                                !(landlord !== null &&
-                                    landlord !== undefined &&
-                                    players[landlord].level === "NT")) ||
-                            (landlord !== null && landlord !== playerId) ||
-                            (landlord === null &&
-                                ((this.props.state.propagated
-                                    .first_landlord_selection_policy === "ByWinningBid" &&
-                                    this.props.state.bids[this.props.state.bids.length - 1]
-                                        .id !== playerId) ||
-                                    (this.props.state.propagated
-                                        .first_landlord_selection_policy === "ByFirstBid" &&
-                                        this.props.state.bids[0].id !== playerId))), className: "big pickup-button" },
-                        "Pick up cards from the bottom",
-                        pickupWait > 0 ? (react.createElement("span", { className: "pickup-wait" },
-                            pickupWait,
-                            "s")) : null),
-                    react.createElement("button", { onClick: this.revealCard, disabled: landlord === null ||
-                            landlord === undefined ||
-                            this.props.state.deck.length > 0 ||
-                            this.props.state.bids.length > 0 ||
-                            this.props.state.autobid !== null ||
-                            (this.props.state.revealed_cards || 0) >=
-                                this.props.state.kitty.length ||
-                            (landlord !== null &&
-                                landlord !== undefined &&
-                                players[landlord].level === "NT"), className: "big" }, "Reveal card from the bottom"),
-                    react.createElement(src_BeepButton, null)), bidTakeBacksEnabled: this.props.state.propagated.bid_takeback_policy ===
-                    "AllowBidTakeback" })),
-            showsFooter(this.props.part) && (react.createElement(src_LabeledPlay, { className: "kitty", cards: this.props.state.kitty, trump: { NoTrump: {} }, label: "\u5E95\u724C" }))));
-    };
-    return DrawInner;
-}(react.Component));
-/// Reads the (possibly seat-bound) `send` from context and hands it to the
-/// class component above.
-var Draw = function (props) {
-    var send = react.useContext(WebsocketProvider_WebsocketContext).send;
-    return react.createElement(DrawInner, Draw_assign({}, props, { send: send }));
-};
-/* harmony default export */ const src_Draw = (Draw);
-
-;// ./src/Trump.tsx
-
-
-
-var TrumpE = function (props) {
-    var trump = props.trump;
-    if ("Standard" in trump) {
-        var _a = trump.Standard, suit_1 = _a.suit, rank_1 = _a.number;
-        var card = preloadedCards/* default */.A.filter(function (v) { return v.typ === suit_1 && v.number === rank_1; })[0].value;
-        return (react.createElement("div", { className: "trump" },
-            "The trump suit is ",
-            react.createElement(src_InlineCard, { card: card }),
-            " (rank ",
-            rank_1,
-            ")"));
-    }
-    else if (trump.NoTrump.number !== undefined &&
-        trump.NoTrump.number !== null) {
-        return react.createElement("div", { className: "trump" },
-            "No trump, rank ",
-            trump.NoTrump.number);
-    }
-    else {
-        return react.createElement("div", { className: "trump" }, "No trump");
-    }
-};
-/* harmony default export */ const Trump = (TrumpE);
-
-// EXTERNAL MODULE: ./node_modules/react-select/dist/react-select.esm.js + 49 modules
-var react_select_esm = __webpack_require__(1023);
-;// ./src/FriendSelect.tsx
-var FriendSelect_assign = (undefined && undefined.__assign) || function () {
-    FriendSelect_assign = Object.assign || function(t) {
-        for (var s, i = 1, n = arguments.length; i < n; i++) {
-            s = arguments[i];
-            for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p))
-                t[p] = s[p];
-        }
-        return t;
-    };
-    return FriendSelect_assign.apply(this, arguments);
-};
-
-
-
-
-
-
-var FriendSelect = function (props) {
-    var handleChange = function (transform) { return function (value) {
-        props.onChange(FriendSelect_assign({ card: props.friend.card, initial_skip: props.friend.initial_skip }, transform(value)));
-    }; };
-    var handleCardChange = handleChange(function (select) { return ({
-        card: select.value,
-    }); });
-    var handleOrdinalChange = handleChange(function (select) { return ({
-        initial_skip: parseInt(select.value, 10),
-    }); });
-    var rank = "Standard" in props.trump
-        ? props.trump.Standard.number
-        : props.trump.NoTrump.number;
-    var cardOptions = [];
-    var currentValue = {};
-    if (props.friend.card !== "") {
-        var c = cardLookup[props.friend.card];
-        currentValue.label = "".concat(c.number).concat(c.typ);
-        currentValue.value = c.value;
-    }
-    var notTrumpFilter = function (c) {
-        var _a;
-        return (c.number !== null &&
-            c.number !== rank &&
-            (!("Standard" in props.trump) || c.typ !== ((_a = props.trump.Standard) === null || _a === void 0 ? void 0 : _a.suit)));
-    };
-    var policyFilters = {
-        PointCardNotAllowed: function (c) {
-            return (notTrumpFilter(c) &&
-                (c.points === 0 || (rank === "A" && c.number === "K")));
-        },
-        HighestCardNotAllowed: function (c) {
-            return (notTrumpFilter(c) &&
-                ((rank !== "A" && c.number !== "A") ||
-                    (rank === "A" && c.number !== "K")));
-        },
-        Unrestricted: function (c) { return notTrumpFilter(c); },
-        TrumpsIncluded: function (_) { return true; },
-    };
-    var policyFilter = policyFilters[props.friend_selection_policy];
-    preloadedCards/* default */.A
-        .filter(function (c) { return policyFilter(c); })
-        .forEach(function (c) {
-        return cardOptions.push({
-            label: "".concat(c.number).concat(c.typ),
-            value: c.value,
-        });
-    });
-    return (react.createElement("div", { className: "friend-select" },
-        react.createElement("div", { style: { width: "100px", display: "inline-block" } },
-            react.createElement(react_select_esm/* default */.Ay, { value: currentValue, onChange: handleCardChange, options: cardOptions, formatOptionLabel: function (_a) {
-                    var value = _a.value;
-                    return value !== undefined && value !== null && value !== "" ? (react.createElement(src_InlineCard, { card: value })) : (value);
-                } })),
-        react.createElement("div", { style: { width: "100px", display: "inline-block", marginLeft: "10px" } },
-            react.createElement(react_select_esm/* default */.Ay, { value: props.friend.initial_skip !== null
-                    ? {
-                        value: "".concat(props.friend.initial_skip),
-                        label: "#".concat(props.friend.initial_skip + 1),
-                    }
-                    : undefined, onChange: handleOrdinalChange, options: array.range(props.num_decks, function (idx) {
-                    return { value: "".concat(idx), label: "#".concat(idx + 1) };
-                }) }))));
-};
-/* harmony default export */ const src_FriendSelect = (FriendSelect);
-
-;// ./src/Friends.tsx
-
-
-var Friends = function (props) {
-    var gameMode = props.gameMode;
-    if (gameMode !== "Tractor") {
-        return (react.createElement("div", { className: "pending-friends" }, gameMode.FindingFriends.friends.map(function (friend, idx) {
-            if (friend.player_id !== null) {
-                return null;
-            }
-            if (friend.card === null ||
-                friend.card === undefined ||
-                friend.card.length === 0) {
-                return null;
-            }
-            return (react.createElement("p", { key: idx },
-                "The person to play the ",
-                nth(friend.initial_skip + 1),
-                " ",
-                react.createElement(src_InlineCard, { card: friend.card }),
-                " is a friend.",
-                " ",
-                props.showPlayed
-                    ? "".concat(friend.initial_skip - friend.skip, " played in previous tricks.")
-                    : ""));
-        })));
-    }
-    else {
-        return react.createElement(react.Fragment, null);
-    }
-};
-function nth(n) {
-    var suffix = ["st", "nd", "rd"][(((((n < 0 ? -n : n) + 90) % 100) - 10) % 10) - 1];
-    return "".concat(n).concat(suffix !== undefined ? suffix : "th");
-}
-/* harmony default export */ const src_Friends = (Friends);
-
-;// ./src/Exchange.tsx
-var Exchange_extends = (undefined && undefined.__extends) || (function () {
-    var extendStatics = function (d, b) {
-        extendStatics = Object.setPrototypeOf ||
-            ({ __proto__: [] } instanceof Array && function (d, b) { d.__proto__ = b; }) ||
-            function (d, b) { for (var p in b) if (Object.prototype.hasOwnProperty.call(b, p)) d[p] = b[p]; };
-        return extendStatics(d, b);
-    };
-    return function (d, b) {
-        if (typeof b !== "function" && b !== null)
-            throw new TypeError("Class extends value " + String(b) + " is not a constructor or null");
-        extendStatics(d, b);
-        function __() { this.constructor = d; }
-        d.prototype = b === null ? Object.create(b) : (__.prototype = b.prototype, new __());
-    };
-})();
-var Exchange_assign = (undefined && undefined.__assign) || function () {
-    Exchange_assign = Object.assign || function(t) {
-        for (var s, i = 1, n = arguments.length; i < n; i++) {
-            s = arguments[i];
-            for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p))
-                t[p] = s[p];
-        }
-        return t;
-    };
-    return Exchange_assign.apply(this, arguments);
-};
-var Exchange_spreadArray = (undefined && undefined.__spreadArray) || function (to, from, pack) {
-    if (pack || arguments.length === 2) for (var i = 0, l = from.length, ar; i < l; i++) {
-        if (ar || !(i in from)) {
-            if (!ar) ar = Array.prototype.slice.call(from, 0, i);
-            ar[i] = from[i];
-        }
-    }
-    return to.concat(ar || Array.prototype.slice.call(from));
-};
-/* tslint:disable:max-classes-per-file variable-name forin */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/// Who should act next in the Exchange phase: the exchanger while kitty
-/// theft bidding is open, otherwise the landlord.
-var exchangeNextPlayer = function (state) {
-    var kittyTheftEnabled = state.propagated.kitty_theft_policy === "AllowKittyTheft";
-    return kittyTheftEnabled &&
-        !state.finalized &&
-        state.exchanger !== null &&
-        state.exchanger !== undefined
-        ? state.exchanger
-        : state.landlord;
-};
-// Wrapper component to handle cache prefilling with hooks, and to read the
-// (possibly seat-bound) send function from context.
-function ExchangeWrapper(props) {
-    var engine = useEngine();
-    var send = react.useContext(WebsocketProvider_WebsocketContext).send;
-    react.useEffect(function () {
-        if (props.state.trump && engine) {
-            // Prefill cache for trump in Exchange component
-            (0,cachePrefill/* prefillCardInfoCache */.j9)(engine, props.state.trump);
-        }
-    }, [props.state.trump, engine]);
-    return react.createElement(Exchange, Exchange_assign({}, props, { send: send }));
-}
-var Exchange = /** @class */ (function (_super) {
-    Exchange_extends(Exchange, _super);
-    function Exchange(props) {
-        var _this = _super.call(this, props) || this;
-        _this.moveCardToKitty = _this.moveCardToKitty.bind(_this);
-        _this.moveCardToHand = _this.moveCardToHand.bind(_this);
-        _this.startGame = _this.startGame.bind(_this);
-        _this.pickUpKitty = _this.pickUpKitty.bind(_this);
-        _this.putDownKitty = _this.putDownKitty.bind(_this);
-        _this.pickFriends = _this.pickFriends.bind(_this);
-        _this.state = {
-            friends: [],
-        };
-        _this.fixFriends = _this.fixFriends.bind(_this);
-        return _this;
-    }
-    Exchange.prototype.fixFriends = function () {
-        if (this.props.state.game_mode !== "Tractor") {
-            var gameMode = this.props.state.game_mode.FindingFriends;
-            var numFriends = gameMode.num_friends;
-            var propFriends = gameMode.friends;
-            if (numFriends !== this.state.friends.length) {
-                if (propFriends.length !== numFriends) {
-                    var friends = Exchange_spreadArray([], this.state.friends, true);
-                    while (friends.length < numFriends) {
-                        friends.push({
-                            card: "",
-                            skip: 0,
-                            initial_skip: 0,
-                            player_id: null,
-                        });
-                    }
-                    while (friends.length > numFriends) {
-                        friends.pop();
-                    }
-                    this.setState({ friends: friends });
-                }
-                else {
-                    this.setState({ friends: propFriends });
-                }
-            }
-        }
-        else {
-            if (this.state.friends.length !== 0) {
-                this.setState({ friends: [] });
-            }
-        }
-    };
-    Exchange.prototype.componentDidMount = function () {
-        this.fixFriends();
-    };
-    Exchange.prototype.componentDidUpdate = function () {
-        this.fixFriends();
-    };
-    Exchange.prototype.moveCardToKitty = function (card) {
-        this.props.send({ Action: { MoveCardToKitty: card } });
-    };
-    Exchange.prototype.moveCardToHand = function (card) {
-        this.props.send({ Action: { MoveCardToHand: card } });
-    };
-    Exchange.prototype.startGame = function (evt) {
-        evt.preventDefault();
-        this.props.send({ Action: "BeginPlay" });
-    };
-    Exchange.prototype.pickUpKitty = function (evt) {
-        evt.preventDefault();
-        this.props.send({ Action: "PickUpKitty" });
-    };
-    Exchange.prototype.putDownKitty = function (evt) {
-        evt.preventDefault();
-        this.props.send({ Action: "PutDownKitty" });
-    };
-    Exchange.prototype.pickFriends = function (evt) {
-        evt.preventDefault();
-        if (this.props.state.game_mode !== "Tractor" &&
-            this.props.state.game_mode.FindingFriends.num_friends ===
-                this.state.friends.length) {
-            this.props.send({
-                Action: {
-                    SetFriends: this.state.friends,
-                },
-            });
-        }
-        else {
-            this.fixFriends();
-        }
-    };
-    Exchange.prototype.render = function () {
-        var _this = this;
-        var exchanger = this.props.state.exchanger === null
-            ? this.props.state.landlord
-            : this.props.state.exchanger;
-        var landlordIdx = -1;
-        var exchangerIdx = -1;
-        var playerId = -1;
-        this.props.state.propagated.players.forEach(function (player, idx) {
-            if (player.id === _this.props.state.landlord) {
-                landlordIdx = idx;
-            }
-            if (player.id === exchanger) {
-                exchangerIdx = idx;
-            }
-            if (player.name === _this.props.name) {
-                playerId = player.id;
-            }
-        });
-        var isLandlord = this.props.state.propagated.players[landlordIdx].name === this.props.name;
-        var isExchanger = this.props.state.propagated.players[exchangerIdx].name ===
-            this.props.name;
-        var kittyTheftEnabled = this.props.state.propagated.kitty_theft_policy === "AllowKittyTheft";
-        var nextPlayer = exchangeNextPlayer(this.props.state);
-        var exchangeUI = isExchanger && !this.props.state.finalized ? (react.createElement(react.Fragment, null,
-            react.createElement("h2", null, "Your hand"),
-            react.createElement(src_Cards, { hands: this.props.state.hands, playerId: playerId, onCardClick: function (c) { return _this.moveCardToKitty(c); }, trump: this.props.state.trump }),
-            react.createElement("h2", null,
-                "Discarded cards ",
-                this.props.state.kitty.length,
-                " /",
-                " ",
-                this.props.state.kitty_size),
-            react.createElement("div", { className: "kitty" }, this.props.state.kitty.map(function (c, idx) { return (react.createElement(src_Card, { trump: _this.props.state.trump, key: idx, onClick: function () { return _this.moveCardToHand(c); }, collapseRight: idx !== _this.props.state.kitty.length - 1, card: c })); })),
-            kittyTheftEnabled ? (react.createElement("button", { onClick: this.putDownKitty, disabled: this.props.state.kitty.length !== this.props.state.kitty_size, className: "big" }, "Finalize exchanged cards")) : null)) : null;
-        var lastBid = this.props.state.bids[this.props.state.bids.length - 1];
-        var startGame = (react.createElement("button", { onClick: this.startGame, disabled: this.props.state.kitty.length !== this.props.state.kitty_size ||
-                (kittyTheftEnabled &&
-                    !this.props.state.finalized &&
-                    this.props.state.autobid === null), className: "big" }, "Start game"));
-        var bidUI = kittyTheftEnabled &&
-            this.props.state.finalized &&
-            this.props.state.autobid === null &&
-            (!isExchanger || lastBid.epoch + 1 !== this.props.state.epoch) ? (react.createElement(react.Fragment, null,
-            react.createElement(src_BidArea, { bids: this.props.state.bids, autobid: this.props.state.autobid, hands: this.props.state.hands, epoch: this.props.state.epoch, name: this.props.name, landlord: this.props.state.propagated.landlord, players: this.props.state.propagated.players, bidPolicy: this.props.state.propagated.bid_policy, bidReinforcementPolicy: this.props.state.propagated.bid_reinforcement_policy, jokerBidPolicy: this.props.state.propagated.joker_bid_policy, numDecks: this.props.state.num_decks, header: react.createElement("h2", null,
-                    "Bids (round ",
-                    this.props.state.epoch + 1,
-                    " of bidding)"), suffixButtons: react.createElement(react.Fragment, null,
-                    react.createElement("button", { onClick: this.pickUpKitty, disabled: lastBid.id !== playerId ||
-                            lastBid.epoch !== this.props.state.epoch, className: "big" }, "Pick up cards from the bottom"),
-                    isLandlord ? startGame : null), bidTakeBacksEnabled: this.props.state.propagated.bid_takeback_policy ===
-                    "AllowBidTakeback" }),
-            react.createElement(src_LabeledPlay, { className: "kitty", trump: this.props.state.trump, cards: this.props.state.kitty, label: "\u5E95\u724C" }))) : null;
-        var friendUI = this.props.state.game_mode !== "Tractor" && isLandlord ? (react.createElement("div", null,
-            react.createElement(src_Friends, { gameMode: this.props.state.game_mode, showPlayed: false }),
-            this.state.friends.map(function (friend, idx) {
-                var onChange = function (x) {
-                    var newFriends = Exchange_spreadArray([], _this.state.friends, true);
-                    newFriends[idx] = x;
-                    _this.setState({ friends: newFriends });
-                    _this.fixFriends();
-                };
-                return (react.createElement(src_FriendSelect, { onChange: onChange, key: idx, friend: friend, trump: _this.props.state.trump, friend_selection_policy: _this.props.state.propagated.friend_selection_policy, num_decks: _this.props.state.num_decks }));
-            }),
-            react.createElement("button", { onClick: this.pickFriends, className: "big" }, "Pick friends"))) : null;
-        return (react.createElement("div", null,
-            showsBoard(this.props.part) && (react.createElement(react.Fragment, null,
-                react.createElement(src_Header, { gameMode: this.props.state.game_mode, chatLink: this.props.state.propagated.chat_link }),
-                react.createElement(src_Players, { players: this.props.state.propagated.players, observers: this.props.state.propagated.observers, landlord: this.props.state.landlord, next: nextPlayer, name: this.props.name }),
-                react.createElement(Trump, { trump: this.props.state.trump }),
-                (this.props.state.removed_cards || []).length > 0 ? (react.createElement("p", null,
-                    "Note:",
-                    " ",
-                    (this.props.state.removed_cards || []).map(function (c) { return (react.createElement(src_InlineCard, { key: c, card: c })); }),
-                    " ",
-                    "have been removed from the deck")) : null)),
-            showsSeat(this.props.part) && (react.createElement(react.Fragment, null,
-                friendUI,
-                exchangeUI,
-                exchangeUI === null && bidUI === null && playerId >= 0 ? (react.createElement(react.Fragment, null,
-                    react.createElement(src_Cards, { hands: this.props.state.hands, playerId: playerId, trump: this.props.state.trump }),
-                    react.createElement("p", null, "Waiting..."))) : null,
-                playerId !== nextPlayer && react.createElement(src_BeepButton, null),
-                isLandlord && bidUI === null ? startGame : null,
-                bidUI))));
-    };
-    return Exchange;
-}(react.Component));
-/* harmony default export */ const src_Exchange = (ExchangeWrapper);
-
-;// ./src/Credits.tsx
-
-
-
-var Credits_contentStyle = {
-    position: "absolute",
-    top: "50%",
-    left: "50%",
-    transform: "translate(-50%, -50%)",
-};
-var changeLogVersion = 30;
-var ChangeLog = function () {
-    var _a = react.useState(false), modalOpen = _a[0], setModalOpen = _a[1];
-    var _b = react.useContext(AppStateContext), state = _b.state, updateState = _b.updateState;
-    react.useEffect(function () {
-        if (state.changeLogLastViewed !== changeLogVersion) {
-            setModalOpen(true);
-        }
-    }, []);
-    return (react.createElement(react.Fragment, null,
-        react.createElement("a", { onClick: function (evt) {
-                evt.preventDefault();
-                setModalOpen(true);
-            }, href: window.location.href }, "Change Log"),
-        react.createElement((lib_default()), { isOpen: modalOpen, onRequestClose: function () {
-                setModalOpen(false);
-                updateState({ changeLogLastViewed: changeLogVersion });
-            }, shouldCloseOnOverlayClick: true, shouldCloseOnEsc: true, style: { content: Credits_contentStyle } },
-            react.createElement("h2", null, "For new players"),
-            react.createElement("p", null,
-                "If you haven't learned to play the game yet, consider reading the",
-                " ",
-                react.createElement("a", { href: "rules.html", target: "_blank" }, "rules"),
-                "."),
-            react.createElement("p", null, "There are a wide variety of game settings which may suit the way you normally play, e.g. changing the number of decks, how scoring works, etc. These can be changed before every round."),
-            react.createElement("p", null, "There are also a bunch of UI customizations that you may want to turn on (or leave off) -- click the gear icon at the top of the screen once you're in the game."),
-            react.createElement("h2", null, "Change Log"),
-            react.createElement("p", null, "12/4/2026:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "Ratings: the margin (how far the losers got, or the points gap in Fight the Landlord) now moves a result's value by up to 20% instead of 5%. All rated matches were recomputed."),
-                react.createElement("li", null, "Fight the Landlord: an auto-pass button.")),
-            react.createElement("p", null, "12/2/2026:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "The autocounter setting replaces hiding played cards: off, low or high (which unseen cards are left in each suit, and how many)."),
-                react.createElement("li", null, "Spectators watching a hand see it below the table, with the autocounter on high. In 1v1, watching a player shows both of their hands."),
-                react.createElement("li", null, "Autodraw is slower."),
-                react.createElement("li", null, "Rated matches start only with everyone at the same rank. The max rank and game start policy settings are gone."),
-                react.createElement("li", null, "Time controls (off by default). Out of time, you get 5 seconds per play. \u2728 suggests the lowest legal play.")),
-            react.createElement("p", null, "11/23/2026:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "The leaderboards have a page of their own (linked from the lobby), with the best average rank gain / loss per round in Tractor and the best average points per round in Fight the Landlord."),
-                react.createElement("li", null, "A spectator watching a hand in Fight the Landlord now sees the cards at the top, as in Tractor."),
-                react.createElement("li", null, "Any two players can agree to reset a game that is in progress, so a player having to leave does not hold the room up.")),
-            react.createElement("p", null, "11/10/2026:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "Added \u6597\u5730\u4E3B / Fight the Landlord.")),
-            react.createElement("p", null, "11/8/2026:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "Spectators can watch a player's hand (room setting \u201Cshadowing\u201D), the room type can be switched between matches from the lobby, and the rules page draws its cards again."),
-                react.createElement("li", null, "Leading: every valid way to group the cards can be chosen under \u201COther ways to throw these cards\u201D (a pair as two singles, a tractor as its pairs, ...). The usual throw rules apply to each part, and the chat shows the parts separated by +."),
-                react.createElement("li", null, "The bottom can only be picked up 5 seconds after the last card drawn or the last beatable bid, so nobody can rush past a bid.")),
-            react.createElement("p", null, "9/21/2026:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "Rating changes are now a fifth of what they were: a shutout between equal players at first-to-5 moves each rating by 36 points instead of 180, and a first-to-3 by 12. All rated matches were recomputed.")),
-            react.createElement("p", null, "9/20/2026:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "Rating changes are now almost entirely about who won: how far the losers got only moves a match's value by up to 5%, and a result is never punished (winners can't lose points, losers can't gain any). The rated matches played so far were recomputed under the new rule.")),
-            react.createElement("p", null, "9/18/2026 (this fork):"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "Accounts: Sign in with Google, and your in-game name is always your account name. There are no passwords here at all."),
-                react.createElement("li", null,
-                    "Matches: a room plays \u201Cfirst to rank N\u201D matches (5 by default, changeable in the game settings). The first round of a match only starts once ",
-                    react.createElement("em", null, "every"),
-                    " player has clicked start; the match ends the moment someone reaches the target rank, and everyone goes back to rank 2."),
-                react.createElement("li", null, "Rated matches: rooms are rated by default, and a rated match moves an Elo-style rating once, when it ends, by an amount that depends on the ratings involved and the final margin (see RATINGS.md). Two ladders, team and 1v1, with a leaderboard on the landing page. Rounds are never rated on their own."),
-                react.createElement("li", null, "Rounds now end by themselves as soon as the cards left can't change the result and the bottom holds no points, so the manual \u201Cend game early\u201D button is gone."),
-                react.createElement("li", null, "Account pages: per-player ratings, statistics and match history. Click any player's name to open theirs."),
-                react.createElement("li", null, "1v1 rooms: exactly two people, each playing both seats of a team, rated on their own ladder."),
-                react.createElement("li", null, "New defaults: fast autodraw, no taking back bids or plays, and the bottom penalty is 2^n (n = the size of the largest component of the last trick). All are still room settings; only the defaults changed."),
-                react.createElement("li", null, "Removed Sentry error reporting and the upstream social metadata.")),
-            react.createElement("p", null, "3/18/2026:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "Added bomb card support for games with 4+ decks. A bomb is 4 or more identical cards played together, which beats any other play of the same size. Can be configured to require suit-following or allow any suit. Disabled by default; enable under \u201Cmore game settings\u201D.")),
-            react.createElement("p", null, "7/10/2023:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "Added a confirmation check from another player when resetting the game")),
-            react.createElement("p", null, "1/20/2024:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "Added the ability to protect both longer tuples and tractors at the same time.")),
-            react.createElement("p", null, "2/24/2023:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "Added the ability to list a room publicly for others to join (thanks jimmyfang94!)")),
-            react.createElement("p", null, "1/18/2023:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "Fixed performance issue when playing tricks with many cards"),
-                react.createElement("li", null, "Added suggested play button")),
-            react.createElement("p", null, "1/11/2023:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "Fixed rendering of card icons")),
-            react.createElement("p", null, "1/10/2023:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "Changed default UI setting to \u201Cshow cards in player order\u201D."),
-                react.createElement("li", null, "Added icons (can be turned off) for point cards and trump cards.")),
-            react.createElement("p", null, "12/28/2023:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "Fix bug where over-trumping a trumped throw would sometimes not work.")),
-            react.createElement("p", null, "9/25/2022:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "Add the ability to disable joker bids"),
-                react.createElement("li", null, "Add the ability to set autodraw speed")),
-            react.createElement("p", null, "4/17/2022:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "Add the ability to hide the chat box and move the points progress bar in the settings pane.")),
-            react.createElement("p", null, "3/07/2022:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "Add the ability to choose the final level (NT or A) in difficulty settings.")),
-            react.createElement("p", null, "2/05/2022:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "Added long-missing support for no-trump rank after A."),
-                react.createElement("li", null, "Added setting to show player name in title bar."),
-                react.createElement("li", null, "Added ability to set meta-rank (behind checkbox).")),
-            react.createElement("p", null, "7/04/2021:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "Added option to customize the minimum tractor size under \u201Cmore game settings\u201D")),
-            react.createElement("p", null, "6/18/2021:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "Added option for higher suit non-joker bids to outbid non-joker bids.")),
-            react.createElement("p", null, "3/21/2021:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "Added option to view (most of) the UI in dark mode."),
-                react.createElement("li", null, "Added button to randomize the player order."),
-                react.createElement("li", null, "Added button to check if everyone is ready.")),
-            react.createElement("p", null, "3/15/2021:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "Added option in Finding Friends to select friends using trumps.")),
-            react.createElement("p", null, "2/15/2021:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "Support protecting tractors from four-of-a-kind.")),
-            react.createElement("p", null, "2/4/2021:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "Support configuring custom deck properties, like short decks or removing jokers.")),
-            react.createElement("p", null, "2/2/2021:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "Fix bug where unselecting cards would temporarily remove them from the game.")),
-            react.createElement("p", null, "1/31/2021:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "Players can now choose kitty sizes which require cards to be removed from the game.")),
-            react.createElement("p", null, "1/27/2021:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "When ending the game early, let players see what cards were remaining.")),
-            react.createElement("p", null, "1/22/2021:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "Add the ability to end the game early when there are insufficient points remaining to matter.")),
-            react.createElement("p", null, "1/21/2021:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "Add a scoring progress bar with point thresholds."),
-                react.createElement("li", null, "Add a setting to prevent friends from joining twice (in difficulty settings).")),
-            react.createElement("p", null, "1/18/2021:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "Amend the \u201CPointCardNotAllowed\u201D friend selection policy. King is now a valid friend when the landlord's rank is Ace.")),
-            react.createElement("p", null, "1/8/2021:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "Add settings for reinforcing a bid after it has been overturned, and for overbidding yourself."),
-                react.createElement("li", null, "Add a setting to show debug information, to help with more detailed bug reports.")),
-            react.createElement("p", null, "12/11/2020:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "Support a friend selection policy that disallows point cards.")),
-            react.createElement("p", null, "12/07/2020:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "Add a setting which hides the indication of which player that can defeat a throw."),
-                react.createElement("li", null, "Add a card-protection setting which disables format-based play requirements.")),
-            react.createElement("p", null, "11/22/2020:"),
-            react.createElement("ul", null,
-                react.createElement("li", null,
-                    "More rigorously define trick-format decomposition, especially when more than four decks are involved. See the issues referenced in",
-                    " ",
-                    react.createElement("a", { href: "https://github.com/rbtying/shengji/pull/258/files", target: "_blank", rel: "noreferrer" }, "PR #258"),
-                    " ",
-                    "for details.")),
-            react.createElement("p", null, "11/13/2020:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "Fix bug in longest-component throw-evaluation policy where the winner for tricks of single cards was always the first player.")),
-            react.createElement("p", null, "11/11/2020:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "Support a throw evaluation policy based on the longest component.")),
-            react.createElement("p", null, "11/01/2020:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "Support more granular step sizes in scoring settings on a per-number-of-decks basis.")),
-            react.createElement("p", null, "9/27/2020:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "Support limiting joker/no-trump bids in games with more than two decks.")),
-            react.createElement("p", null, "9/18/2020:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "Fix performance issues in long games.")),
-            react.createElement("p", null, "8/30/2020:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "Support end of game kitty reveal.")),
-            react.createElement("p", null, "8/09/2020:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "Support configuring different score thresholds for each game.")),
-            react.createElement("p", null, "8/07/2020:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "Allow card colors to be customized"),
-                react.createElement("li", null, "Add option to play sound during draw. Sound sourced from dersuperanton at freesound.org")),
-            react.createElement("p", null, "8/02/2020:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "Support beeps in exchange phase")),
-            react.createElement("p", null, "7/26/2020:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "Fix a bug where throws in trump of the trump-rank-card would be incorrectly blocked"),
-                react.createElement("li", null, "Implement helper which lets you know what plays you can make and tells you about format-decompositions"),
-                react.createElement("li", null, "Allow player to specify preferred grouping in case of ambiguity, e.g. 22333 as either [22][333] or [2233][3]"),
-                react.createElement("li", null, "Add UI hint which shows you cards in the same suit"),
-                react.createElement("li", null, "Add UI setting which allows you to separate cards by suit")),
-            react.createElement("p", null, "7/23/2020:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "Move a bunch of settings into modals to make interface cleaner")),
-            react.createElement("p", null, "7/19/2020:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "Bid by clicking on a predefined set of valid bids")),
-            react.createElement("p", null, "7/18/2020:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "Allow zero-sized kitty in the UI")),
-            react.createElement("p", null, "7/15/2020:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "Add game option for limiting who can start a game")),
-            react.createElement("p", null, "7/09/2020:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "Add a game option for (disallowing) shadowing of other players")),
-            react.createElement("p", null, "7/02/2020:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "(#21) Add a screen and confetti when you successfully defend A!")),
-            react.createElement("p", null, "7/02/2020:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "(#171) Add game option disable taking back bids"),
-                react.createElement("li", null, "(#68) Add game option disable taking back plays"),
-                react.createElement("li", null, "(#17) Add game option for \u201Cstealing\u201D the bottom cards")),
-            react.createElement("p", null, "7/01/2020:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "Add the option to use SVG cards rather than text cards.")),
-            react.createElement("p", null, "6/28/2020:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "(#163) add game option to reward a bonus level for landlord team to win with a smaller size team")),
-            react.createElement("p", null, "6/26/2020:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "(#160) add game option to allow outbid only with more cards")),
-            react.createElement("p", null, "6/25/2020:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "(#158) add user option to display bid cards in separate row in Draw stage")),
-            react.createElement("p", null, "6/24/2020:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "(#156) add FirstLandlordSelectionPolicy to set the first bidder as landlord when no landlord is selected")),
-            react.createElement("p", null, "6/21/2020:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "(#145) Save, load, reset game settings"),
-                react.createElement("li", null, "(#154) Landlord emoji option")),
-            react.createElement("p", null, "6/20/2020:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "Add the ability to wrap-around after defending on A."),
-                react.createElement("li", null, "Show throw breakdowns in the UI to make throws more obvious.")),
-            react.createElement("p", null, "6/17/2020:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "Fix bug where points display was highlighted blue.")),
-            react.createElement("p", null, "6/14/2020:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "Fix bug where previous-trick showed current trick."),
-                react.createElement("li", null, "(#134) Fix bug where defend-points allowed defending team to skip defending points.")),
-            react.createElement("p", null, "6/13/2020:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "(#133) Improve trick list to show landlord, better coloring of team and winning trick.")),
-            react.createElement("p", null, "6/12/2020:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "(#131) Add option to disallow using highest non-trump card to select friend.")),
-            react.createElement("p", null, "6/7/2020:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "(#127) Simplify friend selection description.")),
-            react.createElement("p", null, "6/6/2020:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "(#125) Highlight all members of the landlord's team in the trick view.")),
-            react.createElement("p", null, "6/5/2020:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "Fix a bug (#35) so as to disallow picking trump cards as friend.")),
-            react.createElement("p", null, "5/25/2020:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "Fix bug in longest-tuple-protected mode where tractors of longer tuples would erroneously get drawn out."),
-                react.createElement("li", null, "Add support for throw evaluation based on the highest card in the throw.")),
-            react.createElement("p", null, "5/24/2020:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "Add game result statistics tracking.")),
-            react.createElement("p", null, "5/13/2020:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "Add an option to protect triples from being drawn out by pairs"),
-                react.createElement("li", null, "Fill in the suit character in the trump UI")),
-            react.createElement("p", null, "5/8/2020:"),
-            react.createElement("ul", null,
-                react.createElement("li", null, "When leader is set to winner-of-bid, players bid their own levels rather than a random selected one."),
-                react.createElement("li", null, "Card labels are not visible above the settings pane."),
-                react.createElement("li", null, "Cards can be revealed from the bottom when the deck is fully drawn to determine trump.")),
-            react.createElement("hr", null),
-            react.createElement("p", null, "Changes prior to 5/8/2020 not listed"))));
-};
-var Credits = function () { return (react.createElement("div", { className: "credits" },
-    react.createElement("p", null,
-        "This is a vibecoded clone of",
-        " ",
-        react.createElement("a", { href: "https://robertying.com/shengji/", target: "_blank", rel: "noreferrer" }, "Robert Ying's shengji"),
-        ". All of the real work is Robert Ying (",
-        react.createElement("a", { href: "mailto:me@robertying.com" }, "me@robertying.com"),
-        "), Abra Shen and other",
-        " ",
-        react.createElement("a", { href: "https://github.com/rbtying/shengji/graphs/contributors", target: "_blank", rel: "noreferrer" }, "friends"),
-        "; the original is on",
-        " ",
-        react.createElement("a", { href: "https://github.com/rbtying/shengji", target: "_blank", rel: "noreferrer" }, "GitHub"),
-        "."),
-    react.createElement("p", { className: "donate" },
-        "If you enjoy this, please donate to Robert Ying: Venmo @Robert-Ying, or via",
-        " ",
-        react.createElement("a", { href: "https://donate.stripe.com/aEU8x982f3oj4Ja7ss", target: "_blank", rel: "noreferrer" }, "other payment methods"),
-        ".",
-        react.createElement("span", { style: { float: "right" } },
-            react.createElement(ChangeLog, null))))); };
-/* harmony default export */ const src_Credits = (Credits);
 
 ;// ./src/icons/PaperPlane.tsx
 
@@ -8172,6 +5937,7 @@ var ddzRowsFromSteps = function (steps) {
 
 
 
+
 /// The current (or just finished) round of a room as a trick table, and
 /// whether the room shows one at all.
 var useLiveTable = function () {
@@ -8359,8 +6125,11 @@ var TrickBrowseProvider = function (props) {
         react.createElement(TrickBrowseContext.Provider, { value: { trick: trick, ddzTable: ddzTable } }, props.children)));
 };
 /// The table of the live room. It sits in the chat column, or under the
-/// game on touch screens (`tt-side` / `tt-inline`, see style.css).
+/// game on touch screens (`tt-side` / `tt-inline`, see style.css), or in the
+/// phone layout's log tab, where tapping a play does not browse to it (the
+/// board is on another tab).
 var LiveTrickTable = function (props) {
+    var phone = usePhone();
     var _a = useLiveTable(), table = _a.table, team = _a.team, ddz = _a.ddz;
     var _b = react.useContext(CursorContext), cursor = _b.cursor, setCursor = _b.setCursor;
     var state = react.useContext(AppStateContext).state;
@@ -8370,7 +6139,7 @@ var LiveTrickTable = function (props) {
         return null;
     }
     return (react.createElement("div", { className: props.className },
-        react.createElement(src_TrickTable, { players: table.players, tricks: table.tricks, follow: cursor === null, team: team, showPoints: !ddz, current: cursor === null ? null : cells[cursor], onSelect: playing
+        react.createElement(src_TrickTable, { players: table.players, tricks: table.tricks, follow: cursor === null, team: team, showPoints: !ddz, current: cursor === null ? null : cells[cursor], onSelect: playing && !phone
                 ? function (c) {
                     var i = cells.findIndex(function (x) { return x.trick === c.trick && x.player === c.player; });
                     setCursor(i < 0 || i === cells.length - 1 ? null : i);
@@ -8463,9 +6232,15 @@ var Chat = function (props) {
             }
         }
     }, [props.messages]);
+    var messagesRef = react.useRef(null);
+    react.useEffect(function () {
+        if (props.phone === true && messagesRef.current !== null) {
+            messagesRef.current.scrollTop = messagesRef.current.scrollHeight;
+        }
+    }, [props.messages, props.phone]);
     var handleSubmit = function (message) { return send({ Message: message }); };
-    return (react.createElement(react.Fragment, null, !settings.hideChatBox && (react.createElement("div", { className: "chat" },
-        react.createElement("div", { className: "messages" },
+    return (react.createElement(react.Fragment, null, !settings.hideChatBox && (react.createElement("div", { className: props.phone === true ? "chat-phone" : "chat" },
+        react.createElement("div", { className: "messages", ref: messagesRef },
             visibleChat(chatMessages, filter, settings.showBlockedNotice).map(function (item) {
                 return "blocked" in item ? (react.createElement("p", { className: "message game-message", key: item.index },
                     react.createElement("span", null, "GAME: "),
@@ -8477,117 +6252,9 @@ var Chat = function (props) {
         finished !== null ? (react.createElement("div", { ref: exportRef, "aria-hidden": "true", style: { position: "fixed", left: "-10000px", width: "40em" } }, finished.map(function (m, i) { return (react.createElement(src_ChatMessage, { message: m, key: i })); }))) : null,
         finished !== null ? (react.createElement("button", { type: "button", className: "normal", onClick: function () { return exportRound(exportRef.current); } }, "Export round")) : null,
         react.createElement(src_ChatInput, { onSubmit: handleSubmit }),
-        react.createElement(src_LiveTrickTable, { className: "tt-side" })))));
+        props.phone === true ? null : react.createElement(src_LiveTrickTable, { className: "tt-side" })))));
 };
 /* harmony default export */ const src_Chat = (Chat);
-
-;// ./src/Beeper.tsx
-
-
-
-var defaultBeeper = function () { return src_beep(3, 440, 200); };
-var Beeper = function (_a) {
-    var _b = _a.beeper, beeper = _b === void 0 ? defaultBeeper : _b, _c = _a.interval, interval = _c === void 0 ? 5000 : _c;
-    var _d = react.useContext(TimerProvider/* TimerContext */.P), setInterval = _d.setInterval, clearInterval = _d.clearInterval;
-    react.useEffect(function () {
-        beeper();
-        var timer = setInterval(beeper, interval);
-        return function () { return clearInterval(timer); };
-    }, []);
-    return null;
-};
-/* harmony default export */ const src_Beeper = (Beeper);
-
-;// ./src/Trick.tsx
-
-
-
-
-
-var TrickE = function (props) {
-    var _a;
-    var namesById = array.mapObject(props.players, function (p) { return [
-        String(p.id),
-        p.name,
-    ]; });
-    var blankCards = props.trick.played_cards.length > 0
-        ? Array(props.trick.played_cards[0].cards.length).fill("🂠")
-        : ["🂠"];
-    var betterPlayer = props.trick.played_cards.length > 0
-        ? props.trick.played_cards[0].better_player
-        : null;
-    var playedByID = {};
-    var cardsFromMappingByID = {};
-    var playOrder = [];
-    props.trick.played_cards.forEach(function (played, idx) {
-        playOrder.push(played.id);
-        playedByID[played.id] = played;
-        var m = props.trick.played_card_mappings
-            ? props.trick.played_card_mappings[idx]
-            : undefined;
-        if (m !== undefined && m !== null && m.length > 0) {
-            // We should coalesce blocks of `Repeated` of count 1 together, since
-            // that displays more nicely.
-            var mapping_1 = [];
-            var singles_1 = [];
-            m.forEach(function (mm) {
-                if ("Repeated" in mm && mm.Repeated.count === 1) {
-                    singles_1.push(mm.Repeated.card.card);
-                }
-                else if ("Repeated" in mm) {
-                    mapping_1.push(array.range(mm.Repeated.count, function (_) { return mm.Repeated.card.card; }));
-                }
-                else if ("Tractor" in mm) {
-                    mapping_1.push(mm.Tractor.members.flatMap(function (mmm) {
-                        return array.range(mm.Tractor.count, function (_) { return mmm.card; });
-                    }));
-                }
-            });
-            mapping_1.push(singles_1);
-            cardsFromMappingByID[played.id] = mapping_1;
-        }
-    });
-    if (props.showTrickInPlayerOrder) {
-        playOrder = props.players.map(function (p) { return p.id; });
-    }
-    else {
-        props.trick.player_queue.forEach(function (id) { return playOrder.push(id); });
-    }
-    var isRainbow = ((_a = props.trick.trick_format) === null || _a === void 0 ? void 0 : _a.is_rainbow) === true;
-    return (react.createElement("div", { className: "trick" },
-        isRainbow && (react.createElement("div", { style: { fontWeight: "bold", marginBottom: "4px" } }, "\uD83C\uDF08 Rainbow trick \u2014 play same rank across \u22654 suits to counter")),
-        playOrder.map(function (id) {
-            var _a, _b;
-            var winning = props.trick.current_winner === id;
-            var better = betterPlayer === id;
-            var cards = id in playedByID ? playedByID[id].cards : blankCards;
-            var suffix = winning ? (react.createElement(react.Fragment, null,
-                " ",
-                react.createElement(react_tooltip_min/* Tooltip */.m_, { id: "winningTip", place: "bottom" }),
-                react.createElement("span", { "data-tooltip-id": "winningTip", "data-tooltip-content": "Current winner of trick" },
-                    "(",
-                    react.createElement("code", null, "!"),
-                    ")"))) : better ? (react.createElement(react.Fragment, null,
-                " ",
-                react.createElement(react_tooltip_min/* Tooltip */.m_, { id: "betterTip", place: "bottom" }),
-                react.createElement("span", { "data-tooltip-id": "betterTip", "data-tooltip-content": "First player who can prevent the attempted throw" },
-                    "(",
-                    react.createElement("code", null, "-"),
-                    ")"))) : (react.createElement(react.Fragment, null));
-            var className = classnames_default()(winning
-                ? "winning"
-                : props.trick.player_queue[0] === id
-                    ? "notify"
-                    : "", {
-                landlord: id === props.landlord || ((_a = props.landlords_team) === null || _a === void 0 ? void 0 : _a.includes(id)),
-            });
-            return (react.createElement(src_LabeledPlay, { key: id, id: id, label: react.createElement(react.Fragment, null,
-                    namesById[id] +
-                        (id === props.landlord ? " " + props.landlord_suffix : ""),
-                    suffix), className: className, groupedCards: cardsFromMappingByID[id], cards: cards, trump: props.trick.trump, next: props.next, moreCards: (_b = playedByID[id]) === null || _b === void 0 ? void 0 : _b.bad_throw_cards }));
-        })));
-};
-/* harmony default export */ const Trick = (TrickE);
 
 ;// ./src/ProgressBar.tsx
 
@@ -8664,6 +6331,36 @@ var ProgressBar = function (props) {
         !props.hideLandlordPoints && (react.createElement(CheckpointCircle, { text: totalPoints - landlordPoints, color: "#fff", borderColor: landlordColor, position: landlordPosition, marginTop: "-40px" }))));
 };
 /* harmony default export */ const src_ProgressBar = (ProgressBar);
+
+;// ./src/LabeledPlay.tsx
+
+
+
+var LabeledPlay = function (props) {
+    var className = classnames_default()("label", {
+        next: props.next !== undefined &&
+            props.next !== null &&
+            props.id === props.next,
+    });
+    var cards = (props.cards || []).map(function (card, idx) { return (react.createElement(src_Card, { card: card, key: idx, trump: props.trump, collapseRight: idx !== (props.cards || []).length - 1 })); });
+    var groupedCards = props.groupedCards !== undefined
+        ? props.groupedCards.map(function (c, gidx) { return (react.createElement("div", { className: "card-group", key: gidx }, c.map(function (card, idx) { return (react.createElement(src_Card, { trump: props.trump, card: card, key: "".concat(gidx, "-").concat(idx), collapseRight: idx !== c.length - 1 })); }))); })
+        : cards;
+    return (react.createElement("div", { className: classnames_default()("labeled-play", props.className, {
+            clickable: props.onClick !== undefined,
+        }), onClick: props.onClick !== undefined
+            ? function (evt) {
+                evt.preventDefault();
+                if (props.onClick) {
+                    props.onClick();
+                }
+            }
+            : undefined },
+        react.createElement("div", { className: "play" }, groupedCards),
+        props.moreCards !== undefined && props.moreCards.length > 0 ? (react.createElement("div", { className: "play more" }, props.moreCards.map(function (card, idx) { return (react.createElement(src_Card, { trump: props.trump, card: card, key: idx, smaller: true, collapseRight: props.moreCards && idx !== props.moreCards.length - 1 })); }))) : null,
+        react.createElement("div", { className: className }, props.label)));
+};
+/* harmony default export */ const src_LabeledPlay = (LabeledPlay);
 
 ;// ./src/Points.tsx
 var Points_awaiter = (undefined && undefined.__awaiter) || function (thisArg, _arguments, P, generator) {
@@ -8919,8 +6616,2752 @@ var ProgressBarDisplay = function (props) {
 };
 /* harmony default export */ const src_Points = (Points);
 
+;// ./src/ResetButton.tsx
+
+
+/// The name of the player (or observer) who requested a reset, if any.
+var findRequester = function (state) {
+    var _a, _b, _c;
+    var players = [];
+    var observers = [];
+    var requested;
+    if ("Draw" in state) {
+        players = state.Draw.propagated.players;
+        observers = state.Draw.propagated.observers;
+        requested = state.Draw.player_requested_reset;
+    }
+    else if ("Exchange" in state) {
+        players = state.Exchange.propagated.players;
+        observers = state.Exchange.propagated.observers;
+        requested = state.Exchange.player_requested_reset;
+    }
+    else if ("Play" in state) {
+        players = state.Play.propagated.players;
+        observers = state.Play.propagated.observers;
+        requested = state.Play.player_requested_reset;
+    }
+    else if ("Ddz" in state) {
+        players = state.Ddz.propagated.players;
+        observers = state.Ddz.propagated.observers;
+        requested = state.Ddz.player_requested_reset;
+    }
+    if (requested === null || requested === undefined) {
+        return undefined;
+    }
+    // The requester may have become an observer since asking (or, in older
+    // rooms, may have asked as one), so look in both lists.
+    return ((_b = (_a = players.find(function (p) { return p.id === requested; })) === null || _a === void 0 ? void 0 : _a.name) !== null && _b !== void 0 ? _b : (_c = observers.find(function (p) { return p.id === requested; })) === null || _c === void 0 ? void 0 : _c.name);
+};
+var ResetButton = function (props) {
+    var _a;
+    var send = react.useContext(WebsocketProvider_WebsocketContext).send;
+    var requester = findRequester(props.state);
+    var ownNames = (_a = props.names) !== null && _a !== void 0 ? _a : [props.name];
+    if (requester == null) {
+        return (react.createElement("div", { className: "reset-block" },
+            react.createElement("a", { href: window.location.href, onClick: function (evt) {
+                    evt.preventDefault();
+                    send({ Action: "ResetGame" });
+                }, title: "Request to return to the game settings screen and re-deal all cards" }, "Reset game")));
+    }
+    else if (ownNames.includes(requester)) {
+        return (react.createElement("div", { className: "reset-block" },
+            react.createElement("p", null, "Waiting for confirmation..."),
+            react.createElement("a", { href: window.location.href, onClick: function (evt) {
+                    evt.preventDefault();
+                    send({ Action: "CancelResetGame" });
+                }, title: "Continue playing the game" }, "Cancel")));
+    }
+    else {
+        return (react.createElement("div", { className: "reset-block" },
+            react.createElement("p", null,
+                requester,
+                " wants to reset the game"),
+            react.createElement("a", { href: window.location.href, onClick: function (evt) {
+                    evt.preventDefault();
+                    send({ Action: "ResetGame" });
+                }, title: "Return to the game settings screen and re-deal all cards", style: {
+                    marginRight: "8px",
+                } }, "Accept"),
+            react.createElement("a", { href: window.location.href, onClick: function (evt) {
+                    evt.preventDefault();
+                    send({ Action: "CancelResetGame" });
+                }, title: "Continue playing the game" }, "Cancel")));
+    }
+};
+/* harmony default export */ const src_ResetButton = (ResetButton);
+
+;// ./src/PhoneFrame.tsx
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/// The open tab outlives the phase components, so it is kept in `Game`.
+var PhoneTabContext = react.createContext({ tab: "main", setTab: function () { }, unread: 0 });
+/// Also counts the chat messages from other people that arrived while the
+/// chat was closed (not game lines, nor the history sent on joining).
+var PhoneTabProvider = function (props) {
+    var state = react.useContext(AppStateContext).state;
+    var _a = react.useState("main"), tab = _a[0], setTab = _a[1];
+    var _b = react.useState(0), unread = _b[0], setUnread = _b[1];
+    var messages = state.messages, name = state.name;
+    var previous = react.useRef(messages);
+    react.useEffect(function () {
+        var last = previous.current[previous.current.length - 1];
+        previous.current = messages;
+        if (tab === "chat") {
+            setUnread(0);
+            return;
+        }
+        if (last === undefined) {
+            return;
+        }
+        var seen = messages.lastIndexOf(last);
+        if (seen < 0) {
+            // A reconnect replaces the lines with equal ones.
+            var key = JSON.stringify(last);
+            seen = messages.map(function (m) { return JSON.stringify(m); }).lastIndexOf(key);
+        }
+        if (seen < 0) {
+            return;
+        }
+        var fresh = messages
+            .slice(seen + 1)
+            .filter(function (m) { return m.from_game !== true && m.from !== name; }).length;
+        if (fresh > 0) {
+            setUnread(function (n) { return n + fresh; });
+        }
+    }, [messages, tab, name]);
+    return (react.createElement(PhoneTabContext.Provider, { value: { tab: tab, setTab: setTab, unread: unread } }, props.children));
+};
+var TrumpLabel = function (props) {
+    var trump = props.trump;
+    if ("Standard" in trump) {
+        var _a = trump.Standard, suit_1 = _a.suit, rank_1 = _a.number;
+        var card = preloadedCards/* default */.A.find(function (c) { return c.typ === suit_1 && c.number === rank_1; });
+        return (react.createElement("span", null,
+            "Trump: ",
+            card === undefined ? rank_1 : react.createElement(src_InlineCard, { card: card.value })));
+    }
+    var rank = trump.NoTrump.number;
+    return (react.createElement("span", null,
+        "No trump",
+        rank === undefined || rank === null ? "" : ", rank ".concat(rank)));
+};
+/// Trump, and the attacking team's points once the round is being played.
+var Status = function (props) {
+    var gameState = props.gameState;
+    if ("Exchange" in gameState) {
+        return react.createElement(TrumpLabel, { trump: gameState.Exchange.trump });
+    }
+    if ("Play" in gameState) {
+        var p = gameState.Play;
+        var nonLandlordPointsWithPenalties = calculatePoints(p.propagated.players, p.landlords_team, p.points, p.penalties).nonLandlordPointsWithPenalties;
+        return (react.createElement(react.Fragment, null,
+            react.createElement(TrumpLabel, { trump: p.trump }),
+            react.createElement("span", null,
+                nonLandlordPointsWithPenalties,
+                "\u5206")));
+    }
+    return null;
+};
+/// The in-room screen of the phone layout: status and tabs at the top, the
+/// open tab scrolling in the middle, buttons and the hand fixed below. Each
+/// phase renders its own.
+var PhoneFrame = function (props) {
+    var _a, _b, _c, _d;
+    var state = react.useContext(AppStateContext).state;
+    var _e = react.useContext(PhoneTabContext), tab = _e.tab, setTab = _e.setTab, unread = _e.unread;
+    var showTable = useLiveTable().showTable;
+    var gameState = state.gameState;
+    var inRound = !("Initialize" in gameState);
+    var names = (_b = (_a = state.seats) === null || _a === void 0 ? void 0 : _a.names) !== null && _b !== void 0 ? _b : [state.name];
+    var resetRequested = findRequester(gameState) !== undefined;
+    var reset = inRound ? (react.createElement(src_ResetButton, { state: gameState, name: state.name, names: names })) : null;
+    var tabs = [["main", props.title]];
+    if (showTable) {
+        tabs.push(["log", "Log"]);
+    }
+    if (!state.settings.hideChatBox) {
+        tabs.push(["chat", unread > 0 ? "Chat (".concat(unread, ")") : "Chat"]);
+    }
+    // A tab can go away (a setting changed) while it is open.
+    var open = tabs.some(function (_a) {
+        var t = _a[0];
+        return t === tab;
+    }) ? tab : "main";
+    return (react.createElement("div", { className: "phone-frame" },
+        react.createElement("div", { className: "phone-top" },
+            react.createElement(Status, { gameState: gameState }),
+            react.createElement("a", { className: "phone-leave", href: window.location.pathname, onClick: function (evt) {
+                    evt.preventDefault();
+                    leaveRoom();
+                } }, "Leave room"),
+            react.createElement(src_SettingsButton, null)),
+        react.createElement(ClockBar, { gameState: gameState }),
+        react.createElement("div", { className: "phone-tabs" }, tabs.map(function (_a) {
+            var t = _a[0], label = _a[1];
+            return (react.createElement("button", { key: t, type: "button", className: classnames_default()({ open: t === open }), onClick: function () { return setTab(t); } }, label));
+        })),
+        resetRequested ? reset : null,
+        react.createElement("div", { className: "phone-middle", key: open }, open === "main" ? (react.createElement(react.Fragment, null,
+            props.children,
+            isSpectator(gameState, (_d = (_c = state.seats) === null || _c === void 0 ? void 0 : _c.playerIds) !== null && _d !== void 0 ? _d : []) ? (react.createElement(src_WatchHand, { gameState: gameState })) : null,
+            props.more,
+            inRound ? (react.createElement("div", { className: "phone-more" },
+                react.createElement(src_RatedBanner, null),
+                resetRequested ? null : reset,
+                react.createElement(src_BeepButton, null))) : null)) : open === "log" ? (react.createElement(src_LiveTrickTable, { className: "tt-phone" })) : (react.createElement(src_Chat, { messages: state.messages, phone: true }))),
+        props.actions !== undefined ? (react.createElement("div", { className: "phone-actions" }, props.actions)) : null,
+        props.hand));
+};
+/* harmony default export */ const src_PhoneFrame = (PhoneFrame);
+
+;// ./src/CopyLinkButton.tsx
+
+/// Copies the room's link (phone layout, where the address is a chore to
+/// select).
+var CopyLinkButton = function () {
+    var _a = react.useState(false), copied = _a[0], setCopied = _a[1];
+    react.useEffect(function () {
+        if (!copied) {
+            return;
+        }
+        var timer = setTimeout(function () { return setCopied(false); }, 2000);
+        return function () { return clearTimeout(timer); };
+    }, [copied]);
+    return (react.createElement("button", { type: "button", className: "normal", onClick: function () {
+            navigator.clipboard.writeText(window.location.href).then(function () { return setCopied(true); }, function (error) { return console.error("Could not copy the link:", error); });
+        } }, copied ? "Copied" : "Copy link"));
+};
+/* harmony default export */ const src_CopyLinkButton = (CopyLinkButton);
+
+;// ./src/Initialize.tsx
+var Initialize_assign = (undefined && undefined.__assign) || function () {
+    Initialize_assign = Object.assign || function(t) {
+        for (var s, i = 1, n = arguments.length; i < n; i++) {
+            s = arguments[i];
+            for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p))
+                t[p] = s[p];
+        }
+        return t;
+    };
+    return Initialize_assign.apply(this, arguments);
+};
+var Initialize_awaiter = (undefined && undefined.__awaiter) || function (thisArg, _arguments, P, generator) {
+    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
+    return new (P || (P = Promise))(function (resolve, reject) {
+        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
+        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
+        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
+        step((generator = generator.apply(thisArg, _arguments || [])).next());
+    });
+};
+var Initialize_generator = (undefined && undefined.__generator) || function (thisArg, body) {
+    var _ = { label: 0, sent: function() { if (t[0] & 1) throw t[1]; return t[1]; }, trys: [], ops: [] }, f, y, t, g = Object.create((typeof Iterator === "function" ? Iterator : Object).prototype);
+    return g.next = verb(0), g["throw"] = verb(1), g["return"] = verb(2), typeof Symbol === "function" && (g[Symbol.iterator] = function() { return this; }), g;
+    function verb(n) { return function (v) { return step([n, v]); }; }
+    function step(op) {
+        if (f) throw new TypeError("Generator is already executing.");
+        while (g && (g = 0, op[0] && (_ = 0)), _) try {
+            if (f = 1, y && (t = op[0] & 2 ? y["return"] : op[0] ? y["throw"] || ((t = y["return"]) && t.call(y), 0) : y.next) && !(t = t.call(y, op[1])).done) return t;
+            if (y = 0, t) op = [op[0] & 2, t.value];
+            switch (op[0]) {
+                case 0: case 1: t = op; break;
+                case 4: _.label++; return { value: op[1], done: false };
+                case 5: _.label++; y = op[1]; op = [0]; continue;
+                case 7: op = _.ops.pop(); _.trys.pop(); continue;
+                default:
+                    if (!(t = _.trys, t = t.length > 0 && t[t.length - 1]) && (op[0] === 6 || op[0] === 2)) { _ = 0; continue; }
+                    if (op[0] === 3 && (!t || (op[1] > t[0] && op[1] < t[3]))) { _.label = op[1]; break; }
+                    if (op[0] === 6 && _.label < t[1]) { _.label = t[1]; t = op; break; }
+                    if (t && _.label < t[2]) { _.label = t[2]; _.ops.push(op); break; }
+                    if (t[2]) _.ops.pop();
+                    _.trys.pop(); continue;
+            }
+            op = body.call(thisArg, _);
+        } catch (e) { op = [6, e]; y = 0; } finally { f = t = 0; }
+        if (op[0] & 5) throw op[1]; return { value: op[0] ? op[1] : void 0, done: true };
+    }
+};
+var Initialize_spreadArray = (undefined && undefined.__spreadArray) || function (to, from, pack) {
+    if (pack || arguments.length === 2) for (var i = 0, l = from.length, ar; i < l; i++) {
+        if (ar || !(i in from)) {
+            if (!ar) ar = Array.prototype.slice.call(from, 0, i);
+            ar[i] = from[i];
+        }
+    }
+    return to.concat(ar || Array.prototype.slice.call(from));
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+var Initialize_Picker = react.lazy(function () { return Initialize_awaiter(void 0, void 0, void 0, function () { return Initialize_generator(this, function (_a) {
+    switch (_a.label) {
+        case 0: return [4 /*yield*/, Promise.resolve(/* import() */).then(__webpack_require__.bind(__webpack_require__, 4063))];
+        case 1: return [2 /*return*/, _a.sent()];
+    }
+}); }); });
+/// The ranks a match can be played to. The server rejects anything below 3.
+// prettier-ignore
+var firstToRankOptions = [
+    '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A', 'NT'
+];
+var Initialize_contentStyle = {
+    position: "absolute",
+    top: "50%",
+    left: "50%",
+    width: "80%",
+    transform: "translate(-50%, -50%)",
+};
+var DifficultySettings = function (props) {
+    var _a = react.useState(false), modalOpen = _a[0], setModalOpen = _a[1];
+    var s = (react.createElement(react.Fragment, null,
+        react.createElement("div", null,
+            react.createElement("label", null,
+                "Friend selection restriction:",
+                " ",
+                react.createElement("select", { value: props.state.propagated.friend_selection_policy, onChange: props.setFriendSelectionPolicy },
+                    react.createElement("option", { value: "Unrestricted" }, "Non-trump cards"),
+                    react.createElement("option", { value: "TrumpsIncluded" }, "All cards, including trumps"),
+                    react.createElement("option", { value: "HighestCardNotAllowed" }, "Non-trump cards, except the highest"),
+                    react.createElement("option", { value: "PointCardNotAllowed" }, "Non-trump, non-point cards (except K when playing A)")))),
+        react.createElement("div", null,
+            react.createElement("label", null,
+                "Multiple joining policy:",
+                " ",
+                react.createElement("select", { value: props.state.propagated.multiple_join_policy, onChange: props.setMultipleJoinPolicy },
+                    react.createElement("option", { value: "Unrestricted" }, "Players can join the defending team multiple times."),
+                    react.createElement("option", { value: "NoDoubleJoin" }, "Each player can only join the defending team once.")))),
+        react.createElement("div", null,
+            react.createElement("label", null,
+                "Rank advancement policy:",
+                " ",
+                react.createElement("select", { value: props.state.propagated.advancement_policy, onChange: props.setAdvancementPolicy },
+                    react.createElement("option", { value: "Unrestricted" }, "A must be defended"),
+                    react.createElement("option", { value: "FullyUnrestricted" }, "Unrestricted"),
+                    react.createElement("option", { value: "DefendPoints" }, "Points (5, 10, K) and A must be defended")))),
+        react.createElement("div", null,
+            react.createElement("label", null,
+                "Point visibility:",
+                " ",
+                react.createElement("select", { value: props.state.propagated.hide_landlord_points ? "hide" : "show", onChange: props.setHideLandlordsPoints },
+                    react.createElement("option", { value: "show" }, "Show all players' points"),
+                    react.createElement("option", { value: "hide" }, "Hide defending team's points")))),
+        react.createElement("div", null,
+            react.createElement("label", null,
+                "Penalty for points left in the bottom:",
+                " ",
+                react.createElement("select", { value: props.state.propagated.kitty_penalty, onChange: props.setKittyPenalty },
+                    react.createElement("option", { value: "Times" }, "Twice the size of the last trick"),
+                    react.createElement("option", { value: "Power" }, "Two to the power of the size of the last trick")))),
+        react.createElement("div", null,
+            react.createElement("label", null,
+                "Penalty for incorrect throws:",
+                " ",
+                react.createElement("select", { value: props.state.propagated.throw_penalty, onChange: props.setThrowPenalty },
+                    react.createElement("option", { value: "None" }, "No penalty"),
+                    react.createElement("option", { value: "TenPointsPerAttempt" }, "Ten points per bad throw")))),
+        react.createElement("div", null,
+            react.createElement("label", null,
+                "Play takeback:",
+                " ",
+                react.createElement("select", { value: props.state.propagated.play_takeback_policy, onChange: props.setPlayTakebackPolicy },
+                    react.createElement("option", { value: "AllowPlayTakeback" }, "Allow taking back plays"),
+                    react.createElement("option", { value: "NoPlayTakeback" }, "Disallow taking back plays")))),
+        react.createElement("div", null,
+            react.createElement("label", null,
+                "Bid takeback:",
+                " ",
+                react.createElement("select", { value: props.state.propagated.bid_takeback_policy, onChange: props.setBidTakebackPolicy },
+                    react.createElement("option", { value: "AllowBidTakeback" }, "Allow bid takeback"),
+                    react.createElement("option", { value: "NoBidTakeback" }, "No bid takeback"))))));
+    return (react.createElement("div", null,
+        react.createElement("label", null,
+            "Difficulty settings:",
+            " ",
+            react.createElement("button", { className: "normal", onClick: function (evt) {
+                    evt.preventDefault();
+                    setModalOpen(true);
+                } }, "Open"),
+            react.createElement((lib_default()), { isOpen: modalOpen, onRequestClose: function () { return setModalOpen(false); }, shouldCloseOnOverlayClick: true, shouldCloseOnEsc: true, style: { content: Initialize_contentStyle } }, s))));
+};
+var DeckSettings = function (props) {
+    var _a = react.useState(false), modalOpen = _a[0], setModalOpen = _a[1];
+    var isNotDefault = function (d) {
+        return !(d.min === "2" && !d.exclude_big_joker && !d.exclude_small_joker);
+    };
+    var onChange = function (decks) {
+        // exclude the decks that are the same as default
+        var filtered = decks.filter(function (d) { return isNotDefault(d); });
+        props.setSpecialDecks(filtered);
+    };
+    var setDeckAtIndex = function (deck, index) {
+        var newDecks = Initialize_spreadArray([], props.decks, true);
+        newDecks[index] = deck;
+        onChange(newDecks);
+    };
+    var numbers = [
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "J",
+        "Q",
+        "K",
+        "A",
+    ];
+    var s = (react.createElement(react.Fragment, null, props.decks.map(function (d, i) { return (react.createElement("div", { key: i, style: {
+            display: "inline-block",
+            border: "1px solid #000",
+            padding: "5px",
+            margin: "5px",
+        } },
+        "Deck ",
+        i + 1,
+        isNotDefault(d) ? " (modified)" : " (standard)",
+        react.createElement("form", null,
+            react.createElement("label", { style: { display: "block" } },
+                "Include HJ (\u5927\u738B)",
+                " ",
+                react.createElement("input", { type: "checkbox", checked: !d.exclude_big_joker, onChange: function (evt) {
+                        return setDeckAtIndex(Initialize_assign(Initialize_assign({}, d), { exclude_big_joker: !evt.target.checked }), i);
+                    } })),
+            react.createElement("label", { style: { display: "block" } },
+                "Include LJ (\u5C0F\u738B)",
+                " ",
+                react.createElement("input", { type: "checkbox", checked: !d.exclude_small_joker, onChange: function (evt) {
+                        return setDeckAtIndex(Initialize_assign(Initialize_assign({}, d), { exclude_small_joker: !evt.target.checked }), i);
+                    } })),
+            react.createElement("label", null,
+                "Minimum card:",
+                " ",
+                react.createElement("select", { value: d.min, onChange: function (evt) {
+                        return setDeckAtIndex(Initialize_assign(Initialize_assign({}, d), { min: evt.target.value }), i);
+                    } }, numbers.map(function (n) { return (react.createElement("option", { key: n, value: n }, n)); })))))); })));
+    return (react.createElement("div", null,
+        react.createElement("label", null,
+            "More deck customization:",
+            " ",
+            react.createElement("button", { className: "normal", onClick: function (evt) {
+                    evt.preventDefault();
+                    setModalOpen(true);
+                } }, "Open"),
+            react.createElement((lib_default()), { isOpen: modalOpen, onRequestClose: function () { return setModalOpen(false); }, shouldCloseOnOverlayClick: true, shouldCloseOnEsc: true, style: { content: Initialize_contentStyle } }, s))));
+};
+var TractorRequirementsE = function (props) {
+    return (react.createElement("div", null,
+        react.createElement("label", null, "Tractor requirements: "),
+        react.createElement("input", { type: "number", style: { width: "3em" }, onChange: function (v) {
+                return props.onChange(Initialize_assign(Initialize_assign({}, props.tractorRequirements), { min_count: v.target.valueAsNumber }));
+            }, value: props.tractorRequirements.min_count, min: "2", max: props.numDecks }),
+        react.createElement("label", null, " cards wide by "),
+        react.createElement("input", { type: "number", style: { width: "3em" }, onChange: function (v) {
+                return props.onChange(Initialize_assign(Initialize_assign({}, props.tractorRequirements), { min_length: v.target.valueAsNumber }));
+            }, value: props.tractorRequirements.min_length, min: "2", max: "12" }),
+        react.createElement("label", null, " tuples long")));
+};
+var ScoringSettings = function (props) {
+    var _a = react.useState(false), modalOpen = _a[0], setModalOpen = _a[1];
+    return (react.createElement("div", null,
+        react.createElement("label", null,
+            "Scoring settings:",
+            " ",
+            react.createElement("button", { className: "normal", onClick: function (evt) {
+                    evt.preventDefault();
+                    setModalOpen(true);
+                } }, "Open"),
+            react.createElement((lib_default()), { isOpen: modalOpen, onRequestClose: function () { return setModalOpen(false); }, shouldCloseOnOverlayClick: true, shouldCloseOnEsc: true, style: { content: Initialize_contentStyle } },
+                react.createElement(GameScoringSettings, { params: props.state.propagated.game_scoring_parameters, decks: props.decks })))));
+};
+var UncommonSettings = function (props) {
+    var _a, _b, _c;
+    var _d = react.useState(false), modalOpen = _d[0], setModalOpen = _d[1];
+    var s = (react.createElement(react.Fragment, null,
+        react.createElement("div", null,
+            react.createElement("label", null,
+                "Game shadowing policy:",
+                " ",
+                react.createElement("select", { value: props.state.propagated.game_shadowing_policy, onChange: props.setGameShadowingPolicy },
+                    react.createElement("option", { value: "AllowMultipleSessions" }, "Allow spectators to watch a player's hand"),
+                    react.createElement("option", { value: "SingleSessionOnly" }, "Do not allow spectators to watch hands")))),
+        react.createElement("div", null,
+            react.createElement("label", null,
+                "Landlord selection from bid:",
+                " ",
+                react.createElement("select", { value: props.state.propagated.first_landlord_selection_policy, onChange: props.setFirstLandlordSelectionPolicy },
+                    react.createElement("option", { value: "ByWinningBid" }, "Winning bid decides both landlord and trump"),
+                    react.createElement("option", { value: "ByFirstBid" }, "First bid decides landlord, winning bid decides trump")))),
+        react.createElement("div", null,
+            react.createElement("label", null,
+                "Trump policy for cards revealed from the bottom:",
+                " ",
+                react.createElement("select", { value: props.state.propagated.kitty_bid_policy, onChange: props.setKittyBidPolicy },
+                    react.createElement("option", { value: "FirstCard" }, "First card revealed"),
+                    react.createElement("option", { value: "FirstCardOfLevelOrHighest" }, "First card revealed of the appropriate rank")))),
+        react.createElement("div", null,
+            react.createElement("label", null,
+                "Bid policy:",
+                " ",
+                react.createElement("select", { value: props.state.propagated.bid_policy, onChange: props.setBidPolicy },
+                    react.createElement("option", { value: "JokerOrHigherSuit" }, "Joker or higher suit bids to outbid non-joker bids with the same number of cards"),
+                    react.createElement("option", { value: "JokerOrGreaterLength" }, "Joker bids to outbid non-joker bids with the same number of cards"),
+                    react.createElement("option", { value: "GreaterLength" }, "All bids must have more cards than the previous bids")))),
+        react.createElement("div", null,
+            react.createElement("label", null,
+                "Bid reinforcement policy:",
+                " ",
+                react.createElement("select", { value: props.state.propagated.bid_reinforcement_policy, onChange: props.setBidReinforcementPolicy },
+                    react.createElement("option", { value: "ReinforceWhileWinning" }, "The current winning bid can be reinforced"),
+                    react.createElement("option", { value: "ReinforceWhileEquivalent" }, "A bid can be reinforced after it is overturned"),
+                    react.createElement("option", { value: "OverturnOrReinforceWhileWinning" }, "The current winning bid can be overturned by the same bidder")))),
+        react.createElement("div", null,
+            react.createElement("label", null,
+                "Joker bid policy:",
+                " ",
+                react.createElement("select", { value: props.state.propagated.joker_bid_policy, onChange: props.setJokerBidPolicy },
+                    react.createElement("option", { value: "BothTwoOrMore" }, "At least two jokers (or number of decks) to bid no trump"),
+                    react.createElement("option", { value: "BothNumDecks" }, "All the low or high jokers to bid no trump"),
+                    react.createElement("option", { value: "LJNumDecksHJNumDecksLessOne" }, "All the low jokers or all but one high joker to bid no trump"),
+                    react.createElement("option", { value: "Disabled" }, "No trump / joker bids disabled")))),
+        react.createElement(TractorRequirementsE, { tractorRequirements: props.state.propagated.tractor_requirements, numDecks: props.numDecksEffective, onChange: function (req) { return props.setTractorRequirements(req); } }),
+        props.numDecksEffective >= 4 && (react.createElement("div", null,
+            react.createElement("label", null,
+                "Bomb cards (4+ identical cards beat any play of the same size):",
+                " ",
+                react.createElement("select", { value: (_a = props.state.propagated.bomb_policy) !== null && _a !== void 0 ? _a : "NoBombs", onChange: props.setBombPolicy },
+                    react.createElement("option", { value: "NoBombs" }, "Disabled"),
+                    react.createElement("option", { value: "AllowBombs" }, "Enabled (any suit, no suit-following required)"),
+                    react.createElement("option", { value: "AllowBombsSuitFollowing" }, "Enabled (must follow suit)"))))),
+        react.createElement("div", null,
+            react.createElement("label", null,
+                "Rainbow tricks (same rank across \u22654 suits):",
+                " ",
+                react.createElement("select", { value: ((_b = props.state.propagated.compound_formats) === null || _b === void 0 ? void 0 : _b.rainbows) != null
+                        ? "enabled"
+                        : "disabled", onChange: function (evt) {
+                        var _a, _b, _c;
+                        if (evt.target.value === "enabled") {
+                            props.setCompoundFormats({
+                                rainbows: (_b = (_a = props.state.propagated.compound_formats) === null || _a === void 0 ? void 0 : _a.rainbows) !== null && _b !== void 0 ? _b : ((_c = props.state.propagated.num_decks) !== null && _c !== void 0 ? _c : 2) * 2 + 1,
+                            });
+                        }
+                        else {
+                            props.setCompoundFormats({ rainbows: null });
+                        }
+                    } },
+                    react.createElement("option", { value: "disabled" }, "Disabled"),
+                    react.createElement("option", { value: "enabled" }, "Enabled"))),
+            ((_c = props.state.propagated.compound_formats) === null || _c === void 0 ? void 0 : _c.rainbows) != null && (react.createElement("label", null,
+                " ",
+                "Minimum cards:",
+                " ",
+                react.createElement("input", { type: "number", min: 4, value: props.state.propagated.compound_formats.rainbows, onChange: function (evt) {
+                        var n = parseInt(evt.target.value, 10);
+                        if (!isNaN(n) && n >= 4) {
+                            props.setCompoundFormats({ rainbows: n });
+                        }
+                    } })))),
+        react.createElement("div", null,
+            react.createElement("label", null,
+                "Should reveal kitty at end of game:",
+                " ",
+                react.createElement("select", { value: props.state.propagated.should_reveal_kitty_at_end_of_game
+                        ? "show"
+                        : "hide", onChange: props.setShouldRevealKittyAtEndOfGame },
+                    react.createElement("option", { value: "hide" }, "Do not reveal contents of the kitty at the end of the game in chat"),
+                    react.createElement("option", { value: "show" }, "Reveal contents of the kitty at the end of the game in chat")))),
+        react.createElement("div", null,
+            react.createElement("label", null,
+                "Show player which defeats throw:",
+                " ",
+                react.createElement("select", { value: props.state.propagated.hide_throw_halting_player ? "hide" : "show", onChange: props.setHideThrowHaltingPlayer },
+                    react.createElement("option", { value: "hide" }, "Hide the player who defeats a potential throw"),
+                    react.createElement("option", { value: "show" }, "Show the player who defeats a potential throw")))),
+        react.createElement("div", null,
+            react.createElement("label", null,
+                "Jacks variation:",
+                " ",
+                react.createElement("select", { value: props.state.propagated.jack_variation, onChange: props.setJackVariation },
+                    react.createElement("option", { value: "SingleJack" }, "Winning the last trick with a single J will set the leader's team to rank 2"),
+                    react.createElement("option", { value: "Disabled" }, "Disable the J variation"))))));
+    return (react.createElement("div", null,
+        react.createElement("label", null,
+            "More game settings:",
+            " ",
+            react.createElement("button", { className: "normal", onClick: function (evt) {
+                    evt.preventDefault();
+                    setModalOpen(true);
+                } }, "Open"),
+            react.createElement((lib_default()), { isOpen: modalOpen, onRequestClose: function () { return setModalOpen(false); }, shouldCloseOnOverlayClick: true, shouldCloseOnEsc: true, style: { content: Initialize_contentStyle } }, s))));
+};
+var Initialize = function (props) {
+    var _a;
+    var phone = usePhone();
+    var _b = react.useState(false), showMore = _b[0], setShowMore = _b[1];
+    var send = react.useContext(WebsocketProvider_WebsocketContext).send;
+    var _c = react.useState(false), showPicker = _c[0], setShowPicker = _c[1];
+    var setGameMode = function (evt) {
+        evt.preventDefault();
+        if (evt.target.value === "Tractor") {
+            send({ Action: { SetGameMode: "Tractor" } });
+        }
+        else {
+            send({
+                Action: {
+                    SetGameMode: {
+                        FindingFriends: {
+                            num_friends: null,
+                        },
+                    },
+                },
+            });
+        }
+    };
+    var setNumFriends = function (evt) {
+        evt.preventDefault();
+        if (evt.target.value === "") {
+            send({
+                Action: {
+                    SetGameMode: {
+                        FindingFriends: {
+                            num_friends: null,
+                        },
+                    },
+                },
+            });
+        }
+        else {
+            var num = parseInt(evt.target.value, 10);
+            send({
+                Action: {
+                    SetGameMode: {
+                        FindingFriends: {
+                            num_friends: num,
+                        },
+                    },
+                },
+            });
+        }
+    };
+    var onSelectString = function (action) {
+        return function (evt) {
+            var _a;
+            evt.preventDefault();
+            if (evt.target.value !== "") {
+                send({ Action: (_a = {}, _a[action] = evt.target.value, _a) });
+            }
+        };
+    };
+    var onSelectStringDefault = function (action, defaultValue) {
+        return function (evt) {
+            var _a, _b;
+            evt.preventDefault();
+            if (evt.target.value !== "") {
+                send({ Action: (_a = {}, _a[action] = evt.target.value, _a) });
+            }
+            else {
+                send({ Action: (_b = {}, _b[action] = defaultValue, _b) });
+            }
+        };
+    };
+    var setFriendSelectionPolicy = onSelectString("SetFriendSelectionPolicy");
+    var setMultipleJoinPolicy = onSelectString("SetMultipleJoinPolicy");
+    var setFirstLandlordSelectionPolicy = onSelectString("SetFirstLandlordSelectionPolicy");
+    var setBidPolicy = onSelectString("SetBidPolicy");
+    var setBidReinforcementPolicy = onSelectString("SetBidReinforcementPolicy");
+    var setJokerBidPolicy = onSelectString("SetJokerBidPolicy");
+    var setKittyTheftPolicy = onSelectString("SetKittyTheftPolicy");
+    var setKittyBidPolicy = onSelectString("SetKittyBidPolicy");
+    var setTrickDrawPolicy = onSelectString("SetTrickDrawPolicy");
+    var setThrowEvaluationPolicy = onSelectString("SetThrowEvaluationPolicy");
+    var setPlayTakebackPolicy = onSelectString("SetPlayTakebackPolicy");
+    var setGameShadowingPolicy = onSelectString("SetGameShadowingPolicy");
+    var setBidTakebackPolicy = onSelectString("SetBidTakebackPolicy");
+    var setGameVisibility = onSelectString("SetGameVisibility");
+    var setShouldRevealKittyAtEndOfGame = function (evt) {
+        evt.preventDefault();
+        if (evt.target.value !== "") {
+            send({
+                Action: {
+                    SetShouldRevealKittyAtEndOfGame: evt.target.value === "show",
+                },
+            });
+        }
+    };
+    var setHideThrowHaltingPlayer = function (evt) {
+        evt.preventDefault();
+        if (evt.target.value !== "") {
+            send({
+                Action: {
+                    SetHideThrowHaltingPlayer: evt.target.value === "hide",
+                },
+            });
+        }
+    };
+    var setJackVariation = function (evt) {
+        evt.preventDefault();
+        if (evt.target.value !== "") {
+            send({
+                Action: {
+                    SetJackVariation: evt.target.value,
+                },
+            });
+        }
+    };
+    var setBombPolicy = onSelectString("SetBombPolicy");
+    var setKittyPenalty = onSelectStringDefault("SetKittyPenalty", null);
+    var setAdvancementPolicy = onSelectStringDefault("SetAdvancementPolicy", "Unrestricted");
+    var setThrowPenalty = onSelectStringDefault("SetThrowPenalty", null);
+    var setHideLandlordsPoints = function (evt) {
+        evt.preventDefault();
+        send({ Action: { SetHideLandlordsPoints: evt.target.value === "hide" } });
+    };
+    var setRated = function (evt) {
+        evt.preventDefault();
+        send({ Action: { SetRated: evt.target.value === "yes" } });
+    };
+    var setFirstToRank = function (evt) {
+        evt.preventDefault();
+        if (evt.target.value !== "") {
+            send({ Action: { SetFirstToRank: evt.target.value } });
+        }
+    };
+    // 1v1 rooms: two users, each controlling both seats of one team. Tractor
+    // only, no reordering / observer juggling. The type can be switched from
+    // the lobby between matches (`SetPlayerMode`, a server-level message).
+    var oneVsOne = props.state.propagated.player_mode === "OneVsOne";
+    var setPlayerMode = function (evt) {
+        evt.preventDefault();
+        send({ SetPlayerMode: evt.target.value });
+    };
+    // `rated` defaults to true on the server (serde default).
+    var rated = isRated(props.state.propagated);
+    var firstToRank = firstToRankOf(props.state.propagated);
+    var roundsFinished = roundsFinishedOf(props.state.propagated);
+    // A match is in progress once one of its rounds has finished. Everything
+    // that defines the match is frozen until it ends (the server rejects it).
+    var matchInProgress = roundsFinished > 0;
+    var startVotes = (_a = props.state.propagated.start_votes) !== null && _a !== void 0 ? _a : [];
+    var startGame = function (evt) {
+        evt.preventDefault();
+        // Clicking "ready" again takes the click back (the first round of a
+        // match waits for everyone; later rounds start at once).
+        send({
+            Action: alreadyVotedToStart && !matchInProgress ? "UnreadyGame" : "StartGame",
+        });
+    };
+    var setEmoji = function (emoji) {
+        send({
+            Action: {
+                SetLandlordEmoji: emoji,
+            },
+        });
+    };
+    var modeAsString = props.state.propagated.game_mode === "Tractor"
+        ? "Tractor"
+        : "FindingFriends";
+    var numFriends = props.state.propagated.game_mode === "Tractor" ||
+        props.state.propagated.game_mode.FindingFriends.num_friends === null
+        ? ""
+        : props.state.propagated.game_mode.FindingFriends.num_friends;
+    var decksEffective = props.state.propagated.num_decks !== undefined &&
+        props.state.propagated.num_decks !== null &&
+        props.state.propagated.num_decks > 0
+        ? props.state.propagated.num_decks
+        : Math.max(Math.ceil(props.state.propagated.players.length / 2), 1);
+    var decks = Initialize_spreadArray([], (props.state.propagated.special_decks || []), true);
+    while (decks.length < decksEffective) {
+        decks.push({
+            exclude_big_joker: false,
+            exclude_small_joker: false,
+            min: "2",
+        });
+    }
+    decks.length = decksEffective;
+    var currentPlayer = props.state.propagated.players.find(function (p) { return p.name === props.name; });
+    if (currentPlayer === undefined) {
+        currentPlayer = props.state.propagated.observers.find(function (p) { return p.name === props.name; });
+    }
+    if (currentPlayer === undefined) {
+        currentPlayer = {
+            id: -1,
+            name: props.name,
+            level: "",
+            metalevel: 0,
+        };
+    }
+    // Mirrors the server: a rated match starts with everyone at one rank.
+    var ranksDiffer = rated &&
+        !matchInProgress &&
+        new Set(props.state.propagated.players.map(function (p) { return "".concat(p.level, "/").concat(p.metalevel); })).size > 1;
+    // The first round of a match needs every player to click start; later
+    // rounds just need one click. Clicking again once you have voted is
+    // harmless, so the button stays enabled either way.
+    var alreadyVotedToStart = currentPlayer.id >= 0 && startVotes.includes(currentPlayer.id);
+    var startProgress = "".concat(startVotes.length, "/").concat(props.state.propagated.players.length);
+    var startLabel = matchInProgress
+        ? "Start next round"
+        : alreadyVotedToStart
+            ? "You're ready (".concat(startProgress, ") \u2014 click to cancel")
+            : "Start match (".concat(startProgress, " ready)");
+    var saveGameSettings = function (evt) {
+        evt.preventDefault();
+        localStorage.setItem("gameSettingsInLocalStorage", JSON.stringify(props.state.propagated));
+    };
+    var setGameSettings = function (gameSettings) {
+        if (gameSettings !== null) {
+            var kittySizeSet = false;
+            var kittySize = null;
+            for (var _i = 0, _a = Object.entries(gameSettings); _i < _a.length; _i++) {
+                var _b = _a[_i], key = _b[0], value = _b[1];
+                switch (key) {
+                    case "game_mode":
+                        // 1v1 rooms are always Tractor; the server rejects anything else.
+                        if (!oneVsOne) {
+                            send({
+                                Action: {
+                                    SetGameMode: value,
+                                },
+                            });
+                        }
+                        break;
+                    case "rated":
+                        send({
+                            Action: {
+                                SetRated: value === undefined || value === null || value,
+                            },
+                        });
+                        break;
+                    case "first_to_rank":
+                        if (value !== undefined && value !== null && value !== "") {
+                            send({
+                                Action: {
+                                    SetFirstToRank: value,
+                                },
+                            });
+                        }
+                        break;
+                    case "player_mode":
+                        // Fixed when the room is created; there is no client action.
+                        break;
+                    case "num_decks":
+                        send({
+                            Action: {
+                                SetNumDecks: value,
+                            },
+                        });
+                        if (kittySizeSet) {
+                            // reset the size again, as setting deck num resets kitty_size to default
+                            send({
+                                Action: {
+                                    SetKittySize: kittySize,
+                                },
+                            });
+                        }
+                        break;
+                    case "special_decks":
+                        send({
+                            Action: {
+                                SetSpecialDecks: value,
+                            },
+                        });
+                        break;
+                    case "kitty_size":
+                        send({
+                            Action: {
+                                SetKittySize: value,
+                            },
+                        });
+                        kittySizeSet = true;
+                        kittySize = value;
+                        break;
+                    case "friend_selection_policy":
+                        send({
+                            Action: {
+                                SetFriendSelectionPolicy: value,
+                            },
+                        });
+                        break;
+                    case "multiple_join_policy":
+                        send({
+                            Action: {
+                                SetMultipleJoinPolicy: value,
+                            },
+                        });
+                        break;
+                    case "first_landlord_selection_policy":
+                        send({
+                            Action: {
+                                SetFirstLandlordSelectionPolicy: value,
+                            },
+                        });
+                        break;
+                    case "hide_landlord_points":
+                        send({
+                            Action: {
+                                SetHideLandlordsPoints: value,
+                            },
+                        });
+                        break;
+                    case "hide_played_cards":
+                        if (value === true) {
+                            send({ Action: { SetHidePlayedCards: value } });
+                        }
+                        break;
+                    case "autocounter":
+                        if (gameSettings.hide_played_cards !== true) {
+                            send({ Action: { SetAutocounter: value } });
+                        }
+                        break;
+                    case "advancement_policy":
+                        send({
+                            Action: {
+                                SetAdvancementPolicy: value,
+                            },
+                        });
+                        break;
+                    case "kitty_bid_policy":
+                        send({
+                            Action: {
+                                SetKittyBidPolicy: value,
+                            },
+                        });
+                        break;
+                    case "kitty_penalty":
+                        send({
+                            Action: {
+                                SetKittyPenalty: value,
+                            },
+                        });
+                        break;
+                    case "kitty_theft_policy":
+                        send({
+                            Action: {
+                                SetKittyTheftPolicy: value,
+                            },
+                        });
+                        break;
+                    case "throw_penalty":
+                        send({
+                            Action: {
+                                SetThrowPenalty: value,
+                            },
+                        });
+                        break;
+                    case "trick_draw_policy":
+                        send({
+                            Action: {
+                                SetTrickDrawPolicy: value,
+                            },
+                        });
+                        break;
+                    case "throw_evaluation_policy":
+                        send({
+                            Action: {
+                                SetThrowEvaluationPolicy: value,
+                            },
+                        });
+                        break;
+                    case "landlord_emoji":
+                        send({
+                            Action: {
+                                SetLandlordEmoji: value,
+                            },
+                        });
+                        break;
+                    case "bid_policy":
+                        send({
+                            Action: {
+                                SetBidPolicy: value,
+                            },
+                        });
+                        break;
+                    case "bid_reinforcement_policy":
+                        send({
+                            Action: {
+                                SetBidReinforcementPolicy: value,
+                            },
+                        });
+                        break;
+                    case "joker_bid_policy":
+                        send({
+                            Action: {
+                                SetJokerBidPolicy: value,
+                            },
+                        });
+                        break;
+                    case "should_reveal_kitty_at_end_of_game":
+                        send({
+                            Action: {
+                                SetShouldRevealKittyAtEndOfGame: value,
+                            },
+                        });
+                        break;
+                    case "hide_throw_halting_player":
+                        send({ Action: { SetHideThrowHaltingPlayer: value } });
+                        break;
+                    case "jack_variation":
+                        send({ Action: { SetJackVariation: value } });
+                        break;
+                    case "game_scoring_parameters":
+                        send({
+                            Action: {
+                                SetGameScoringParameters: value,
+                            },
+                        });
+                        break;
+                    case "play_takeback_policy":
+                        send({
+                            Action: {
+                                SetPlayTakebackPolicy: value,
+                            },
+                        });
+                        break;
+                    case "bid_takeback_policy":
+                        send({
+                            Action: {
+                                SetBidTakebackPolicy: value,
+                            },
+                        });
+                        break;
+                    case "game_shadowing_policy":
+                        send({
+                            Action: {
+                                SetGameShadowingPolicy: value,
+                            },
+                        });
+                        break;
+                    case "tractor_requirements":
+                        send({
+                            Action: {
+                                SetTractorRequirements: value,
+                            },
+                        });
+                        break;
+                    case "time_control":
+                        send({ Action: { SetTimeControl: value } });
+                        break;
+                    case "game_visibility":
+                        send({
+                            Action: {
+                                SetGameVisibility: value,
+                            },
+                        });
+                        break;
+                    case "compound_formats":
+                        send({
+                            Action: {
+                                SetCompoundFormats: value,
+                            },
+                        });
+                        break;
+                }
+            }
+        }
+    };
+    var loadGameSettings = function (evt) {
+        evt.preventDefault();
+        var settings = localStorage.getItem("gameSettingsInLocalStorage");
+        if (settings !== null) {
+            var gameSettings_1;
+            try {
+                gameSettings_1 = JSON.parse(settings);
+                var fetchAsync = function () { return Initialize_awaiter(void 0, void 0, void 0, function () {
+                    var fetchResult, fetchJSON, combined;
+                    return Initialize_generator(this, function (_a) {
+                        switch (_a.label) {
+                            case 0: return [4 /*yield*/, fetch((0,api/* apiUrl */.y0)("default_settings.json"))];
+                            case 1:
+                                fetchResult = _a.sent();
+                                return [4 /*yield*/, fetchResult.json()];
+                            case 2:
+                                fetchJSON = _a.sent();
+                                combined = Initialize_assign(Initialize_assign({}, fetchJSON), gameSettings_1);
+                                if (combined.bonus_level_policy !== undefined &&
+                                    combined.game_scoring_parameters !== undefined &&
+                                    combined.bonus_level_policy !==
+                                        combined.game_scoring_parameters.bonus_level_policy) {
+                                    combined.game_scoring_parameters.bonus_level_policy =
+                                        combined.bonus_level_policy;
+                                }
+                                setGameSettings(combined);
+                                return [2 /*return*/];
+                        }
+                    });
+                }); };
+                fetchAsync().catch(function (e) {
+                    console.error(e);
+                    localStorage.setItem("gameSettingsInLocalStorage", JSON.stringify(props.state.propagated));
+                });
+            }
+            catch (_a) {
+                localStorage.setItem("gameSettingsInLocalStorage", JSON.stringify(props.state.propagated));
+            }
+        }
+    };
+    var resetGameSettings = function (evt) {
+        evt.preventDefault();
+        var fetchAsync = function () { return Initialize_awaiter(void 0, void 0, void 0, function () {
+            var fetchResult, fetchJSON;
+            return Initialize_generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0: return [4 /*yield*/, fetch((0,api/* apiUrl */.y0)("default_settings.json"))];
+                    case 1:
+                        fetchResult = _a.sent();
+                        return [4 /*yield*/, fetchResult.json()];
+                    case 2:
+                        fetchJSON = _a.sent();
+                        setGameSettings(fetchJSON);
+                        return [2 /*return*/];
+                }
+            });
+        }); };
+        fetchAsync().catch(function (e) { return console.error(e); });
+    };
+    var playersUI = (react.createElement(react.Fragment, null,
+        react.createElement(src_Players, { players: props.state.propagated.players, observers: props.state.propagated.observers, landlord: props.state.propagated.landlord, next: null, movable: !oneVsOne, movableDisabled: matchInProgress, name: props.name })));
+    var progressUI = (react.createElement(react.Fragment, null, matchInProgress && (react.createElement("p", { className: "match-in-progress" },
+        "Match in progress \u2014 first to rank ",
+        firstToRank,
+        ", round",
+        " ",
+        roundsFinished + 1,
+        " ",
+        react.createElement("button", { type: "button", className: "normal", onClick: function () { return send({ Action: "EndMatch" }); } }, "End match")))));
+    var startButton = (react.createElement(react.Fragment, null,
+        react.createElement("button", { className: "big", disabled: ranksDiffer, onClick: startGame, title: matchInProgress
+                ? "Deal the next round of this match"
+                : "The first round of a match starts once every player has clicked start" }, startLabel)));
+    var ranksDifferUI = (react.createElement(react.Fragment, null, ranksDiffer && (react.createElement("p", { className: "auth-hint" }, "Rated matches start with everyone at the same rank."))));
+    var randomizeUI = (react.createElement(react.Fragment, null, oneVsOne ? null : (react.createElement(RandomizePlayersButton, { players: props.state.propagated.players, disabled: matchInProgress }, "Randomize player order"))));
+    var kickerUI = (react.createElement(react.Fragment, null,
+        react.createElement(src_Kicker, { players: props.state.propagated.players, onKick: function (playerId) { return send({ Kick: playerId }); } })));
+    var lockedUI = (react.createElement(react.Fragment, null, matchInProgress && (react.createElement("p", { className: "auth-hint" }, "Some settings locked while match in progress."))));
+    var ratedUI = (react.createElement(react.Fragment, null,
+        react.createElement("div", null,
+            react.createElement("label", null,
+                "Rated:",
+                " ",
+                react.createElement("select", { value: rated ? "yes" : "no", onChange: setRated, disabled: matchInProgress },
+                    react.createElement("option", { value: "yes" }, "Yes"),
+                    react.createElement("option", { value: "no" }, "No"))))));
+    var timeControlUI = (react.createElement(react.Fragment, null,
+        react.createElement(TimeControlSelect, { propagated: props.state.propagated, disabled: matchInProgress })));
+    var mainSettingsUI = (react.createElement(react.Fragment, null,
+        react.createElement("div", null,
+            react.createElement("label", null,
+                "First to rank:",
+                " ",
+                react.createElement("select", { value: firstToRank, onChange: setFirstToRank, disabled: matchInProgress }, firstToRankOptions.map(function (rank) { return (react.createElement("option", { value: rank, key: rank }, rank)); })))),
+        react.createElement("div", null,
+            react.createElement("label", null,
+                "Room type:",
+                " ",
+                react.createElement("select", { value: oneVsOne ? "OneVsOne" : "Standard", onChange: setPlayerMode, disabled: matchInProgress },
+                    react.createElement("option", { value: "Standard" }, "Standard (4+ players)"),
+                    react.createElement("option", { value: "OneVsOne" }, "1v1 (each player controls two hands)"),
+                    react.createElement("option", { value: "DouDiZhu" }, "\u6597\u5730\u4E3B / Fight the Landlord (3 players)")))),
+        react.createElement("div", null, oneVsOne ? (react.createElement("label", null, "Game mode: \u5347\u7EA7 / Tractor (1v1 rooms are always Tractor)")) : (react.createElement("label", null,
+            "Game mode:",
+            " ",
+            react.createElement("select", { value: modeAsString, onChange: setGameMode, disabled: matchInProgress },
+                react.createElement("option", { value: "Tractor" }, "\u5347\u7EA7 / Tractor"),
+                react.createElement("option", { value: "FindingFriends" }, "\u627E\u670B\u53CB / Finding Friends"))))),
+        react.createElement("div", null, !oneVsOne && props.state.propagated.game_mode !== "Tractor" ? (react.createElement("label", null,
+            "Number of friends:",
+            " ",
+            react.createElement("select", { value: numFriends, onChange: setNumFriends, disabled: matchInProgress },
+                react.createElement("option", { value: "" }, "default"),
+                array.range(Math.max(Math.floor(props.state.propagated.players.length / 2) - 1, 0), function (idx) { return (react.createElement("option", { value: idx + 1, key: idx }, idx + 1)); })))) : null)));
+    var autocounterUI = (react.createElement(react.Fragment, null,
+        react.createElement("div", null,
+            react.createElement(AutocounterSelect, { propagated: props.state.propagated }))));
+    var numDecksUI = (react.createElement(react.Fragment, null,
+        react.createElement(src_NumDecksSelector, { numPlayers: props.state.propagated.players.length, numDecks: props.state.propagated.num_decks, onChange: function (newNumDecks) {
+                return send({ Action: { SetNumDecks: newNumDecks } });
+            } })));
+    var moreSettingsUI = (react.createElement(react.Fragment, null,
+        react.createElement(DeckSettings, { decks: decks, setSpecialDecks: function (d) { return send({ Action: { SetSpecialDecks: d } }); } }),
+        react.createElement(src_KittySizeSelector, { numPlayers: props.state.propagated.players.length, decks: decks, kittySize: props.state.propagated.kitty_size, onChange: function (newKittySize) {
+                return send({ Action: { SetKittySize: newKittySize } });
+            } }),
+        react.createElement("div", null,
+            react.createElement("label", null,
+                "Bids after cards are exchanged from the bottom:",
+                " ",
+                react.createElement("select", { value: props.state.propagated.kitty_theft_policy, onChange: setKittyTheftPolicy },
+                    react.createElement("option", { value: "AllowKittyTheft" }, "Allowed (\u7092\u5730\u76AE)"),
+                    react.createElement("option", { value: "NoKittyTheft" }, "Not allowed")))),
+        react.createElement("div", null,
+            react.createElement("label", null,
+                "Card protection policy:",
+                " ",
+                react.createElement("select", { value: props.state.propagated.trick_draw_policy, onChange: setTrickDrawPolicy },
+                    react.createElement("option", { value: "NoProtections" }, "No protections"),
+                    react.createElement("option", { value: "LongerTuplesProtected" }, "Longer tuple (triple) is protected from shorter (pair)"),
+                    react.createElement("option", { value: "OnlyDrawTractorOnTractor" }, "Only tractors can draw tractors"),
+                    react.createElement("option", { value: "LongerTuplesProtectedAndOnlyDrawTractorOnTractor" }, "Longer tuples are protected from shorter, and only tractors can draw tractors"),
+                    react.createElement("option", { value: "NoFormatBasedDraw" }, "No format-based requirements (pairs do not draw pairs)")))),
+        react.createElement("div", null,
+            react.createElement("label", null,
+                "Multi-throw evaluation policy:",
+                " ",
+                react.createElement("select", { value: props.state.propagated.throw_evaluation_policy, onChange: setThrowEvaluationPolicy },
+                    react.createElement("option", { value: "All" }, "Subsequent throw must beat all cards to win"),
+                    react.createElement("option", { value: "Highest" }, "Subsequent throw must beat highest card to win"),
+                    react.createElement("option", { value: "TrickUnitLength" }, "Subsequent throw must beat largest component to win")))),
+        react.createElement(ScoringSettings, { state: props.state, decks: decks }),
+        react.createElement(UncommonSettings, { state: props.state, numDecksEffective: decksEffective, setBidPolicy: setBidPolicy, setBidReinforcementPolicy: setBidReinforcementPolicy, setJokerBidPolicy: setJokerBidPolicy, setShouldRevealKittyAtEndOfGame: setShouldRevealKittyAtEndOfGame, setHideThrowHaltingPlayer: setHideThrowHaltingPlayer, setFirstLandlordSelectionPolicy: setFirstLandlordSelectionPolicy, setGameShadowingPolicy: setGameShadowingPolicy, setKittyBidPolicy: setKittyBidPolicy, setJackVariation: setJackVariation, setTractorRequirements: function (requirements) {
+                return send({ Action: { SetTractorRequirements: requirements } });
+            }, setBombPolicy: setBombPolicy, setCompoundFormats: function (formats) {
+                return send({ Action: { SetCompoundFormats: formats } });
+            } }),
+        react.createElement(DifficultySettings, { state: props.state, matchInProgress: matchInProgress, setFriendSelectionPolicy: setFriendSelectionPolicy, setMultipleJoinPolicy: setMultipleJoinPolicy, setAdvancementPolicy: setAdvancementPolicy, setHideLandlordsPoints: setHideLandlordsPoints, setKittyPenalty: setKittyPenalty, setThrowPenalty: setThrowPenalty, setPlayTakebackPolicy: setPlayTakebackPolicy, setBidTakebackPolicy: setBidTakebackPolicy }),
+        react.createElement("div", null,
+            react.createElement("label", null,
+                "Game Visibility",
+                " ",
+                react.createElement("select", { value: props.state.propagated.game_visibility, onChange: setGameVisibility },
+                    react.createElement("option", { value: "Unlisted" }, "Unlisted"),
+                    react.createElement("option", { value: "Public" }, "Public")))),
+        react.createElement("h3", null, "Continuation settings"),
+        react.createElement(src_LandlordSelector, { players: props.state.propagated.players, landlordId: props.state.propagated.landlord, onChange: function (newLandlord) {
+                return send({ Action: { SetLandlord: newLandlord } });
+            }, disabled: matchInProgress }),
+        react.createElement(src_RankSelector, { rank: currentPlayer.level, metaRank: currentPlayer.metalevel, onChangeRank: function (newRank) {
+                return send({ Action: { SetRank: newRank } });
+            }, onChangeMetaRank: function (newMetaRank) {
+                return send({ Action: { SetMetaRank: newMetaRank } });
+            }, disabled: matchInProgress }),
+        react.createElement("h3", null, "Misc settings"),
+        react.createElement("div", null,
+            react.createElement("label", null,
+                "Landlord label:",
+                " ",
+                props.state.propagated.landlord_emoji !== null &&
+                    props.state.propagated.landlord_emoji !== undefined &&
+                    props.state.propagated.landlord_emoji !== ""
+                    ? props.state.propagated.landlord_emoji
+                    : "当庄",
+                " ",
+                react.createElement("button", { className: "normal", onClick: function () {
+                        setShowPicker(!showPicker);
+                    } }, showPicker ? "Hide" : "Pick"),
+                react.createElement("button", { className: "normal", disabled: props.state.propagated.landlord_emoji == null, onClick: function () {
+                        send({ Action: { SetLandlordEmoji: null } });
+                    } }, "Default"),
+                showPicker ? (react.createElement(react.Suspense, { fallback: "..." },
+                    react.createElement(Initialize_Picker, { onEmojiClick: function (ecd) { return setEmoji(ecd.emoji); }, emojiStyle: emoji_picker_react_esm.EmojiStyle.NATIVE }))) : null)),
+        react.createElement("div", null,
+            react.createElement("label", null,
+                "Setting Management:",
+                react.createElement("button", { className: "normal", "data-tooltip-id": "saveTip", "data-tooltip-content": "Save game settings", onClick: saveGameSettings }, "Save"),
+                react.createElement(react_tooltip_min/* Tooltip */.m_, { id: "saveTip", place: "top" }),
+                react.createElement("button", { className: "normal", "data-tooltip-id": "loadTip", "data-tooltip-content": "Load saved game settings", onClick: loadGameSettings }, "Load"),
+                react.createElement(react_tooltip_min/* Tooltip */.m_, { id: "loadTip", place: "top" }),
+                react.createElement("button", { className: "normal", "data-tooltip-id": "resetTip", "data-tooltip-content": "Reset game settings to defaults", "data-ti": "resetTip", onClick: resetGameSettings }, "Reset"),
+                react.createElement(react_tooltip_min/* Tooltip */.m_, { id: "resetTip", place: "top" })))));
+    if (phone) {
+        var enough = props.state.propagated.players.length >= 3;
+        return (react.createElement(src_PhoneFrame, { title: "Room", actions: enough ? startButton : undefined },
+            react.createElement(src_RatedBanner, null),
+            progressUI,
+            ranksDifferUI,
+            react.createElement("div", { className: "phone-heading" },
+                react.createElement("h3", null, enough ? "Players" : "Waiting for players..."),
+                react.createElement(src_CopyLinkButton, null)),
+            playersUI,
+            randomizeUI,
+            react.createElement("div", { className: "game-settings" },
+                react.createElement("h3", null, "Game settings"),
+                lockedUI,
+                ratedUI,
+                mainSettingsUI,
+                numDecksUI,
+                react.createElement("p", null,
+                    react.createElement("a", { href: window.location.href, onClick: function (evt) {
+                            evt.preventDefault();
+                            setShowMore(!showMore);
+                        } }, showMore ? "Fewer settings" : "More settings")),
+                showMore ? (react.createElement(react.Fragment, null,
+                    timeControlUI,
+                    autocounterUI,
+                    moreSettingsUI,
+                    kickerUI,
+                    enough ? react.createElement(src_ReadyCheck, null) : null)) : null)));
+    }
+    return (react.createElement("div", null,
+        react.createElement(src_Header, { gameMode: props.state.propagated.game_mode, chatLink: props.state.propagated.chat_link }),
+        playersUI,
+        react.createElement("p", null,
+            "Send link to other players to allow them to join the game:",
+            " ",
+            react.createElement("a", { href: window.location.href, target: "_blank", rel: "noreferrer" },
+                react.createElement("code", null, window.location.href))),
+        progressUI,
+        props.state.propagated.players.length >= 3 ? (react.createElement(react.Fragment, null,
+            startButton,
+            react.createElement(src_ReadyCheck, null),
+            ranksDifferUI)) : (react.createElement("h2", null, "Waiting for players...")),
+        randomizeUI,
+        kickerUI,
+        react.createElement("div", { className: "game-settings" },
+            react.createElement("h3", null, "Game settings"),
+            lockedUI,
+            ratedUI,
+            timeControlUI,
+            mainSettingsUI,
+            autocounterUI,
+            numDecksUI,
+            moreSettingsUI)));
+};
+/* harmony default export */ const src_Initialize = (Initialize);
+
+;// ./src/bidOrder.ts
+var bidOrder_spreadArray = (undefined && undefined.__spreadArray) || function (to, from, pack) {
+    if (pack || arguments.length === 2) for (var i = 0, l = from.length, ar; i < l; i++) {
+        if (ar || !(i in from)) {
+            if (!ar) ar = Array.prototype.slice.call(from, 0, i);
+            ar[i] = from[i];
+        }
+    }
+    return to.concat(ar || Array.prototype.slice.call(from));
+};
+var bidKey = function (bid) { return "".concat(bid.card, "|").concat(bid.count); };
+var compareBids = function (a, b) {
+    if (a.card < b.card) {
+        return -1;
+    }
+    else if (a.card > b.card) {
+        return 1;
+    }
+    else {
+        return a.count - b.count;
+    }
+};
+/// Orders the bid options by when they became available. Options that were
+/// already shown keep their places relative to each other and new ones go at
+/// the end, so drawing a card never slides a new option under the cursor of
+/// someone about to click an old one. Options that arrive together (the first
+/// load, or several at once after a bid is taken back) are sorted by card and
+/// count among themselves.
+var orderBidsByArrival = function (shown, valid) {
+    var validByKey = new Map();
+    valid.forEach(function (bid) {
+        if (!validByKey.has(bidKey(bid))) {
+            validByKey.set(bidKey(bid), bid);
+        }
+    });
+    var kept = [];
+    shown.forEach(function (bid) {
+        var current = validByKey.get(bidKey(bid));
+        if (current !== undefined) {
+            kept.push(current);
+            validByKey.delete(bidKey(bid));
+        }
+    });
+    var added = Array.from(validByKey.values()).sort(compareBids);
+    return bidOrder_spreadArray(bidOrder_spreadArray([], kept, true), added, true);
+};
+
+;// ./src/BidArea.tsx
+
+
+
+
+
+
+
+
+var BidArea = function (props) {
+    var _a, _b;
+    var send = react.useContext(WebsocketProvider_WebsocketContext).send;
+    var phone = usePhone();
+    var engine = useEngine();
+    var _c = react.useState([]), validBids = _c[0], setValidBids = _c[1];
+    var _d = react.useState(false), isLoadingBids = _d[0], setIsLoadingBids = _d[1];
+    var trump = props.trump == null ? { NoTrump: {} } : props.trump;
+    var takeBackBid = function (evt) {
+        evt.preventDefault();
+        send({ Action: "TakeBackBid" });
+    };
+    var players = {};
+    var playerId = -1;
+    props.players.forEach(function (p) {
+        players[p.id] = p;
+        if (p.name === props.name) {
+            playerId = p.id;
+        }
+    });
+    // Load valid bids when player is not a spectator
+    react.useEffect(function () {
+        if (playerId >= 0) {
+            setIsLoadingBids(true);
+            engine
+                .findValidBids({
+                id: playerId,
+                bids: props.bids,
+                hands: props.hands,
+                players: props.players,
+                landlord: props.landlord,
+                epoch: props.epoch,
+                bid_policy: props.bidPolicy,
+                bid_reinforcement_policy: props.bidReinforcementPolicy,
+                joker_bid_policy: props.jokerBidPolicy,
+                num_decks: props.numDecks,
+            })
+                .then(function (bids) {
+                setValidBids(function (shown) { return orderBidsByArrival(shown, bids); });
+                setIsLoadingBids(false);
+            })
+                .catch(function (error) {
+                console.error("Error finding valid bids:", error);
+                setValidBids([]);
+                setIsLoadingBids(false);
+            });
+        }
+    }, [
+        playerId,
+        props.bids,
+        props.hands,
+        props.players,
+        props.landlord,
+        props.epoch,
+        props.bidPolicy,
+        props.bidReinforcementPolicy,
+        props.jokerBidPolicy,
+        props.numDecks,
+        engine,
+    ]);
+    if (playerId === null || playerId < 0) {
+        // Spectator mode
+        var bidsUI = (react.createElement(react.Fragment, null,
+            props.header,
+            props.autobid !== null ? (react.createElement(src_LabeledPlay, { label: "".concat(players[props.autobid.id].name, " (from bottom)"), trump: trump, cards: [props.autobid.card] })) : null,
+            props.bids.map(function (bid, idx) {
+                var name = players[bid.id].name;
+                return (react.createElement(src_LabeledPlay, { label: name, key: idx, trump: trump, cards: Array(bid.count).fill(bid.card) }));
+            }),
+            props.bids.length === 0 && props.autobid === null ? (react.createElement(src_LabeledPlay, { trump: trump, label: "No bids yet...", cards: ["🂠"] })) : null));
+        return phone ? (react.createElement(src_PhoneFrame, { title: "Bids" },
+            props.board,
+            bidsUI,
+            props.footer)) : (react.createElement("div", null, bidsUI));
+    }
+    else {
+        var levelId = props.landlord !== null && props.landlord !== undefined
+            ? props.landlord
+            : playerId;
+        var trump_1 = props.trump !== null && props.trump !== undefined
+            ? props.trump
+            : {
+                NoTrump: {
+                    number: players[levelId].level !== "NT" ? players[levelId].level : null,
+                },
+            };
+        var bidsUI = (react.createElement(react.Fragment, null,
+            props.header,
+            props.autobid !== null ? (react.createElement(src_LabeledPlay, { label: "".concat(players[props.autobid.id].name, " (from bottom)"), cards: [props.autobid.card], trump: trump_1 })) : null,
+            props.bids.map(function (bid, idx) {
+                var name = players[bid.id].name;
+                return (react.createElement(src_LabeledPlay, { label: name, key: idx, trump: trump_1, cards: Array(bid.count).fill(bid.card) }));
+            }),
+            props.trump !== undefined &&
+                "NoTrump" in props.trump &&
+                ((_b = (_a = props.trump) === null || _a === void 0 ? void 0 : _a.NoTrump) === null || _b === void 0 ? void 0 : _b.number) === null ? (react.createElement(react.Fragment, null, "No bidding in no trump!")) : props.bids.length === 0 && props.autobid === null ? (react.createElement(src_LabeledPlay, { trump: trump_1, label: "No bids yet...", cards: ["🂠"] })) : null));
+        var takeBackUI = (react.createElement(react.Fragment, null, props.bidTakeBacksEnabled ? (react.createElement("button", { onClick: takeBackBid, disabled: props.bids.length === 0 ||
+                props.bids[props.bids.length - 1].id !== playerId ||
+                props.bids[props.bids.length - 1].epoch !== props.epoch, className: "big" }, "Take back bid")) : null));
+        var hintUI = (react.createElement(react.Fragment, null, validBids.length > 0 ? (react.createElement("p", null, "Click a bid option to bid")) : isLoadingBids ? (react.createElement("p", null, "Loading bid options...")) : (react.createElement("p", null, "No available bids!"))));
+        // The options stay up while the next list loads, so they do not blink
+        // out (and everything below them jump) on every draw.
+        var optionsUI = (react.createElement(react.Fragment, null, validBids.map(function (bid, idx) {
+            return (react.createElement(src_LabeledPlay, { trump: trump_1, cards: Array(bid.count).fill(bid.card), key: "".concat(bid.card, "|").concat(bid.count), label: "Bid option ".concat(idx + 1), onClick: function () {
+                    send({ Action: { Bid: [bid.card, bid.count] } });
+                } }));
+        })));
+        if (phone) {
+            return (react.createElement(src_PhoneFrame, { title: "Bids", actions: react.createElement(react.Fragment, null,
+                    react.createElement("div", { className: "phone-bid-options" }, validBids.length > 0 ? optionsUI : hintUI),
+                    takeBackUI,
+                    props.suffixButtons), hand: react.createElement(src_Cards, { hands: props.hands, playerId: playerId, trump: trump_1, minRows: 5 }) },
+                props.board,
+                bidsUI,
+                react.createElement("div", null, props.prefixButtons),
+                props.footer));
+        }
+        return (react.createElement("div", null,
+            react.createElement("div", null, bidsUI),
+            props.prefixButtons,
+            takeBackUI,
+            props.suffixButtons,
+            hintUI,
+            optionsUI,
+            react.createElement(src_Cards, { hands: props.hands, playerId: playerId, trump: trump_1 })));
+    }
+};
+/* harmony default export */ const src_BidArea = (BidArea);
+
+;// ./src/phasePart.ts
+var showsBoard = function (part) {
+    return part === undefined || part === "all" || part === "board";
+};
+var showsSeat = function (part) {
+    return part === undefined || part === "all" || part === "seat";
+};
+var showsFooter = function (part) {
+    return part === undefined || part === "all" || part === "footer";
+};
+
+;// ./src/Draw.tsx
+var __extends = (undefined && undefined.__extends) || (function () {
+    var extendStatics = function (d, b) {
+        extendStatics = Object.setPrototypeOf ||
+            ({ __proto__: [] } instanceof Array && function (d, b) { d.__proto__ = b; }) ||
+            function (d, b) { for (var p in b) if (Object.prototype.hasOwnProperty.call(b, p)) d[p] = b[p]; };
+        return extendStatics(d, b);
+    };
+    return function (d, b) {
+        if (typeof b !== "function" && b !== null)
+            throw new TypeError("Class extends value " + String(b) + " is not a constructor or null");
+        extendStatics(d, b);
+        function __() { this.constructor = d; }
+        d.prototype = b === null ? Object.create(b) : (__.prototype = b.prototype, new __());
+    };
+})();
+var Draw_assign = (undefined && undefined.__assign) || function () {
+    Draw_assign = Object.assign || function(t) {
+        for (var s, i = 1, n = arguments.length; i < n; i++) {
+            s = arguments[i];
+            for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p))
+                t[p] = s[p];
+        }
+        return t;
+    };
+    return Draw_assign.apply(this, arguments);
+};
+/* tslint:disable:max-classes-per-file variable-name forin */
+
+
+
+
+
+
+
+
+
+
+
+var PICKUP_DELAY_MS = 5000;
+/// Who should act next in the Draw phase: the player at `position` while
+/// cards remain, otherwise the last bidder (who picks up the kitty).
+var drawNextPlayer = function (state) {
+    if (state.deck.length === 0 && state.bids.length > 0) {
+        return state.bids[state.bids.length - 1].id;
+    }
+    return state.propagated.players[state.position].id;
+};
+/// Delay before re-sending a draw for a state we already drew from (the
+/// previous draw is either still in flight or was rejected).
+var AUTODRAW_RETRY_MS = 1000;
+var DrawInner = /** @class */ (function (_super) {
+    __extends(DrawInner, _super);
+    function DrawInner(props) {
+        var _this = _super.call(this, props) || this;
+        _this.timeout = null;
+        /// The draw-state key the pending timer was armed for.
+        _this.timerKey = null;
+        /// The draw-state key at the time of the last `DrawCard` we sent.
+        _this.lastSentKey = null;
+        _this.drawCardAudio = null;
+        /// When the bottom may be picked up again (server rule: 5 s after the last
+        /// draw or beatable bid). Mirrors the server so the button shows a
+        /// countdown instead of an error. An instance field, not state: it changes
+        /// on every drawn card and the draw itself already re-renders.
+        _this.pickupReadyAt = null;
+        /// The once-a-second re-render while the countdown is showing.
+        _this.countdownTimer = null;
+        _this.state = {
+            autodraw: true,
+        };
+        _this.drawCard = _this.drawCard.bind(_this);
+        _this.pickUpKitty = _this.pickUpKitty.bind(_this);
+        _this.revealCard = _this.revealCard.bind(_this);
+        _this.onAutodrawClicked = _this.onAutodrawClicked.bind(_this);
+        return _this;
+    }
+    DrawInner.prototype.componentDidMount = function () {
+        this.armAutodraw();
+    };
+    DrawInner.prototype.componentDidUpdate = function (prevProps) {
+        this.armAutodraw();
+        var prev = prevProps.state;
+        var cur = this.props.state;
+        var drew = prev.deck.length !== cur.deck.length;
+        var last = cur.bids[cur.bids.length - 1];
+        var beatableBid = prev.bids.length !== cur.bids.length &&
+            last !== undefined &&
+            !(last.card === "🃏" && last.count === cur.num_decks);
+        if (drew || beatableBid) {
+            this.pickupReadyAt = Date.now() + PICKUP_DELAY_MS;
+            this.tickCountdown();
+        }
+    };
+    /// Seconds until the bottom may be picked up (0 when it may).
+    DrawInner.prototype.pickupWaitSecs = function () {
+        if (this.pickupReadyAt === null) {
+            return 0;
+        }
+        return Math.max(0, Math.ceil((this.pickupReadyAt - Date.now()) / 1000));
+    };
+    DrawInner.prototype.componentWillUnmount = function () {
+        this.cancelTimer();
+        if (this.countdownTimer !== null) {
+            this.props.clearTimeout(this.countdownTimer);
+            this.countdownTimer = null;
+        }
+    };
+    /// Keep one timer ticking once a second until the pickup wait is over, so
+    /// the countdown on the button updates without a render per drawn card.
+    DrawInner.prototype.tickCountdown = function () {
+        var _this = this;
+        if (this.countdownTimer !== null) {
+            return;
+        }
+        this.countdownTimer = this.props.setTimeout(function () {
+            _this.countdownTimer = null;
+            _this.forceUpdate();
+            if (_this.pickupWaitSecs() > 0) {
+                _this.tickCountdown();
+            }
+        }, 1000);
+    };
+    DrawInner.prototype.cancelTimer = function () {
+        if (this.timeout !== null) {
+            this.props.clearTimeout(this.timeout);
+            this.timeout = null;
+        }
+        this.timerKey = null;
+    };
+    DrawInner.prototype.canDraw = function () {
+        return (this.props.state.propagated.players[this.props.state.position].name ===
+            this.props.name && this.props.state.deck.length > 0);
+    };
+    /// Identifies "the draw we are about to make": changes after every
+    /// successful draw by anyone.
+    DrawInner.prototype.drawKey = function () {
+        return "".concat(this.props.state.position, ":").concat(this.props.state.deck.length);
+    };
+    /// (Re-)arm the autodraw timer whenever drawing is possible and no timer is
+    /// pending for the current state. This is deliberately not gated on a
+    /// false -> true transition of `canDraw`: if a draw is rejected by the
+    /// server (the state does not change but an error arrives), the next
+    /// update re-arms it and the draw self-recovers. A re-arm for a state we
+    /// already sent a draw for uses a longer delay, so a re-render while the
+    /// draw is in flight does not fire a duplicate.
+    /// Timed rooms always autodraw, unless the clock is paused.
+    DrawInner.prototype.timed = function () {
+        var _a, _b, _c;
+        var p = this.props.state.propagated;
+        return (((_a = p.time_control) === null || _a === void 0 ? void 0 : _a.enabled) !== false &&
+            (((_b = p.clock) === null || _b === void 0 ? void 0 : _b.paused_at_ms) === null || ((_c = p.clock) === null || _c === void 0 ? void 0 : _c.paused_at_ms) === undefined));
+    };
+    DrawInner.prototype.armAutodraw = function () {
+        var _this = this;
+        var _a;
+        if (!showsSeat(this.props.part) ||
+            !this.canDraw() ||
+            !(this.state.autodraw || this.timed())) {
+            // Nothing to draw (any more): drop a pending retry timer, otherwise it
+            // could fire once it is our turn again with the deck already empty.
+            this.cancelTimer();
+            return;
+        }
+        var key = this.drawKey();
+        if (this.timeout !== null) {
+            if (this.timerKey === key) {
+                return;
+            }
+            // The state advanced while a (retry) timer was pending: replace it
+            // with a timer at the normal speed.
+            this.cancelTimer();
+        }
+        var chosen = (_a = this.props.autodrawSpeedMs) !== null && _a !== void 0 ? _a : DEFAULT_AUTODRAW_SPEED_MS;
+        // Timed rooms: no slower than the slow setting.
+        var speed = this.timed() ? Math.min(chosen, 500) : chosen;
+        var delay = key === this.lastSentKey ? Math.max(speed, AUTODRAW_RETRY_MS) : speed;
+        this.timerKey = key;
+        this.timeout = this.props.setTimeout(function () {
+            _this.timeout = null;
+            _this.timerKey = null;
+            _this.drawCard();
+        }, delay);
+    };
+    DrawInner.prototype.drawCard = function () {
+        var canDraw = this.canDraw();
+        this.cancelTimer();
+        if (canDraw) {
+            this.lastSentKey = this.drawKey();
+            if (this.props.playDrawCardSound) {
+                if (this.drawCardAudio === null) {
+                    this.drawCardAudio = new Audio("434472_dersuperanton_taking-card.mp3");
+                }
+                this.drawCardAudio.play();
+            }
+            this.props.send({ Action: "DrawCard" });
+        }
+    };
+    DrawInner.prototype.pickUpKitty = function (evt) {
+        evt.preventDefault();
+        this.props.send({ Action: "PickUpKitty" });
+    };
+    DrawInner.prototype.revealCard = function (evt) {
+        evt.preventDefault();
+        this.props.send({ Action: "RevealCard" });
+    };
+    DrawInner.prototype.onAutodrawClicked = function (evt) {
+        this.setState({
+            autodraw: evt.target.checked,
+        });
+        if (evt.target.checked) {
+            this.drawCard();
+        }
+        else {
+            this.cancelTimer();
+        }
+    };
+    DrawInner.prototype.render = function () {
+        var _this = this;
+        var canDraw = this.canDraw();
+        var next = drawNextPlayer(this.props.state);
+        var pickupWait = this.pickupWaitSecs();
+        var players = {};
+        var playerId = -1;
+        this.props.state.propagated.players.forEach(function (p) {
+            players[p.id] = p;
+            if (p.name === _this.props.name) {
+                playerId = p.id;
+            }
+        });
+        var landlord = this.props.state.propagated.landlord;
+        var trump;
+        if (landlord !== null &&
+            landlord !== undefined &&
+            players[landlord] !== undefined) {
+            trump = {
+                NoTrump: {
+                    number: players[landlord].level !== "NT" &&
+                        players[landlord].level !== undefined &&
+                        players[landlord].level !== null
+                        ? players[landlord].level
+                        : null,
+                },
+            };
+        }
+        var playersUI = (react.createElement(src_Players, { players: this.props.state.propagated.players, observers: this.props.state.propagated.observers, landlord: landlord, next: next, name: this.props.name }));
+        var kittyUI = (react.createElement(src_LabeledPlay, { className: "kitty", cards: this.props.state.kitty, trump: { NoTrump: {} }, label: "\u5E95\u724C" }));
+        var bidUI = (react.createElement(src_BidArea, { board: playersUI, footer: kittyUI, bids: this.props.state.bids, autobid: this.props.state.autobid, hands: this.props.state.hands, epoch: 0, name: this.props.name, trump: trump, landlord: landlord, players: this.props.state.propagated.players, bidPolicy: this.props.state.propagated.bid_policy, bidReinforcementPolicy: this.props.state.propagated.bid_reinforcement_policy, jokerBidPolicy: this.props.state.propagated.joker_bid_policy, numDecks: this.props.state.num_decks, header: react.createElement(react.Fragment, null,
+                react.createElement("h2", null,
+                    "Bids (",
+                    this.props.state.deck.length,
+                    " cards remaining in the deck)"),
+                showsBoard(this.props.part) &&
+                    this.props.state.removed_cards.length > 0 ? (react.createElement("p", null,
+                    "Note:",
+                    " ",
+                    this.props.state.removed_cards.map(function (c) { return (react.createElement(src_InlineCard, { key: c, card: c })); }),
+                    " ",
+                    "have been removed from the deck")) : null), prefixButtons: react.createElement(react.Fragment, null,
+                react.createElement("button", { onClick: function (evt) {
+                        evt.preventDefault();
+                        _this.drawCard();
+                    }, disabled: !canDraw, className: "big" }, "Draw card"),
+                react.createElement("label", null,
+                    "auto-draw",
+                    react.createElement("input", { type: "checkbox", name: "autodraw", checked: this.state.autodraw || this.timed(), disabled: this.timed(), onChange: this.onAutodrawClicked }))), suffixButtons: react.createElement(react.Fragment, null,
+                react.createElement("button", { onClick: this.pickUpKitty, disabled: pickupWait > 0 ||
+                        this.props.state.deck.length > 0 ||
+                        (this.props.state.bids.length === 0 &&
+                            this.props.state.autobid === null &&
+                            !(landlord !== null &&
+                                landlord !== undefined &&
+                                players[landlord].level === "NT")) ||
+                        (landlord !== null && landlord !== playerId) ||
+                        (landlord === null &&
+                            ((this.props.state.propagated
+                                .first_landlord_selection_policy === "ByWinningBid" &&
+                                this.props.state.bids[this.props.state.bids.length - 1]
+                                    .id !== playerId) ||
+                                (this.props.state.propagated
+                                    .first_landlord_selection_policy === "ByFirstBid" &&
+                                    this.props.state.bids[0].id !== playerId))), className: "big pickup-button" },
+                    "Pick up cards from the bottom",
+                    pickupWait > 0 ? (react.createElement("span", { className: "pickup-wait" },
+                        pickupWait,
+                        "s")) : null),
+                react.createElement("button", { onClick: this.revealCard, disabled: landlord === null ||
+                        landlord === undefined ||
+                        this.props.state.deck.length > 0 ||
+                        this.props.state.bids.length > 0 ||
+                        this.props.state.autobid !== null ||
+                        (this.props.state.revealed_cards || 0) >=
+                            this.props.state.kitty.length ||
+                        (landlord !== null &&
+                            landlord !== undefined &&
+                            players[landlord].level === "NT"), className: "big" }, "Reveal card from the bottom"),
+                react.createElement(src_BeepButton, null)), bidTakeBacksEnabled: this.props.state.propagated.bid_takeback_policy === "AllowBidTakeback" }));
+        if (this.props.phone) {
+            return bidUI;
+        }
+        return (react.createElement("div", null,
+            showsBoard(this.props.part) && (react.createElement(react.Fragment, null,
+                react.createElement(src_Header, { gameMode: this.props.state.game_mode, chatLink: this.props.state.propagated.chat_link }),
+                playersUI)),
+            showsSeat(this.props.part) && bidUI,
+            showsFooter(this.props.part) && kittyUI));
+    };
+    return DrawInner;
+}(react.Component));
+/// Reads the (possibly seat-bound) `send` from context and hands it to the
+/// class component above.
+var Draw = function (props) {
+    var send = react.useContext(WebsocketProvider_WebsocketContext).send;
+    var phone = usePhone();
+    return react.createElement(DrawInner, Draw_assign({}, props, { send: send, phone: phone }));
+};
+/* harmony default export */ const src_Draw = (Draw);
+
+;// ./src/Trump.tsx
+
+
+
+var TrumpE = function (props) {
+    var trump = props.trump;
+    if ("Standard" in trump) {
+        var _a = trump.Standard, suit_1 = _a.suit, rank_1 = _a.number;
+        var card = preloadedCards/* default */.A.filter(function (v) { return v.typ === suit_1 && v.number === rank_1; })[0].value;
+        return (react.createElement("div", { className: "trump" },
+            "The trump suit is ",
+            react.createElement(src_InlineCard, { card: card }),
+            " (rank ",
+            rank_1,
+            ")"));
+    }
+    else if (trump.NoTrump.number !== undefined &&
+        trump.NoTrump.number !== null) {
+        return react.createElement("div", { className: "trump" },
+            "No trump, rank ",
+            trump.NoTrump.number);
+    }
+    else {
+        return react.createElement("div", { className: "trump" }, "No trump");
+    }
+};
+/* harmony default export */ const Trump = (TrumpE);
+
+// EXTERNAL MODULE: ./node_modules/react-select/dist/react-select.esm.js + 49 modules
+var react_select_esm = __webpack_require__(1023);
+;// ./src/FriendSelect.tsx
+var FriendSelect_assign = (undefined && undefined.__assign) || function () {
+    FriendSelect_assign = Object.assign || function(t) {
+        for (var s, i = 1, n = arguments.length; i < n; i++) {
+            s = arguments[i];
+            for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p))
+                t[p] = s[p];
+        }
+        return t;
+    };
+    return FriendSelect_assign.apply(this, arguments);
+};
+
+
+
+
+
+
+var FriendSelect = function (props) {
+    var handleChange = function (transform) { return function (value) {
+        props.onChange(FriendSelect_assign({ card: props.friend.card, initial_skip: props.friend.initial_skip }, transform(value)));
+    }; };
+    var handleCardChange = handleChange(function (select) { return ({
+        card: select.value,
+    }); });
+    var handleOrdinalChange = handleChange(function (select) { return ({
+        initial_skip: parseInt(select.value, 10),
+    }); });
+    var rank = "Standard" in props.trump
+        ? props.trump.Standard.number
+        : props.trump.NoTrump.number;
+    var cardOptions = [];
+    var currentValue = {};
+    if (props.friend.card !== "") {
+        var c = cardLookup[props.friend.card];
+        currentValue.label = "".concat(c.number).concat(c.typ);
+        currentValue.value = c.value;
+    }
+    var notTrumpFilter = function (c) {
+        var _a;
+        return (c.number !== null &&
+            c.number !== rank &&
+            (!("Standard" in props.trump) || c.typ !== ((_a = props.trump.Standard) === null || _a === void 0 ? void 0 : _a.suit)));
+    };
+    var policyFilters = {
+        PointCardNotAllowed: function (c) {
+            return (notTrumpFilter(c) &&
+                (c.points === 0 || (rank === "A" && c.number === "K")));
+        },
+        HighestCardNotAllowed: function (c) {
+            return (notTrumpFilter(c) &&
+                ((rank !== "A" && c.number !== "A") ||
+                    (rank === "A" && c.number !== "K")));
+        },
+        Unrestricted: function (c) { return notTrumpFilter(c); },
+        TrumpsIncluded: function (_) { return true; },
+    };
+    var policyFilter = policyFilters[props.friend_selection_policy];
+    preloadedCards/* default */.A
+        .filter(function (c) { return policyFilter(c); })
+        .forEach(function (c) {
+        return cardOptions.push({
+            label: "".concat(c.number).concat(c.typ),
+            value: c.value,
+        });
+    });
+    return (react.createElement("div", { className: "friend-select" },
+        react.createElement("div", { style: { width: "100px", display: "inline-block" } },
+            react.createElement(react_select_esm/* default */.Ay, { value: currentValue, onChange: handleCardChange, options: cardOptions, formatOptionLabel: function (_a) {
+                    var value = _a.value;
+                    return value !== undefined && value !== null && value !== "" ? (react.createElement(src_InlineCard, { card: value })) : (value);
+                } })),
+        react.createElement("div", { style: { width: "100px", display: "inline-block", marginLeft: "10px" } },
+            react.createElement(react_select_esm/* default */.Ay, { value: props.friend.initial_skip !== null
+                    ? {
+                        value: "".concat(props.friend.initial_skip),
+                        label: "#".concat(props.friend.initial_skip + 1),
+                    }
+                    : undefined, onChange: handleOrdinalChange, options: array.range(props.num_decks, function (idx) {
+                    return { value: "".concat(idx), label: "#".concat(idx + 1) };
+                }) }))));
+};
+/* harmony default export */ const src_FriendSelect = (FriendSelect);
+
+;// ./src/Friends.tsx
+
+
+var Friends = function (props) {
+    var gameMode = props.gameMode;
+    if (gameMode !== "Tractor") {
+        return (react.createElement("div", { className: "pending-friends" }, gameMode.FindingFriends.friends.map(function (friend, idx) {
+            if (friend.player_id !== null) {
+                return null;
+            }
+            if (friend.card === null ||
+                friend.card === undefined ||
+                friend.card.length === 0) {
+                return null;
+            }
+            return (react.createElement("p", { key: idx },
+                "The person to play the ",
+                nth(friend.initial_skip + 1),
+                " ",
+                react.createElement(src_InlineCard, { card: friend.card }),
+                " is a friend.",
+                " ",
+                props.showPlayed
+                    ? "".concat(friend.initial_skip - friend.skip, " played in previous tricks.")
+                    : ""));
+        })));
+    }
+    else {
+        return react.createElement(react.Fragment, null);
+    }
+};
+function nth(n) {
+    var suffix = ["st", "nd", "rd"][(((((n < 0 ? -n : n) + 90) % 100) - 10) % 10) - 1];
+    return "".concat(n).concat(suffix !== undefined ? suffix : "th");
+}
+/* harmony default export */ const src_Friends = (Friends);
+
+;// ./src/Exchange.tsx
+var Exchange_extends = (undefined && undefined.__extends) || (function () {
+    var extendStatics = function (d, b) {
+        extendStatics = Object.setPrototypeOf ||
+            ({ __proto__: [] } instanceof Array && function (d, b) { d.__proto__ = b; }) ||
+            function (d, b) { for (var p in b) if (Object.prototype.hasOwnProperty.call(b, p)) d[p] = b[p]; };
+        return extendStatics(d, b);
+    };
+    return function (d, b) {
+        if (typeof b !== "function" && b !== null)
+            throw new TypeError("Class extends value " + String(b) + " is not a constructor or null");
+        extendStatics(d, b);
+        function __() { this.constructor = d; }
+        d.prototype = b === null ? Object.create(b) : (__.prototype = b.prototype, new __());
+    };
+})();
+var Exchange_assign = (undefined && undefined.__assign) || function () {
+    Exchange_assign = Object.assign || function(t) {
+        for (var s, i = 1, n = arguments.length; i < n; i++) {
+            s = arguments[i];
+            for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p))
+                t[p] = s[p];
+        }
+        return t;
+    };
+    return Exchange_assign.apply(this, arguments);
+};
+var Exchange_spreadArray = (undefined && undefined.__spreadArray) || function (to, from, pack) {
+    if (pack || arguments.length === 2) for (var i = 0, l = from.length, ar; i < l; i++) {
+        if (ar || !(i in from)) {
+            if (!ar) ar = Array.prototype.slice.call(from, 0, i);
+            ar[i] = from[i];
+        }
+    }
+    return to.concat(ar || Array.prototype.slice.call(from));
+};
+/* tslint:disable:max-classes-per-file variable-name forin */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/// Who should act next in the Exchange phase: the exchanger while kitty
+/// theft bidding is open, otherwise the landlord.
+var exchangeNextPlayer = function (state) {
+    var kittyTheftEnabled = state.propagated.kitty_theft_policy === "AllowKittyTheft";
+    return kittyTheftEnabled &&
+        !state.finalized &&
+        state.exchanger !== null &&
+        state.exchanger !== undefined
+        ? state.exchanger
+        : state.landlord;
+};
+// Wrapper component to handle cache prefilling with hooks, and to read the
+// (possibly seat-bound) send function from context.
+function ExchangeWrapper(props) {
+    var engine = useEngine();
+    var send = react.useContext(WebsocketProvider_WebsocketContext).send;
+    react.useEffect(function () {
+        if (props.state.trump && engine) {
+            // Prefill cache for trump in Exchange component
+            (0,cachePrefill/* prefillCardInfoCache */.j9)(engine, props.state.trump);
+        }
+    }, [props.state.trump, engine]);
+    var phone = usePhone();
+    return react.createElement(Exchange, Exchange_assign({}, props, { send: send, phone: phone }));
+}
+var Exchange = /** @class */ (function (_super) {
+    Exchange_extends(Exchange, _super);
+    function Exchange(props) {
+        var _this = _super.call(this, props) || this;
+        _this.moveCardToKitty = _this.moveCardToKitty.bind(_this);
+        _this.moveCardToHand = _this.moveCardToHand.bind(_this);
+        _this.startGame = _this.startGame.bind(_this);
+        _this.pickUpKitty = _this.pickUpKitty.bind(_this);
+        _this.putDownKitty = _this.putDownKitty.bind(_this);
+        _this.pickFriends = _this.pickFriends.bind(_this);
+        _this.state = {
+            friends: [],
+        };
+        _this.fixFriends = _this.fixFriends.bind(_this);
+        return _this;
+    }
+    Exchange.prototype.fixFriends = function () {
+        if (this.props.state.game_mode !== "Tractor") {
+            var gameMode = this.props.state.game_mode.FindingFriends;
+            var numFriends = gameMode.num_friends;
+            var propFriends = gameMode.friends;
+            if (numFriends !== this.state.friends.length) {
+                if (propFriends.length !== numFriends) {
+                    var friends = Exchange_spreadArray([], this.state.friends, true);
+                    while (friends.length < numFriends) {
+                        friends.push({
+                            card: "",
+                            skip: 0,
+                            initial_skip: 0,
+                            player_id: null,
+                        });
+                    }
+                    while (friends.length > numFriends) {
+                        friends.pop();
+                    }
+                    this.setState({ friends: friends });
+                }
+                else {
+                    this.setState({ friends: propFriends });
+                }
+            }
+        }
+        else {
+            if (this.state.friends.length !== 0) {
+                this.setState({ friends: [] });
+            }
+        }
+    };
+    Exchange.prototype.componentDidMount = function () {
+        this.fixFriends();
+    };
+    Exchange.prototype.componentDidUpdate = function () {
+        this.fixFriends();
+    };
+    Exchange.prototype.moveCardToKitty = function (card) {
+        this.props.send({ Action: { MoveCardToKitty: card } });
+    };
+    Exchange.prototype.moveCardToHand = function (card) {
+        this.props.send({ Action: { MoveCardToHand: card } });
+    };
+    Exchange.prototype.startGame = function (evt) {
+        evt.preventDefault();
+        this.props.send({ Action: "BeginPlay" });
+    };
+    Exchange.prototype.pickUpKitty = function (evt) {
+        evt.preventDefault();
+        this.props.send({ Action: "PickUpKitty" });
+    };
+    Exchange.prototype.putDownKitty = function (evt) {
+        evt.preventDefault();
+        this.props.send({ Action: "PutDownKitty" });
+    };
+    Exchange.prototype.pickFriends = function (evt) {
+        evt.preventDefault();
+        if (this.props.state.game_mode !== "Tractor" &&
+            this.props.state.game_mode.FindingFriends.num_friends ===
+                this.state.friends.length) {
+            this.props.send({
+                Action: {
+                    SetFriends: this.state.friends,
+                },
+            });
+        }
+        else {
+            this.fixFriends();
+        }
+    };
+    Exchange.prototype.render = function () {
+        var _this = this;
+        var exchanger = this.props.state.exchanger === null
+            ? this.props.state.landlord
+            : this.props.state.exchanger;
+        var landlordIdx = -1;
+        var exchangerIdx = -1;
+        var playerId = -1;
+        this.props.state.propagated.players.forEach(function (player, idx) {
+            if (player.id === _this.props.state.landlord) {
+                landlordIdx = idx;
+            }
+            if (player.id === exchanger) {
+                exchangerIdx = idx;
+            }
+            if (player.name === _this.props.name) {
+                playerId = player.id;
+            }
+        });
+        var isLandlord = this.props.state.propagated.players[landlordIdx].name === this.props.name;
+        var isExchanger = this.props.state.propagated.players[exchangerIdx].name ===
+            this.props.name;
+        var kittyTheftEnabled = this.props.state.propagated.kitty_theft_policy === "AllowKittyTheft";
+        var nextPlayer = exchangeNextPlayer(this.props.state);
+        var discardedUI = (react.createElement(react.Fragment, null,
+            react.createElement("h2", null,
+                "Discarded cards ",
+                this.props.state.kitty.length,
+                " /",
+                " ",
+                this.props.state.kitty_size),
+            react.createElement("div", { className: "kitty" }, this.props.state.kitty.map(function (c, idx) { return (react.createElement(src_Card, { trump: _this.props.state.trump, key: idx, onClick: function () { return _this.moveCardToHand(c); }, collapseRight: idx !== _this.props.state.kitty.length - 1, card: c })); }))));
+        var finalizeUI = (react.createElement(react.Fragment, null, kittyTheftEnabled ? (react.createElement("button", { onClick: this.putDownKitty, disabled: this.props.state.kitty.length !== this.props.state.kitty_size, className: "big" }, "Finalize exchanged cards")) : null));
+        var exchangeUI = isExchanger && !this.props.state.finalized ? (react.createElement(react.Fragment, null,
+            react.createElement("h2", null, "Your hand"),
+            react.createElement(src_Cards, { hands: this.props.state.hands, playerId: playerId, onCardClick: function (c) { return _this.moveCardToKitty(c); }, trump: this.props.state.trump }),
+            discardedUI,
+            finalizeUI)) : null;
+        var lastBid = this.props.state.bids[this.props.state.bids.length - 1];
+        var startGame = (react.createElement("button", { onClick: this.startGame, disabled: this.props.state.kitty.length !== this.props.state.kitty_size ||
+                (kittyTheftEnabled &&
+                    !this.props.state.finalized &&
+                    this.props.state.autobid === null), className: "big" }, "Start game"));
+        var playersUI = (react.createElement(src_Players, { players: this.props.state.propagated.players, observers: this.props.state.propagated.observers, landlord: this.props.state.landlord, next: nextPlayer, name: this.props.name }));
+        var removedUI = (react.createElement(react.Fragment, null, (this.props.state.removed_cards || []).length > 0 ? (react.createElement("p", null,
+            "Note:",
+            " ",
+            (this.props.state.removed_cards || []).map(function (c) { return (react.createElement(src_InlineCard, { key: c, card: c })); }),
+            " ",
+            "have been removed from the deck")) : null));
+        var friendUI = this.props.state.game_mode !== "Tractor" && isLandlord ? (react.createElement("div", null,
+            react.createElement(src_Friends, { gameMode: this.props.state.game_mode, showPlayed: false }),
+            this.state.friends.map(function (friend, idx) {
+                var onChange = function (x) {
+                    var newFriends = Exchange_spreadArray([], _this.state.friends, true);
+                    newFriends[idx] = x;
+                    _this.setState({ friends: newFriends });
+                    _this.fixFriends();
+                };
+                return (react.createElement(src_FriendSelect, { onChange: onChange, key: idx, friend: friend, trump: _this.props.state.trump, friend_selection_policy: _this.props.state.propagated.friend_selection_policy, num_decks: _this.props.state.num_decks }));
+            }),
+            react.createElement("button", { onClick: this.pickFriends, className: "big" }, "Pick friends"))) : null;
+        var bottomUI = (react.createElement(src_LabeledPlay, { className: "kitty", trump: this.props.state.trump, cards: this.props.state.kitty, label: "\u5E95\u724C" }));
+        var bidUI = kittyTheftEnabled &&
+            this.props.state.finalized &&
+            this.props.state.autobid === null &&
+            (!isExchanger || lastBid.epoch + 1 !== this.props.state.epoch) ? (react.createElement(react.Fragment, null,
+            react.createElement(src_BidArea, { board: playersUI, footer: this.props.phone ? (react.createElement(react.Fragment, null,
+                    friendUI,
+                    bottomUI)) : undefined, bids: this.props.state.bids, autobid: this.props.state.autobid, hands: this.props.state.hands, epoch: this.props.state.epoch, name: this.props.name, landlord: this.props.state.propagated.landlord, players: this.props.state.propagated.players, bidPolicy: this.props.state.propagated.bid_policy, bidReinforcementPolicy: this.props.state.propagated.bid_reinforcement_policy, jokerBidPolicy: this.props.state.propagated.joker_bid_policy, numDecks: this.props.state.num_decks, header: react.createElement("h2", null,
+                    "Bids (round ",
+                    this.props.state.epoch + 1,
+                    " of bidding)"), suffixButtons: react.createElement(react.Fragment, null,
+                    react.createElement("button", { onClick: this.pickUpKitty, disabled: lastBid.id !== playerId ||
+                            lastBid.epoch !== this.props.state.epoch, className: "big" }, "Pick up cards from the bottom"),
+                    isLandlord ? startGame : null), bidTakeBacksEnabled: this.props.state.propagated.bid_takeback_policy ===
+                    "AllowBidTakeback" }),
+            this.props.phone ? null : bottomUI)) : null;
+        if (this.props.phone) {
+            if (bidUI !== null) {
+                return bidUI;
+            }
+            var seated = playerId >= 0;
+            return (react.createElement(src_PhoneFrame, { title: "\u5E95\u724C", actions: seated && (exchangeUI !== null || isLandlord) ? (react.createElement(react.Fragment, null,
+                    exchangeUI !== null ? finalizeUI : null,
+                    isLandlord ? startGame : null)) : undefined, hand: seated ? (react.createElement(src_Cards, { hands: this.props.state.hands, playerId: playerId, onCardClick: exchangeUI !== null
+                        ? function (c) { return _this.moveCardToKitty(c); }
+                        : undefined, trump: this.props.state.trump })) : undefined },
+                playersUI,
+                removedUI,
+                exchangeUI !== null ? discardedUI : react.createElement("p", null, "Waiting..."),
+                friendUI));
+        }
+        return (react.createElement("div", null,
+            showsBoard(this.props.part) && (react.createElement(react.Fragment, null,
+                react.createElement(src_Header, { gameMode: this.props.state.game_mode, chatLink: this.props.state.propagated.chat_link }),
+                playersUI,
+                react.createElement(Trump, { trump: this.props.state.trump }),
+                removedUI)),
+            showsSeat(this.props.part) && (react.createElement(react.Fragment, null,
+                friendUI,
+                exchangeUI,
+                exchangeUI === null && bidUI === null && playerId >= 0 ? (react.createElement(react.Fragment, null,
+                    react.createElement(src_Cards, { hands: this.props.state.hands, playerId: playerId, trump: this.props.state.trump }),
+                    react.createElement("p", null, "Waiting..."))) : null,
+                playerId !== nextPlayer && react.createElement(src_BeepButton, null),
+                isLandlord && bidUI === null ? startGame : null,
+                bidUI))));
+    };
+    return Exchange;
+}(react.Component));
+/* harmony default export */ const src_Exchange = (ExchangeWrapper);
+
+;// ./src/Credits.tsx
+
+
+
+var Credits_contentStyle = {
+    position: "absolute",
+    top: "50%",
+    left: "50%",
+    transform: "translate(-50%, -50%)",
+};
+var changeLogVersion = 30;
+var ChangeLog = function () {
+    var _a = react.useState(false), modalOpen = _a[0], setModalOpen = _a[1];
+    var _b = react.useContext(AppStateContext), state = _b.state, updateState = _b.updateState;
+    react.useEffect(function () {
+        if (state.changeLogLastViewed !== changeLogVersion) {
+            setModalOpen(true);
+        }
+    }, []);
+    return (react.createElement(react.Fragment, null,
+        react.createElement("a", { onClick: function (evt) {
+                evt.preventDefault();
+                setModalOpen(true);
+            }, href: window.location.href }, "Change Log"),
+        react.createElement((lib_default()), { isOpen: modalOpen, onRequestClose: function () {
+                setModalOpen(false);
+                updateState({ changeLogLastViewed: changeLogVersion });
+            }, shouldCloseOnOverlayClick: true, shouldCloseOnEsc: true, style: { content: Credits_contentStyle } },
+            react.createElement("h2", null, "For new players"),
+            react.createElement("p", null,
+                "If you haven't learned to play the game yet, consider reading the",
+                " ",
+                react.createElement("a", { href: "rules.html", target: "_blank" }, "rules"),
+                "."),
+            react.createElement("p", null, "There are a wide variety of game settings which may suit the way you normally play, e.g. changing the number of decks, how scoring works, etc. These can be changed before every round."),
+            react.createElement("p", null, "There are also a bunch of UI customizations that you may want to turn on (or leave off) -- click the gear icon at the top of the screen once you're in the game."),
+            react.createElement("h2", null, "Change Log"),
+            react.createElement("p", null, "12/4/2026:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "Ratings: the margin (how far the losers got, or the points gap in Fight the Landlord) now moves a result's value by up to 20% instead of 5%. All rated matches were recomputed."),
+                react.createElement("li", null, "Fight the Landlord: an auto-pass button.")),
+            react.createElement("p", null, "12/2/2026:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "The autocounter setting replaces hiding played cards: off, low or high (which unseen cards are left in each suit, and how many)."),
+                react.createElement("li", null, "Spectators watching a hand see it below the table, with the autocounter on high. In 1v1, watching a player shows both of their hands."),
+                react.createElement("li", null, "Autodraw is slower."),
+                react.createElement("li", null, "Rated matches start only with everyone at the same rank. The max rank and game start policy settings are gone."),
+                react.createElement("li", null, "Time controls (off by default). Out of time, you get 5 seconds per play. \u2728 suggests the lowest legal play.")),
+            react.createElement("p", null, "11/23/2026:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "The leaderboards have a page of their own (linked from the lobby), with the best average rank gain / loss per round in Tractor and the best average points per round in Fight the Landlord."),
+                react.createElement("li", null, "A spectator watching a hand in Fight the Landlord now sees the cards at the top, as in Tractor."),
+                react.createElement("li", null, "Any two players can agree to reset a game that is in progress, so a player having to leave does not hold the room up.")),
+            react.createElement("p", null, "11/10/2026:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "Added \u6597\u5730\u4E3B / Fight the Landlord.")),
+            react.createElement("p", null, "11/8/2026:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "Spectators can watch a player's hand (room setting \u201Cshadowing\u201D), the room type can be switched between matches from the lobby, and the rules page draws its cards again."),
+                react.createElement("li", null, "Leading: every valid way to group the cards can be chosen under \u201COther ways to throw these cards\u201D (a pair as two singles, a tractor as its pairs, ...). The usual throw rules apply to each part, and the chat shows the parts separated by +."),
+                react.createElement("li", null, "The bottom can only be picked up 5 seconds after the last card drawn or the last beatable bid, so nobody can rush past a bid.")),
+            react.createElement("p", null, "9/21/2026:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "Rating changes are now a fifth of what they were: a shutout between equal players at first-to-5 moves each rating by 36 points instead of 180, and a first-to-3 by 12. All rated matches were recomputed.")),
+            react.createElement("p", null, "9/20/2026:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "Rating changes are now almost entirely about who won: how far the losers got only moves a match's value by up to 5%, and a result is never punished (winners can't lose points, losers can't gain any). The rated matches played so far were recomputed under the new rule.")),
+            react.createElement("p", null, "9/18/2026 (this fork):"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "Accounts: Sign in with Google, and your in-game name is always your account name. There are no passwords here at all."),
+                react.createElement("li", null,
+                    "Matches: a room plays \u201Cfirst to rank N\u201D matches (5 by default, changeable in the game settings). The first round of a match only starts once ",
+                    react.createElement("em", null, "every"),
+                    " player has clicked start; the match ends the moment someone reaches the target rank, and everyone goes back to rank 2."),
+                react.createElement("li", null, "Rated matches: rooms are rated by default, and a rated match moves an Elo-style rating once, when it ends, by an amount that depends on the ratings involved and the final margin (see RATINGS.md). Two ladders, team and 1v1, with a leaderboard on the landing page. Rounds are never rated on their own."),
+                react.createElement("li", null, "Rounds now end by themselves as soon as the cards left can't change the result and the bottom holds no points, so the manual \u201Cend game early\u201D button is gone."),
+                react.createElement("li", null, "Account pages: per-player ratings, statistics and match history. Click any player's name to open theirs."),
+                react.createElement("li", null, "1v1 rooms: exactly two people, each playing both seats of a team, rated on their own ladder."),
+                react.createElement("li", null, "New defaults: fast autodraw, no taking back bids or plays, and the bottom penalty is 2^n (n = the size of the largest component of the last trick). All are still room settings; only the defaults changed."),
+                react.createElement("li", null, "Removed Sentry error reporting and the upstream social metadata.")),
+            react.createElement("p", null, "3/18/2026:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "Added bomb card support for games with 4+ decks. A bomb is 4 or more identical cards played together, which beats any other play of the same size. Can be configured to require suit-following or allow any suit. Disabled by default; enable under \u201Cmore game settings\u201D.")),
+            react.createElement("p", null, "7/10/2023:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "Added a confirmation check from another player when resetting the game")),
+            react.createElement("p", null, "1/20/2024:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "Added the ability to protect both longer tuples and tractors at the same time.")),
+            react.createElement("p", null, "2/24/2023:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "Added the ability to list a room publicly for others to join (thanks jimmyfang94!)")),
+            react.createElement("p", null, "1/18/2023:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "Fixed performance issue when playing tricks with many cards"),
+                react.createElement("li", null, "Added suggested play button")),
+            react.createElement("p", null, "1/11/2023:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "Fixed rendering of card icons")),
+            react.createElement("p", null, "1/10/2023:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "Changed default UI setting to \u201Cshow cards in player order\u201D."),
+                react.createElement("li", null, "Added icons (can be turned off) for point cards and trump cards.")),
+            react.createElement("p", null, "12/28/2023:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "Fix bug where over-trumping a trumped throw would sometimes not work.")),
+            react.createElement("p", null, "9/25/2022:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "Add the ability to disable joker bids"),
+                react.createElement("li", null, "Add the ability to set autodraw speed")),
+            react.createElement("p", null, "4/17/2022:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "Add the ability to hide the chat box and move the points progress bar in the settings pane.")),
+            react.createElement("p", null, "3/07/2022:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "Add the ability to choose the final level (NT or A) in difficulty settings.")),
+            react.createElement("p", null, "2/05/2022:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "Added long-missing support for no-trump rank after A."),
+                react.createElement("li", null, "Added setting to show player name in title bar."),
+                react.createElement("li", null, "Added ability to set meta-rank (behind checkbox).")),
+            react.createElement("p", null, "7/04/2021:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "Added option to customize the minimum tractor size under \u201Cmore game settings\u201D")),
+            react.createElement("p", null, "6/18/2021:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "Added option for higher suit non-joker bids to outbid non-joker bids.")),
+            react.createElement("p", null, "3/21/2021:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "Added option to view (most of) the UI in dark mode."),
+                react.createElement("li", null, "Added button to randomize the player order."),
+                react.createElement("li", null, "Added button to check if everyone is ready.")),
+            react.createElement("p", null, "3/15/2021:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "Added option in Finding Friends to select friends using trumps.")),
+            react.createElement("p", null, "2/15/2021:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "Support protecting tractors from four-of-a-kind.")),
+            react.createElement("p", null, "2/4/2021:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "Support configuring custom deck properties, like short decks or removing jokers.")),
+            react.createElement("p", null, "2/2/2021:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "Fix bug where unselecting cards would temporarily remove them from the game.")),
+            react.createElement("p", null, "1/31/2021:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "Players can now choose kitty sizes which require cards to be removed from the game.")),
+            react.createElement("p", null, "1/27/2021:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "When ending the game early, let players see what cards were remaining.")),
+            react.createElement("p", null, "1/22/2021:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "Add the ability to end the game early when there are insufficient points remaining to matter.")),
+            react.createElement("p", null, "1/21/2021:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "Add a scoring progress bar with point thresholds."),
+                react.createElement("li", null, "Add a setting to prevent friends from joining twice (in difficulty settings).")),
+            react.createElement("p", null, "1/18/2021:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "Amend the \u201CPointCardNotAllowed\u201D friend selection policy. King is now a valid friend when the landlord's rank is Ace.")),
+            react.createElement("p", null, "1/8/2021:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "Add settings for reinforcing a bid after it has been overturned, and for overbidding yourself."),
+                react.createElement("li", null, "Add a setting to show debug information, to help with more detailed bug reports.")),
+            react.createElement("p", null, "12/11/2020:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "Support a friend selection policy that disallows point cards.")),
+            react.createElement("p", null, "12/07/2020:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "Add a setting which hides the indication of which player that can defeat a throw."),
+                react.createElement("li", null, "Add a card-protection setting which disables format-based play requirements.")),
+            react.createElement("p", null, "11/22/2020:"),
+            react.createElement("ul", null,
+                react.createElement("li", null,
+                    "More rigorously define trick-format decomposition, especially when more than four decks are involved. See the issues referenced in",
+                    " ",
+                    react.createElement("a", { href: "https://github.com/rbtying/shengji/pull/258/files", target: "_blank", rel: "noreferrer" }, "PR #258"),
+                    " ",
+                    "for details.")),
+            react.createElement("p", null, "11/13/2020:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "Fix bug in longest-component throw-evaluation policy where the winner for tricks of single cards was always the first player.")),
+            react.createElement("p", null, "11/11/2020:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "Support a throw evaluation policy based on the longest component.")),
+            react.createElement("p", null, "11/01/2020:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "Support more granular step sizes in scoring settings on a per-number-of-decks basis.")),
+            react.createElement("p", null, "9/27/2020:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "Support limiting joker/no-trump bids in games with more than two decks.")),
+            react.createElement("p", null, "9/18/2020:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "Fix performance issues in long games.")),
+            react.createElement("p", null, "8/30/2020:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "Support end of game kitty reveal.")),
+            react.createElement("p", null, "8/09/2020:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "Support configuring different score thresholds for each game.")),
+            react.createElement("p", null, "8/07/2020:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "Allow card colors to be customized"),
+                react.createElement("li", null, "Add option to play sound during draw. Sound sourced from dersuperanton at freesound.org")),
+            react.createElement("p", null, "8/02/2020:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "Support beeps in exchange phase")),
+            react.createElement("p", null, "7/26/2020:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "Fix a bug where throws in trump of the trump-rank-card would be incorrectly blocked"),
+                react.createElement("li", null, "Implement helper which lets you know what plays you can make and tells you about format-decompositions"),
+                react.createElement("li", null, "Allow player to specify preferred grouping in case of ambiguity, e.g. 22333 as either [22][333] or [2233][3]"),
+                react.createElement("li", null, "Add UI hint which shows you cards in the same suit"),
+                react.createElement("li", null, "Add UI setting which allows you to separate cards by suit")),
+            react.createElement("p", null, "7/23/2020:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "Move a bunch of settings into modals to make interface cleaner")),
+            react.createElement("p", null, "7/19/2020:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "Bid by clicking on a predefined set of valid bids")),
+            react.createElement("p", null, "7/18/2020:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "Allow zero-sized kitty in the UI")),
+            react.createElement("p", null, "7/15/2020:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "Add game option for limiting who can start a game")),
+            react.createElement("p", null, "7/09/2020:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "Add a game option for (disallowing) shadowing of other players")),
+            react.createElement("p", null, "7/02/2020:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "(#21) Add a screen and confetti when you successfully defend A!")),
+            react.createElement("p", null, "7/02/2020:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "(#171) Add game option disable taking back bids"),
+                react.createElement("li", null, "(#68) Add game option disable taking back plays"),
+                react.createElement("li", null, "(#17) Add game option for \u201Cstealing\u201D the bottom cards")),
+            react.createElement("p", null, "7/01/2020:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "Add the option to use SVG cards rather than text cards.")),
+            react.createElement("p", null, "6/28/2020:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "(#163) add game option to reward a bonus level for landlord team to win with a smaller size team")),
+            react.createElement("p", null, "6/26/2020:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "(#160) add game option to allow outbid only with more cards")),
+            react.createElement("p", null, "6/25/2020:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "(#158) add user option to display bid cards in separate row in Draw stage")),
+            react.createElement("p", null, "6/24/2020:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "(#156) add FirstLandlordSelectionPolicy to set the first bidder as landlord when no landlord is selected")),
+            react.createElement("p", null, "6/21/2020:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "(#145) Save, load, reset game settings"),
+                react.createElement("li", null, "(#154) Landlord emoji option")),
+            react.createElement("p", null, "6/20/2020:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "Add the ability to wrap-around after defending on A."),
+                react.createElement("li", null, "Show throw breakdowns in the UI to make throws more obvious.")),
+            react.createElement("p", null, "6/17/2020:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "Fix bug where points display was highlighted blue.")),
+            react.createElement("p", null, "6/14/2020:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "Fix bug where previous-trick showed current trick."),
+                react.createElement("li", null, "(#134) Fix bug where defend-points allowed defending team to skip defending points.")),
+            react.createElement("p", null, "6/13/2020:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "(#133) Improve trick list to show landlord, better coloring of team and winning trick.")),
+            react.createElement("p", null, "6/12/2020:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "(#131) Add option to disallow using highest non-trump card to select friend.")),
+            react.createElement("p", null, "6/7/2020:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "(#127) Simplify friend selection description.")),
+            react.createElement("p", null, "6/6/2020:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "(#125) Highlight all members of the landlord's team in the trick view.")),
+            react.createElement("p", null, "6/5/2020:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "Fix a bug (#35) so as to disallow picking trump cards as friend.")),
+            react.createElement("p", null, "5/25/2020:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "Fix bug in longest-tuple-protected mode where tractors of longer tuples would erroneously get drawn out."),
+                react.createElement("li", null, "Add support for throw evaluation based on the highest card in the throw.")),
+            react.createElement("p", null, "5/24/2020:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "Add game result statistics tracking.")),
+            react.createElement("p", null, "5/13/2020:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "Add an option to protect triples from being drawn out by pairs"),
+                react.createElement("li", null, "Fill in the suit character in the trump UI")),
+            react.createElement("p", null, "5/8/2020:"),
+            react.createElement("ul", null,
+                react.createElement("li", null, "When leader is set to winner-of-bid, players bid their own levels rather than a random selected one."),
+                react.createElement("li", null, "Card labels are not visible above the settings pane."),
+                react.createElement("li", null, "Cards can be revealed from the bottom when the deck is fully drawn to determine trump.")),
+            react.createElement("hr", null),
+            react.createElement("p", null, "Changes prior to 5/8/2020 not listed"))));
+};
+var Credits = function () { return (react.createElement("div", { className: "credits" },
+    react.createElement("p", null,
+        "This is a vibecoded clone of",
+        " ",
+        react.createElement("a", { href: "https://robertying.com/shengji/", target: "_blank", rel: "noreferrer" }, "Robert Ying's shengji"),
+        ". All of the real work is Robert Ying (",
+        react.createElement("a", { href: "mailto:me@robertying.com" }, "me@robertying.com"),
+        "), Abra Shen and other",
+        " ",
+        react.createElement("a", { href: "https://github.com/rbtying/shengji/graphs/contributors", target: "_blank", rel: "noreferrer" }, "friends"),
+        "; the original is on",
+        " ",
+        react.createElement("a", { href: "https://github.com/rbtying/shengji", target: "_blank", rel: "noreferrer" }, "GitHub"),
+        "."),
+    react.createElement("p", { className: "donate" },
+        "If you enjoy this, please donate to Robert Ying: Venmo @Robert-Ying, or via",
+        " ",
+        react.createElement("a", { href: "https://donate.stripe.com/aEU8x982f3oj4Ja7ss", target: "_blank", rel: "noreferrer" }, "other payment methods"),
+        ".",
+        react.createElement("span", { style: { float: "right" } },
+            react.createElement(ChangeLog, null))))); };
+/* harmony default export */ const src_Credits = (Credits);
+
+;// ./src/Beeper.tsx
+
+
+
+var defaultBeeper = function () { return src_beep(3, 440, 200); };
+var Beeper = function (_a) {
+    var _b = _a.beeper, beeper = _b === void 0 ? defaultBeeper : _b, _c = _a.interval, interval = _c === void 0 ? 5000 : _c;
+    var _d = react.useContext(TimerProvider/* TimerContext */.P), setInterval = _d.setInterval, clearInterval = _d.clearInterval;
+    react.useEffect(function () {
+        beeper();
+        var timer = setInterval(beeper, interval);
+        return function () { return clearInterval(timer); };
+    }, []);
+    return null;
+};
+/* harmony default export */ const src_Beeper = (Beeper);
+
+;// ./src/Trick.tsx
+
+
+
+
+
+
+
+var TrickE = function (props) {
+    var _a;
+    var phone = usePhone();
+    var namesById = array.mapObject(props.players, function (p) { return [
+        String(p.id),
+        p.name,
+    ]; });
+    var blankCards = props.trick.played_cards.length > 0
+        ? Array(props.trick.played_cards[0].cards.length).fill("🂠")
+        : ["🂠"];
+    var betterPlayer = props.trick.played_cards.length > 0
+        ? props.trick.played_cards[0].better_player
+        : null;
+    var playedByID = {};
+    var cardsFromMappingByID = {};
+    var playOrder = [];
+    props.trick.played_cards.forEach(function (played, idx) {
+        playOrder.push(played.id);
+        playedByID[played.id] = played;
+        var m = props.trick.played_card_mappings
+            ? props.trick.played_card_mappings[idx]
+            : undefined;
+        if (m !== undefined && m !== null && m.length > 0) {
+            // We should coalesce blocks of `Repeated` of count 1 together, since
+            // that displays more nicely.
+            var mapping_1 = [];
+            var singles_1 = [];
+            m.forEach(function (mm) {
+                if ("Repeated" in mm && mm.Repeated.count === 1) {
+                    singles_1.push(mm.Repeated.card.card);
+                }
+                else if ("Repeated" in mm) {
+                    mapping_1.push(array.range(mm.Repeated.count, function (_) { return mm.Repeated.card.card; }));
+                }
+                else if ("Tractor" in mm) {
+                    mapping_1.push(mm.Tractor.members.flatMap(function (mmm) {
+                        return array.range(mm.Tractor.count, function (_) { return mmm.card; });
+                    }));
+                }
+            });
+            mapping_1.push(singles_1);
+            cardsFromMappingByID[played.id] = mapping_1;
+        }
+    });
+    if (props.showTrickInPlayerOrder) {
+        playOrder = props.players.map(function (p) { return p.id; });
+    }
+    else {
+        props.trick.player_queue.forEach(function (id) { return playOrder.push(id); });
+    }
+    var isRainbow = ((_a = props.trick.trick_format) === null || _a === void 0 ? void 0 : _a.is_rainbow) === true;
+    return (react.createElement("div", { className: "trick" },
+        isRainbow && (react.createElement("div", { style: { fontWeight: "bold", marginBottom: "4px" } }, "\uD83C\uDF08 Rainbow trick \u2014 play same rank across \u22654 suits to counter")),
+        playOrder.map(function (id) {
+            var _a, _b, _c, _d, _e, _f;
+            var winning = props.trick.current_winner === id;
+            var better = betterPlayer === id;
+            var cards = id in playedByID ? playedByID[id].cards : blankCards;
+            var suffix = winning ? (react.createElement(react.Fragment, null,
+                " ",
+                react.createElement(react_tooltip_min/* Tooltip */.m_, { id: "winningTip", place: "bottom" }),
+                react.createElement("span", { "data-tooltip-id": "winningTip", "data-tooltip-content": "Current winner of trick" },
+                    "(",
+                    react.createElement("code", null, "!"),
+                    ")"))) : better ? (react.createElement(react.Fragment, null,
+                " ",
+                react.createElement(react_tooltip_min/* Tooltip */.m_, { id: "betterTip", place: "bottom" }),
+                react.createElement("span", { "data-tooltip-id": "betterTip", "data-tooltip-content": "First player who can prevent the attempted throw" },
+                    "(",
+                    react.createElement("code", null, "-"),
+                    ")"))) : (react.createElement(react.Fragment, null));
+            if (phone) {
+                var played = playedByID[id];
+                var lead_1 = ((_a = props.trick.played_cards[0]) === null || _a === void 0 ? void 0 : _a.id) === id;
+                var groups = ((_b = cardsFromMappingByID[id]) !== null && _b !== void 0 ? _b : (played ? [played.cards] : [])).filter(function (g) { return g.length > 0; });
+                return (react.createElement("div", { key: id, className: classnames_default()("phone-play", {
+                        winning: winning,
+                        landlord: id === props.landlord || ((_c = props.landlords_team) === null || _c === void 0 ? void 0 : _c.includes(id)),
+                    }) },
+                    react.createElement("div", { className: classnames_default()("phone-play-name", {
+                            next: props.next !== undefined &&
+                                props.next !== null &&
+                                props.next === id,
+                        }) },
+                        namesById[id],
+                        id === props.landlord ? " " + props.landlord_suffix : "",
+                        better ? " (-)" : ""),
+                    react.createElement("div", { className: "phone-play-cards" },
+                        groups.map(function (g, gidx) { return (react.createElement(react.Fragment, { key: gidx },
+                            gidx > 0 ? (react.createElement("span", { className: "phone-plus" }, lead_1 ? "+" : "")) : null,
+                            g.map(function (card, idx) { return (react.createElement(src_PhoneCard, { card: card, key: idx })); }))); }),
+                        ((_d = played === null || played === void 0 ? void 0 : played.bad_throw_cards) !== null && _d !== void 0 ? _d : []).length > 0 ? (react.createElement("span", { className: "phone-bad-throw" }, played.bad_throw_cards.map(function (card, idx) { return (react.createElement(src_PhoneCard, { card: card, key: idx })); }))) : null)));
+            }
+            var className = classnames_default()(winning
+                ? "winning"
+                : props.trick.player_queue[0] === id
+                    ? "notify"
+                    : "", {
+                landlord: id === props.landlord || ((_e = props.landlords_team) === null || _e === void 0 ? void 0 : _e.includes(id)),
+            });
+            return (react.createElement(src_LabeledPlay, { key: id, id: id, label: react.createElement(react.Fragment, null,
+                    namesById[id] +
+                        (id === props.landlord ? " " + props.landlord_suffix : ""),
+                    suffix), className: className, groupedCards: cardsFromMappingByID[id], cards: cards, trump: props.trick.trump, next: props.next, moreCards: (_f = playedByID[id]) === null || _f === void 0 ? void 0 : _f.bad_throw_cards }));
+        })));
+};
+/* harmony default export */ const Trick = (TrickE);
+
 ;// ./src/AutoPlayButton.tsx
 
+
+
+/// Past this many cards the phone button only says how many.
+var MAX_LISTED = 7;
 var AutoPlayButton = function (props) {
     var onSubmit = props.onSubmit, canSubmit = props.canSubmit, isCurrentPlayerTurn = props.isCurrentPlayerTurn, playDescription = props.playDescription, currentWinner = props.currentWinner, unsetAutoPlayWhenWinnerChanges = props.unsetAutoPlayWhenWinnerChanges;
     var _a = react.useState(null), autoplay = _a[0], setAutoplay = _a[1];
@@ -8956,7 +9397,19 @@ var AutoPlayButton = function (props) {
             setAutoplay({ observedWinner: currentWinner });
         }
     };
-    return (react.createElement("button", { className: "big", onClick: handleClick, disabled: !canSubmit }, isCurrentPlayerTurn
+    var phone = usePhone();
+    if (phone && props.cards.length > 0) {
+        return (react.createElement("button", { className: "big phone-main", onClick: handleClick, disabled: !canSubmit },
+            isCurrentPlayerTurn
+                ? "Play "
+                : autoplay !== null
+                    ? "Don't autoplay "
+                    : "Autoplay ",
+            props.cards.length > MAX_LISTED
+                ? "".concat(props.cards.length, " cards")
+                : props.cards.map(function (c, i) { return react.createElement(src_InlineCard, { card: c, key: i }); })));
+    }
+    return (react.createElement("button", { className: "big phone-main", onClick: handleClick, disabled: !canSubmit }, isCurrentPlayerTurn
         ? "Play selected cards".concat(playDescription !== null ? " (" + playDescription + ")" : "")
         : autoplay !== null
             ? "Don't autoplay selected cards"
@@ -9046,6 +9499,8 @@ var Play_spreadArray = (undefined && undefined.__spreadArray) || function (to, f
 
 
 
+
+
 var Play_contentStyle = {
     position: "absolute",
     top: "50%",
@@ -9055,6 +9510,7 @@ var Play_contentStyle = {
 var Play = function (props) {
     var _a, _b;
     var send = react.useContext(WebsocketProvider_WebsocketContext).send;
+    var phone = usePhone();
     var settings = react.useContext(SettingsContext);
     var watchChoice = react.useContext(WatchContext).choice;
     var browsedTrick = react.useContext(TrickBrowseContext).trick;
@@ -9295,79 +9751,102 @@ var Play = function (props) {
     var board = showsBoard(props.part);
     var seat = showsSeat(props.part);
     var footer = showsFooter(props.part);
+    var boardNotes = (react.createElement(react.Fragment, null,
+        react.createElement(src_Friends, { gameMode: playPhase.game_mode, showPlayed: true }),
+        playPhase.removed_cards.length > 0 ? (react.createElement("p", null,
+            "Note:",
+            " ",
+            playPhase.removed_cards.map(function (c) { return (react.createElement(src_InlineCard, { key: c, card: c })); }),
+            " ",
+            "have been removed from the deck")) : null));
+    var pointsBarUI = (react.createElement(ProgressBarDisplay, { points: playPhase.points, penalties: playPhase.penalties, decks: playPhase.decks, trump: playPhase.trump, players: playPhase.propagated.players, landlordTeam: playPhase.landlords_team, landlord: playPhase.landlord, hideLandlordPoints: playPhase.propagated.hide_landlord_points, gameScoringParameters: playPhase.propagated.game_scoring_parameters, smallerTeamSize: smallerTeamSize }));
+    var trickUI = (react.createElement(Trick, { trick: browsedTrick !== null && browsedTrick !== void 0 ? browsedTrick : playPhase.trick, players: playPhase.propagated.players, landlord: playPhase.landlord, landlord_suffix: landlordSuffix, landlords_team: playPhase.landlords_team, next: browsedTrick !== null ? null : nextPlayer, name: props.name, showTrickInPlayerOrder: props.showTrickInPlayerOrder }));
+    var endedNote = (react.createElement("p", { className: "game-ended-early" }, "The remaining cards can't change the result, so this round is over"));
+    var remainingUI = (react.createElement("div", null,
+        react.createElement("p", null, "Cards remaining (that were not played):"),
+        playPhase.propagated.players.map(function (p) { return (react.createElement(src_LabeledPlay, { key: p.id, trump: playPhase.trump, label: p.name, cards: getCardsFromHand(p.id).flatMap(function (g) { return g.cards; }) })); })));
+    var autoPlayUI = (react.createElement(src_AutoPlayButton, { cards: selected, onSubmit: playCards, playDescription: chosen !== null && lastPlay === undefined ? chosen.description : null, canSubmit: canPlay, currentWinner: playPhase.trick.current_winner, unsetAutoPlayWhenWinnerChanges: props.unsetAutoPlayWhenWinnerChanges, isCurrentPlayerTurn: isCurrentPlayerTurn }));
+    var helperUI = (react.createElement(react.Fragment, null, !isSpectator &&
+        playPhase.trick.player_queue.includes(currentPlayer.id) ? (react.createElement(TrickFormatHelper, { format: (_a = playPhase.trick.trick_format) !== null && _a !== void 0 ? _a : null, trick: playPhase.trick, bombPolicy: (_b = playPhase.propagated.bomb_policy) !== null && _b !== void 0 ? _b : "NoBombs", hands: playPhase.hands, playerId: currentPlayer.id, trickDrawPolicy: playPhase.propagated.trick_draw_policy, setSelected: function (newSelected) {
+            updateSelectionAndGrouping(newSelected, playPhase.trump, playPhase.propagated.tractor_requirements);
+        } })) : null));
+    var groupingsUI = (react.createElement(react.Fragment, null, lastPlay === undefined && isCurrentPlayerTurn && grouping.length > 1 && (react.createElement("div", { className: "groupings" },
+        naturalGroupings.length > 1 && chosen === null && (react.createElement(react.Fragment, null,
+            react.createElement("p", null, "Select interpretation:"),
+            naturalGroupings.map(function (g, gidx) { return (react.createElement("button", { key: gidx, onClick: function (evt) {
+                    evt.preventDefault();
+                    setChosen(g);
+                }, className: "big" }, describeGrouping(g))); }))),
+        otherGroupings.length > 0 && (react.createElement("p", null,
+            react.createElement("a", { href: window.location.href, onClick: function (evt) {
+                    evt.preventDefault();
+                    setShowMoreGroupings(!showMoreGroupings);
+                } }, showMoreGroupings
+                ? "Hide other groupings"
+                : "Other ways to throw"))),
+        showMoreGroupings && (react.createElement("div", { className: "other-groupings" }, Play_spreadArray(Play_spreadArray([], naturalGroupings, true), otherGroupings, true).map(function (g, gidx) { return (react.createElement("button", { key: gidx, onClick: function (evt) {
+                evt.preventDefault();
+                setChosen(g);
+            }, className: classnames_default()("normal", {
+                "grouping-chosen": chosen === g,
+            }) }, describeGrouping(g))); }))),
+        chosen !== null && chosen.natural === false && (react.createElement("p", null,
+            "Playing as ",
+            describeGrouping(chosen)))))));
+    var handUI = (react.createElement(src_Cards, { hands: playPhase.hands, playerId: currentPlayer.id, trump: playPhase.trump, selectedCards: selected, onSelect: function (newSelected) {
+            updateSelectionAndGrouping(newSelected, playPhase.trump, playPhase.propagated.tractor_requirements);
+        }, notifyEmpty: isCurrentPlayerTurn }));
+    var footerUI = (react.createElement(react.Fragment, null,
+        !(isSpectator && watchChoice.hideCounter) && (react.createElement(src_Autocounter, { groups: playPhase.unseen })),
+        playPhase.last_trick !== undefined &&
+            playPhase.last_trick !== null &&
+            props.showLastTrick ? (react.createElement("div", null,
+            react.createElement("p", null, "Previous trick"),
+            react.createElement(Trick, { trick: playPhase.last_trick, players: playPhase.propagated.players, landlord: playPhase.landlord, landlord_suffix: landlordSuffix, landlords_team: playPhase.landlords_team, name: props.name, showTrickInPlayerOrder: props.showTrickInPlayerOrder }))) : null,
+        playPhase.propagated.game_scoring_parameters ? (react.createElement(src_Points, { points: playPhase.points, penalties: playPhase.penalties, decks: playPhase.decks || [], players: playPhase.propagated.players, landlordTeam: playPhase.landlords_team, landlord: playPhase.landlord, trump: playPhase.trump, hideLandlordPoints: playPhase.propagated.hide_landlord_points || false, gameScoringParameters: playPhase.propagated.game_scoring_parameters, smallerTeamSize: smallerTeamSize })) : null,
+        react.createElement(src_LabeledPlay, { trump: playPhase.trump, className: "kitty", cards: playPhase.kitty, label: "\u5E95\u724C" })));
+    if (phone) {
+        var finishTrick = playPhase.trick.player_queue.length === 0 && !playPhase.game_ended_early;
+        return (react.createElement(src_PhoneFrame, { title: "Trick", more: footerUI, actions: isSpectator ? undefined : (react.createElement(react.Fragment, null,
+                groupingsUI,
+                canFinish ? (react.createElement("button", { className: "big phone-main", onClick: startNewGame }, "Finish game")) : finishTrick ? (react.createElement("button", { className: "big phone-main", onClick: endTrick }, "Finish trick")) : (react.createElement(react.Fragment, null,
+                    autoPlayUI,
+                    helperUI)),
+                canTakeBack &&
+                    playPhase.propagated.play_takeback_policy ===
+                        "AllowPlayTakeback" ? (react.createElement("button", { className: "big", onClick: takeBackCards }, "Take back last play")) : null)), hand: isSpectator || canFinish ? undefined : handUI },
+            shouldBeBeeping ? react.createElement(src_Beeper, null) : null,
+            boardNotes,
+            settings.showPointsAboveGame && (react.createElement("div", { className: "phone-points-bar" }, pointsBarUI)),
+            trickUI,
+            playPhase.game_ended_early && endedNote,
+            canFinish && !noCardsLeft && remainingUI));
+    }
     return (react.createElement("div", null,
         shouldBeBeeping && seat ? react.createElement(src_Beeper, null) : null,
         board && (react.createElement(react.Fragment, null,
             react.createElement(src_Header, { gameMode: playPhase.propagated.game_mode, chatLink: playPhase.propagated.chat_link }),
             react.createElement(src_Players, { players: playPhase.propagated.players, observers: playPhase.propagated.observers, landlord: playPhase.landlord, landlords_team: playPhase.landlords_team, name: props.name, next: nextPlayer }),
             react.createElement(Trump, { trump: playPhase.trump }),
-            react.createElement(src_Friends, { gameMode: playPhase.game_mode, showPlayed: true }),
-            playPhase.removed_cards.length > 0 ? (react.createElement("p", null,
-                "Note:",
-                " ",
-                playPhase.removed_cards.map(function (c) { return (react.createElement(src_InlineCard, { key: c, card: c })); }),
-                " ",
-                "have been removed from the deck")) : null,
-            settings.showPointsAboveGame && (react.createElement(ProgressBarDisplay, { points: playPhase.points, penalties: playPhase.penalties, decks: playPhase.decks, trump: playPhase.trump, players: playPhase.propagated.players, landlordTeam: playPhase.landlords_team, landlord: playPhase.landlord, hideLandlordPoints: playPhase.propagated.hide_landlord_points, gameScoringParameters: playPhase.propagated.game_scoring_parameters, smallerTeamSize: smallerTeamSize })),
-            react.createElement("div", { className: classnames_default()({ "trick-browsing": browsedTrick !== null }) },
-                react.createElement(Trick, { trick: browsedTrick !== null && browsedTrick !== void 0 ? browsedTrick : playPhase.trick, players: playPhase.propagated.players, landlord: playPhase.landlord, landlord_suffix: landlordSuffix, landlords_team: playPhase.landlords_team, next: browsedTrick !== null ? null : nextPlayer, name: props.name, showTrickInPlayerOrder: props.showTrickInPlayerOrder })))),
+            boardNotes,
+            settings.showPointsAboveGame && pointsBarUI,
+            react.createElement("div", { className: classnames_default()({ "trick-browsing": browsedTrick !== null }) }, trickUI))),
         seat && (react.createElement(react.Fragment, null,
-            react.createElement(src_AutoPlayButton, { onSubmit: playCards, playDescription: chosen !== null && lastPlay === undefined
-                    ? chosen.description
-                    : null, canSubmit: canPlay, currentWinner: playPhase.trick.current_winner, unsetAutoPlayWhenWinnerChanges: props.unsetAutoPlayWhenWinnerChanges, isCurrentPlayerTurn: isCurrentPlayerTurn }),
+            autoPlayUI,
             playPhase.propagated.play_takeback_policy ===
                 "AllowPlayTakeback" && (react.createElement("button", { className: "big", onClick: takeBackCards, disabled: !canTakeBack }, "Take back last play")),
             react.createElement("button", { className: "big", onClick: endTrick, disabled: playPhase.trick.player_queue.length > 0 ||
                     playPhase.game_ended_early }, "Finish trick"))),
-        board && playPhase.game_ended_early && (react.createElement("p", { className: "game-ended-early" }, "The remaining cards can't change the result, so this round is over")),
+        board && playPhase.game_ended_early && endedNote,
         seat && (react.createElement(react.Fragment, null,
             canFinish && (react.createElement("button", { className: "big", onClick: startNewGame }, "Finish game")),
             react.createElement(src_BeepButton, null))),
-        footer && canFinish && !noCardsLeft && (react.createElement("div", null,
-            react.createElement("p", null, "Cards remaining (that were not played):"),
-            playPhase.propagated.players.map(function (p) { return (react.createElement(src_LabeledPlay, { key: p.id, trump: playPhase.trump, label: p.name, cards: getCardsFromHand(p.id).flatMap(function (g) { return g.cards; }) })); }))),
+        footer && canFinish && !noCardsLeft && remainingUI,
         seat && !canFinish && (react.createElement(react.Fragment, null,
-            !isSpectator &&
-                playPhase.trick.player_queue.includes(currentPlayer.id) ? (react.createElement(TrickFormatHelper, { format: (_a = playPhase.trick.trick_format) !== null && _a !== void 0 ? _a : null, trick: playPhase.trick, bombPolicy: (_b = playPhase.propagated.bomb_policy) !== null && _b !== void 0 ? _b : "NoBombs", hands: playPhase.hands, playerId: currentPlayer.id, trickDrawPolicy: playPhase.propagated.trick_draw_policy, setSelected: function (newSelected) {
-                    updateSelectionAndGrouping(newSelected, playPhase.trump, playPhase.propagated.tractor_requirements);
-                } })) : null,
-            lastPlay === undefined &&
-                isCurrentPlayerTurn &&
-                grouping.length > 1 && (react.createElement("div", { className: "groupings" },
-                naturalGroupings.length > 1 && chosen === null && (react.createElement(react.Fragment, null,
-                    react.createElement("p", null, "Select interpretation:"),
-                    naturalGroupings.map(function (g, gidx) { return (react.createElement("button", { key: gidx, onClick: function (evt) {
-                            evt.preventDefault();
-                            setChosen(g);
-                        }, className: "big" }, describeGrouping(g))); }))),
-                otherGroupings.length > 0 && (react.createElement("p", null,
-                    react.createElement("a", { href: window.location.href, onClick: function (evt) {
-                            evt.preventDefault();
-                            setShowMoreGroupings(!showMoreGroupings);
-                        } }, showMoreGroupings
-                        ? "Hide other groupings"
-                        : "Other ways to throw"))),
-                showMoreGroupings && (react.createElement("div", { className: "other-groupings" }, Play_spreadArray(Play_spreadArray([], naturalGroupings, true), otherGroupings, true).map(function (g, gidx) { return (react.createElement("button", { key: gidx, onClick: function (evt) {
-                        evt.preventDefault();
-                        setChosen(g);
-                    }, className: classnames_default()("normal", {
-                        "grouping-chosen": chosen === g,
-                    }) }, describeGrouping(g))); }))),
-                chosen !== null && chosen.natural === false && (react.createElement("p", null,
-                    "Playing as ",
-                    describeGrouping(chosen))))),
-            react.createElement(src_Cards, { hands: playPhase.hands, playerId: currentPlayer.id, trump: playPhase.trump, selectedCards: selected, onSelect: function (newSelected) {
-                    updateSelectionAndGrouping(newSelected, playPhase.trump, playPhase.propagated.tractor_requirements);
-                }, notifyEmpty: isCurrentPlayerTurn }))),
-        footer && !(isSpectator && watchChoice.hideCounter) && (react.createElement(src_Autocounter, { groups: playPhase.unseen })),
-        footer &&
-            playPhase.last_trick !== undefined &&
-            playPhase.last_trick !== null &&
-            props.showLastTrick ? (react.createElement("div", null,
-            react.createElement("p", null, "Previous trick"),
-            react.createElement(Trick, { trick: playPhase.last_trick, players: playPhase.propagated.players, landlord: playPhase.landlord, landlord_suffix: landlordSuffix, landlords_team: playPhase.landlords_team, name: props.name, showTrickInPlayerOrder: props.showTrickInPlayerOrder }))) : null,
-        footer && playPhase.propagated.game_scoring_parameters ? (react.createElement(src_Points, { points: playPhase.points, penalties: playPhase.penalties, decks: playPhase.decks || [], players: playPhase.propagated.players, landlordTeam: playPhase.landlords_team, landlord: playPhase.landlord, trump: playPhase.trump, hideLandlordPoints: playPhase.propagated.hide_landlord_points || false, gameScoringParameters: playPhase.propagated.game_scoring_parameters, smallerTeamSize: smallerTeamSize })) : null,
-        footer && (react.createElement(src_LabeledPlay, { trump: playPhase.trump, className: "kitty", cards: playPhase.kitty, label: "\u5E95\u724C" }))));
+            helperUI,
+            groupingsUI,
+            handUI)),
+        footer && footerUI));
 };
 var HelperContents = function (props) {
     var engine = useEngine();
@@ -9575,81 +10054,6 @@ var TitleHandler = function (props) {
     return react.createElement(react.Fragment, null);
 };
 /* harmony default export */ const src_TitleHandler = (TitleHandler);
-
-;// ./src/ResetButton.tsx
-
-
-/// The name of the player (or observer) who requested a reset, if any.
-var findRequester = function (state) {
-    var _a, _b, _c;
-    var players = [];
-    var observers = [];
-    var requested;
-    if ("Draw" in state) {
-        players = state.Draw.propagated.players;
-        observers = state.Draw.propagated.observers;
-        requested = state.Draw.player_requested_reset;
-    }
-    else if ("Exchange" in state) {
-        players = state.Exchange.propagated.players;
-        observers = state.Exchange.propagated.observers;
-        requested = state.Exchange.player_requested_reset;
-    }
-    else if ("Play" in state) {
-        players = state.Play.propagated.players;
-        observers = state.Play.propagated.observers;
-        requested = state.Play.player_requested_reset;
-    }
-    else if ("Ddz" in state) {
-        players = state.Ddz.propagated.players;
-        observers = state.Ddz.propagated.observers;
-        requested = state.Ddz.player_requested_reset;
-    }
-    if (requested === null || requested === undefined) {
-        return undefined;
-    }
-    // The requester may have become an observer since asking (or, in older
-    // rooms, may have asked as one), so look in both lists.
-    return ((_b = (_a = players.find(function (p) { return p.id === requested; })) === null || _a === void 0 ? void 0 : _a.name) !== null && _b !== void 0 ? _b : (_c = observers.find(function (p) { return p.id === requested; })) === null || _c === void 0 ? void 0 : _c.name);
-};
-var ResetButton = function (props) {
-    var _a;
-    var send = react.useContext(WebsocketProvider_WebsocketContext).send;
-    var requester = findRequester(props.state);
-    var ownNames = (_a = props.names) !== null && _a !== void 0 ? _a : [props.name];
-    if (requester == null) {
-        return (react.createElement("div", { className: "reset-block" },
-            react.createElement("a", { href: window.location.href, onClick: function (evt) {
-                    evt.preventDefault();
-                    send({ Action: "ResetGame" });
-                }, title: "Request to return to the game settings screen and re-deal all cards" }, "Reset game")));
-    }
-    else if (ownNames.includes(requester)) {
-        return (react.createElement("div", { className: "reset-block" },
-            react.createElement("p", null, "Waiting for confirmation..."),
-            react.createElement("a", { href: window.location.href, onClick: function (evt) {
-                    evt.preventDefault();
-                    send({ Action: "CancelResetGame" });
-                }, title: "Continue playing the game" }, "Cancel")));
-    }
-    else {
-        return (react.createElement("div", { className: "reset-block" },
-            react.createElement("p", null,
-                requester,
-                " wants to reset the game"),
-            react.createElement("a", { href: window.location.href, onClick: function (evt) {
-                    evt.preventDefault();
-                    send({ Action: "ResetGame" });
-                }, title: "Return to the game settings screen and re-deal all cards", style: {
-                    marginRight: "8px",
-                } }, "Accept"),
-            react.createElement("a", { href: window.location.href, onClick: function (evt) {
-                    evt.preventDefault();
-                    send({ Action: "CancelResetGame" });
-                }, title: "Continue playing the game" }, "Cancel")));
-    }
-};
-/* harmony default export */ const src_ResetButton = (ResetButton);
 
 ;// ./src/MatchSummaryModal.tsx
 
@@ -10193,6 +10597,8 @@ var Game_generator = (undefined && undefined.__generator) || function (thisArg, 
 
 
 
+
+
 var Confetti = react.lazy(function () { return Game_awaiter(void 0, void 0, void 0, function () { return Game_generator(this, function (_a) {
     switch (_a.label) {
         case 0: return [4 /*yield*/, __webpack_require__.e(/* import() */ 410).then(__webpack_require__.bind(__webpack_require__, 8410))];
@@ -10229,6 +10635,7 @@ var Game = function (props) {
     var _a;
     var _b = react.useContext(AppStateContext), state = _b.state, updateState = _b.updateState;
     var timerContext = react.useContext(TimerProvider/* TimerContext */.P);
+    var phone = usePhone();
     var gameState = state.gameState;
     // `seats` may still be null if the first `State` beat the `Joined`
     // message; treat that as one seat named `state.name`.
@@ -10280,7 +10687,7 @@ var Game = function (props) {
             })),
             react.createElement(src_SeatProvider, { playerId: seats.playerIds[0] }, renderPhase(seats.names[0], "footer"))));
     }
-    else if (isSpectator(gameState, (_a = seats === null || seats === void 0 ? void 0 : seats.playerIds) !== null && _a !== void 0 ? _a : [])) {
+    else if (!phone && isSpectator(gameState, (_a = seats === null || seats === void 0 ? void 0 : seats.playerIds) !== null && _a !== void 0 ? _a : [])) {
         // The watched hands go where a player's own hand would: under the trick.
         phase = (react.createElement(react.Fragment, null,
             renderPhase(seatNames[0], "board"),
@@ -10299,40 +10706,61 @@ var Game = function (props) {
             react.createElement(Confetti, { confetti: state.confetti, clearConfetti: function () { return updateState({ confetti: null }); } }))) : null,
         react.createElement(TrickBrowseProvider, null,
             react.createElement(WatchProvider, null,
-                react.createElement("div", { className: "game" },
-                    react.createElement("div", { className: "leave-block" },
-                        react.createElement("a", { href: window.location.pathname, onClick: function (evt) {
-                                evt.preventDefault();
-                                leaveRoom();
-                            }, title: "Leave this room and go back to the lobby" }, "Leave room")),
-                    "Initialize" in gameState ? null : (react.createElement(src_ResetButton, { state: gameState, name: seatNames[0], names: seatNames })),
-                    react.createElement(src_RatedBanner, null),
-                    react.createElement(ClockBar, { gameState: gameState }),
-                    phase,
-                    react.createElement(src_LiveTrickTable, { className: "tt-inline" }),
-                    state.settings.showDebugInfo ? react.createElement(src_DebugInfo, null) : null)),
-            react.createElement(src_Chat, { messages: state.messages })),
-        react.createElement("hr", null),
-        react.createElement(src_Credits, null),
+                react.createElement(PhoneTabProvider, null, phone ? (phase) : (react.createElement(react.Fragment, null,
+                    react.createElement("div", { className: "game" },
+                        react.createElement("div", { className: "leave-block" },
+                            react.createElement("a", { href: window.location.pathname, onClick: function (evt) {
+                                    evt.preventDefault();
+                                    leaveRoom();
+                                }, title: "Leave this room and go back to the lobby" }, "Leave room")),
+                        "Initialize" in gameState ? null : (react.createElement(src_ResetButton, { state: gameState, name: seatNames[0], names: seatNames })),
+                        react.createElement(src_RatedBanner, null),
+                        react.createElement(ClockBar, { gameState: gameState }),
+                        phase,
+                        react.createElement(src_LiveTrickTable, { className: "tt-inline" }),
+                        state.settings.showDebugInfo ? react.createElement(src_DebugInfo, null) : null),
+                    react.createElement(src_Chat, { messages: state.messages }),
+                    react.createElement("hr", null),
+                    react.createElement(src_Credits, null)))))),
         react.createElement(src_TitleHandler, { playerName: state.name })));
 };
 /* harmony default export */ const src_Game = (Game);
 
 ;// ./src/useDeviceWidth.ts
 
+/// The width phones give a page with no viewport meta.
+var DEFAULT_WIDTH = 980;
+/// Zoomed out so the default width fits the screen, as when a page without
+/// a viewport meta loads. (Only taking the meta away keeps the zoom, which
+/// leaves the wide page zoomed in and off-centre.)
+var fitDefaultWidth = function () {
+    var _a = window.screen, width = _a.width, height = _a.height, orientation = _a.orientation;
+    var landscape = (orientation === null || orientation === void 0 ? void 0 : orientation.type.startsWith("landscape")) === true;
+    var across = (landscape ? Math.max : Math.min)(width, height);
+    var scale = Math.min(1, across / DEFAULT_WIDTH).toFixed(3);
+    return "width=".concat(DEFAULT_WIDTH, ", initial-scale=").concat(scale);
+};
+var setViewport = function (content) {
+    var meta = document.querySelector("meta[name=viewport]");
+    if (meta === null) {
+        meta = document.createElement("meta");
+        meta.name = "viewport";
+        document.head.appendChild(meta);
+    }
+    meta.content = content;
+};
 /// The app has no viewport meta (the game table needs the desktop layout), so
 /// phones render pages at ~980px. Pages that are laid out for narrow screens
 /// opt in to the device width while they are open.
-var useDeviceWidth = function () {
+var useDeviceWidth = function (active) {
+    if (active === void 0) { active = true; }
     react.useEffect(function () {
-        var meta = document.createElement("meta");
-        meta.name = "viewport";
-        meta.content = "width=device-width, initial-scale=1";
-        document.head.appendChild(meta);
-        return function () {
-            meta.remove();
-        };
-    }, []);
+        if (!active) {
+            return;
+        }
+        setViewport("width=device-width, initial-scale=1");
+        return function () { return setViewport(fitDefaultWidth()); };
+    }, [active]);
 };
 
 ;// ./src/Leaderboard.tsx
@@ -11037,6 +11465,9 @@ var Replay = function (props) {
 
 
 
+
+
+
 /// The username of the `#user/<username>` route, or null for every other
 /// hash (a room code, or nothing).
 var accountRouteUsername = function (hash) {
@@ -11082,12 +11513,34 @@ var useHash = function () {
     }, []);
     return hash;
 };
+/// Rooms with a phone layout: not Fight the Landlord, and 1v1 (two hands on
+/// screen) only between rounds.
+var hasPhoneLayout = function (gameState) {
+    var _a;
+    var mode = (_a = propagatedOf(gameState)) === null || _a === void 0 ? void 0 : _a.player_mode;
+    return (mode !== "DouDiZhu" && (mode !== "OneVsOne" || "Initialize" in gameState));
+};
+/// Shows its children in the phone layout, at the phone's own width, while
+/// `phone` is set. It stays mounted either way, so turning the phone does not
+/// reset the page.
+var PhonePage = function (props) {
+    var phone = props.phone;
+    useDeviceWidth(phone);
+    // Dialogs are rendered outside this subtree, so the body is marked too.
+    react.useEffect(function () {
+        document.body.classList.toggle("phone-page", phone);
+        return function () { return document.body.classList.remove("phone-page"); };
+    }, [phone]);
+    return (react.createElement(PhoneContext.Provider, { value: phone },
+        react.createElement("div", { className: phone ? "phone" : undefined }, props.children)));
+};
 /// Top-level switch between the landing page (sign-in / join room), an
 /// account page, the leaderboards and the in-room game view. Everything
 /// shared (header messages, dark mode) lives here.
 var Root = function () {
     var state = react.useContext(AppStateContext).state;
     var hash = useHash();
+    var phone = usePhoneScreen();
     var accountUsername = accountRouteUsername(hash);
     var matchesUser = matchesRouteUser(hash);
     var _a = react.useState([]), previousHeaderMessages = _a[0], setPreviousHeaderMessages = _a[1];
@@ -11150,13 +11603,14 @@ var Root = function () {
     }
     if (state.gameState !== null && state.roomName.length === 16) {
         if (state.connected) {
-            return react.createElement(src_Game, { headerMessages: headerMessages });
+            return (react.createElement(PhonePage, { phone: phone && hasPhoneLayout(state.gameState) },
+                react.createElement(src_Game, { headerMessages: headerMessages })));
         }
         return (react.createElement(react.Fragment, null,
             react.createElement("p", null, "It looks like you got disconnected from the server, please refresh! If the game is still ongoing, you should be able to re-join with the same account and pick up where you left off.")));
     }
     else {
-        return (react.createElement("div", null,
+        return (react.createElement(PhonePage, { phone: phone },
             headerMessages,
             react.createElement(src_Landing, null),
             react.createElement("hr", null),
@@ -11272,6 +11726,268 @@ var bootstrap = function () {
                                 react.createElement(src_Root, null)))))))));
 };
 bootstrap();
+
+
+/***/ }),
+
+/***/ 2895:
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   L9: () => (/* binding */ explainScoringCache),
+/* harmony export */   O3: () => (/* binding */ getExplainScoringKey),
+/* harmony export */   PU: () => (/* binding */ cardInfoCache),
+/* harmony export */   bM: () => (/* binding */ prefillExplainScoringCache),
+/* harmony export */   i7: () => (/* binding */ getPrefillPromise),
+/* harmony export */   j9: () => (/* binding */ prefillCardInfoCache),
+/* harmony export */   us: () => (/* binding */ getTrumpKey)
+/* harmony export */ });
+/* unused harmony exports isPrefillInProgress, markPrefillStarted */
+/* harmony import */ var _preloadedCards__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(7236);
+var __awaiter = (undefined && undefined.__awaiter) || function (thisArg, _arguments, P, generator) {
+    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
+    return new (P || (P = Promise))(function (resolve, reject) {
+        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
+        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
+        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
+        step((generator = generator.apply(thisArg, _arguments || [])).next());
+    });
+};
+var __generator = (undefined && undefined.__generator) || function (thisArg, body) {
+    var _ = { label: 0, sent: function() { if (t[0] & 1) throw t[1]; return t[1]; }, trys: [], ops: [] }, f, y, t, g = Object.create((typeof Iterator === "function" ? Iterator : Object).prototype);
+    return g.next = verb(0), g["throw"] = verb(1), g["return"] = verb(2), typeof Symbol === "function" && (g[Symbol.iterator] = function() { return this; }), g;
+    function verb(n) { return function (v) { return step([n, v]); }; }
+    function step(op) {
+        if (f) throw new TypeError("Generator is already executing.");
+        while (g && (g = 0, op[0] && (_ = 0)), _) try {
+            if (f = 1, y && (t = op[0] & 2 ? y["return"] : op[0] ? y["throw"] || ((t = y["return"]) && t.call(y), 0) : y.next) && !(t = t.call(y, op[1])).done) return t;
+            if (y = 0, t) op = [op[0] & 2, t.value];
+            switch (op[0]) {
+                case 0: case 1: t = op; break;
+                case 4: _.label++; return { value: op[1], done: false };
+                case 5: _.label++; y = op[1]; op = [0]; continue;
+                case 7: op = _.ops.pop(); _.trys.pop(); continue;
+                default:
+                    if (!(t = _.trys, t = t.length > 0 && t[t.length - 1]) && (op[0] === 6 || op[0] === 2)) { _ = 0; continue; }
+                    if (op[0] === 3 && (!t || (op[1] > t[0] && op[1] < t[3]))) { _.label = op[1]; break; }
+                    if (op[0] === 6 && _.label < t[1]) { _.label = t[1]; t = op; break; }
+                    if (t && _.label < t[2]) { _.label = t[2]; _.ops.push(op); break; }
+                    if (t[2]) _.ops.pop();
+                    _.trys.pop(); continue;
+            }
+            op = body.call(thisArg, _);
+        } catch (e) { op = [6, e]; y = 0; } finally { f = t = 0; }
+        if (op[0] & 5) throw op[1]; return { value: op[0] ? op[1] : void 0, done: true };
+    }
+};
+
+// Cache for card info to avoid repeated async calls
+var cardInfoCache = {};
+// Cache for explainScoring results
+var explainScoringCache = {};
+// Track which trumps are currently being prefilled to avoid duplicate requests
+var prefillInProgressMap = {};
+function isPrefillInProgress(trump) {
+    var trumpKey = getTrumpKey(trump);
+    return (prefillInProgressMap[trumpKey] !== undefined &&
+        prefillInProgressMap[trumpKey] !== null);
+}
+function markPrefillStarted(trump, promise) {
+    var trumpKey = getTrumpKey(trump);
+    prefillInProgressMap[trumpKey] = promise;
+}
+function markPrefillCompleted(trump) {
+    var trumpKey = getTrumpKey(trump);
+    delete prefillInProgressMap[trumpKey];
+}
+function getPrefillPromise(trump) {
+    var trumpKey = getTrumpKey(trump);
+    return prefillInProgressMap[trumpKey] || null;
+}
+// Helper to create a stable cache key from trump
+var getTrumpKey = function (trump) {
+    if ("Standard" in trump) {
+        return "std_".concat(trump.Standard.suit, "_").concat(trump.Standard.number);
+    }
+    else if ("NoTrump" in trump) {
+        return "nt_".concat(trump.NoTrump.number || "none");
+    }
+    return "unknown";
+};
+// Prefill card info cache for all cards with a given trump using batch API
+var prefillCardInfoCache = function (engine, trump) { return __awaiter(void 0, void 0, void 0, function () {
+    var trumpKey, existingPromise, prefillPromise;
+    return __generator(this, function (_a) {
+        trumpKey = getTrumpKey(trump);
+        existingPromise = getPrefillPromise(trump);
+        if (existingPromise) {
+            // Prefill already in progress for this trump, return existing promise
+            return [2 /*return*/, existingPromise];
+        }
+        prefillPromise = (function () { return __awaiter(void 0, void 0, void 0, function () {
+            var requestsToMake, _i, preloadedCards_1, cardInfo, cacheKey, unknownCacheKey, batchResponse, error_1, _loop_1, _a, requestsToMake_1, _b, card, cacheKey;
+            return __generator(this, function (_c) {
+                switch (_c.label) {
+                    case 0:
+                        requestsToMake = [];
+                        // Get all unique card values from preloadedCards
+                        for (_i = 0, preloadedCards_1 = _preloadedCards__WEBPACK_IMPORTED_MODULE_0__/* ["default"] */ .A; _i < preloadedCards_1.length; _i++) {
+                            cardInfo = preloadedCards_1[_i];
+                            cacheKey = "".concat(cardInfo.value, "_").concat(trumpKey);
+                            // Skip if already cached
+                            if (cacheKey in cardInfoCache) {
+                                continue;
+                            }
+                            requestsToMake.push({ card: cardInfo.value, cacheKey: cacheKey });
+                        }
+                        unknownCacheKey = "\uD83C\uDCA0_".concat(trumpKey);
+                        if (!(unknownCacheKey in cardInfoCache)) {
+                            requestsToMake.push({ card: "🂠", cacheKey: unknownCacheKey });
+                        }
+                        // If nothing to fetch, return early
+                        if (requestsToMake.length === 0) {
+                            // Card info cache already filled for this trump
+                            return [2 /*return*/];
+                        }
+                        _c.label = 1;
+                    case 1:
+                        _c.trys.push([1, 3, , 4]);
+                        return [4 /*yield*/, engine.batchGetCardInfo({
+                                requests: requestsToMake.map(function (r) { return ({
+                                    card: r.card,
+                                    trump: trump,
+                                }); }),
+                            })];
+                    case 2:
+                        batchResponse = _c.sent();
+                        // Process batch response
+                        // Validate response structure
+                        if (!batchResponse ||
+                            !batchResponse.results ||
+                            !Array.isArray(batchResponse.results)) {
+                            throw new Error("Invalid batch response structure: ".concat(JSON.stringify(batchResponse)));
+                        }
+                        if (batchResponse.results.length !== requestsToMake.length) {
+                            console.warn("Response length mismatch: expected ".concat(requestsToMake.length, ", got ").concat(batchResponse.results.length));
+                        }
+                        // Store results in cache
+                        batchResponse.results.forEach(function (info, index) {
+                            if (index >= requestsToMake.length) {
+                                console.warn("Skipping extra response at index ".concat(index));
+                                return;
+                            }
+                            var cacheKey = requestsToMake[index].cacheKey;
+                            cardInfoCache[cacheKey] = info;
+                        });
+                        return [3 /*break*/, 4];
+                    case 3:
+                        error_1 = _c.sent();
+                        console.error("❌ Error batch fetching card info:", error_1);
+                        console.error("Error details:", error_1 instanceof Error ? error_1.stack : error_1);
+                        _loop_1 = function (card, cacheKey) {
+                            var cardData = _preloadedCards__WEBPACK_IMPORTED_MODULE_0__/* ["default"] */ .A.find(function (c) { return c.value === card; });
+                            cardInfoCache[cacheKey] = {
+                                suit: null,
+                                effective_suit: "Unknown",
+                                value: card,
+                                display_value: (cardData === null || cardData === void 0 ? void 0 : cardData.display_value) || card,
+                                typ: (cardData === null || cardData === void 0 ? void 0 : cardData.typ) || "unknown",
+                                number: (cardData === null || cardData === void 0 ? void 0 : cardData.number) || null,
+                                points: (cardData === null || cardData === void 0 ? void 0 : cardData.points) || 0,
+                            };
+                        };
+                        // Fallback to individual requests or static data
+                        for (_a = 0, requestsToMake_1 = requestsToMake; _a < requestsToMake_1.length; _a++) {
+                            _b = requestsToMake_1[_a], card = _b.card, cacheKey = _b.cacheKey;
+                            _loop_1(card, cacheKey);
+                        }
+                        return [3 /*break*/, 4];
+                    case 4: return [2 /*return*/];
+                }
+            });
+        }); })();
+        // Store the promise and set up cleanup
+        markPrefillStarted(trump, prefillPromise);
+        // Clear the in-progress flag when done
+        prefillPromise.finally(function () {
+            markPrefillCompleted(trump);
+        });
+        return [2 /*return*/, prefillPromise];
+    });
+}); };
+// Create a cache key for explainScoring requests
+var getExplainScoringKey = function (params, smallerLandlordTeamSize, decks) {
+    // Create a stable key based on the request parameters
+    return JSON.stringify({
+        params: params,
+        smallerLandlordTeamSize: smallerLandlordTeamSize,
+        deckCount: decks.length,
+        // We assume deck configuration is the same for a given count
+    });
+};
+// Prefill explainScoring cache
+var prefillExplainScoringCache = function (engine, params, decks) { return __awaiter(void 0, void 0, void 0, function () {
+    var promises, _loop_2, _i, _a, smallerTeamSize;
+    return __generator(this, function (_b) {
+        switch (_b.label) {
+            case 0:
+                promises = [];
+                _loop_2 = function (smallerTeamSize) {
+                    var cacheKey = getExplainScoringKey(params, smallerTeamSize, decks);
+                    if (cacheKey in explainScoringCache) {
+                        return "continue";
+                    }
+                    var promise = engine
+                        .explainScoring({
+                        params: params,
+                        smaller_landlord_team_size: smallerTeamSize,
+                        decks: decks,
+                    })
+                        .then(function (result) {
+                        explainScoringCache[cacheKey] = result;
+                    })
+                        .catch(function (error) {
+                        console.error("Error prefilling explainScoring cache:", error);
+                        // Fallback to empty result
+                        explainScoringCache[cacheKey] = {
+                            results: [],
+                            step_size: 10,
+                            total_points: 100,
+                        };
+                    });
+                    promises.push(promise);
+                };
+                // Prefill both regular and bonus scoring
+                for (_i = 0, _a = [false, true]; _i < _a.length; _i++) {
+                    smallerTeamSize = _a[_i];
+                    _loop_2(smallerTeamSize);
+                }
+                return [4 /*yield*/, Promise.all(promises)];
+            case 1:
+                _b.sent();
+                return [2 /*return*/];
+        }
+    });
+}); };
+
+
+/***/ }),
+
+/***/ 3701:
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   A: () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* unused harmony export WasmContext */
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(6540);
+
+var WasmContext = react__WEBPACK_IMPORTED_MODULE_0__.createContext({
+    decodeWireFormat: function (_) {
+        throw new Error("cannot decode wire format");
+    },
+});
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (WasmContext);
 
 
 /***/ }),
@@ -12303,9 +13019,9 @@ var Timeout = function (props) {
 /******/ 	// startup
 /******/ 	// Load entry module and return exports
 /******/ 	// This entry module depends on other loaded chunks and execution need to be delayed
-/******/ 	var __webpack_exports__ = __webpack_require__.O(undefined, [999], () => (__webpack_require__(3830)))
+/******/ 	var __webpack_exports__ = __webpack_require__.O(undefined, [999], () => (__webpack_require__(2217)))
 /******/ 	__webpack_exports__ = __webpack_require__.O(__webpack_exports__);
 /******/ 	
 /******/ })()
 ;
-//# sourceMappingURL=main.b32d79238a605161ab32.js.map
+//# sourceMappingURL=main.11367d8bfd417c0b54eb.js.map

@@ -6,6 +6,9 @@ import ArrayUtils from "./util/array";
 import { useEngine } from "./useEngine";
 import { SettingsContext } from "./AppStateProvider";
 
+import PhoneHand from "./PhoneHand";
+import { usePhone } from "./phoneContext";
+
 import type { JSX } from "react";
 
 interface IProps {
@@ -16,9 +19,11 @@ interface IProps {
   onSelect?: (selected: string[]) => void;
   onCardClick?: (card: string) => void;
   notifyEmpty?: boolean;
+  /// Phone layout only, see `PhoneHand`.
+  minRows?: number;
 }
 
-const Cards = (props: IProps): JSX.Element => {
+const DesktopCards = (props: IProps): JSX.Element => {
   const [highlightedSuit, setHighlightedSuit] = React.useState<string | null>(
     null,
   );
@@ -242,5 +247,8 @@ const Cards = (props: IProps): JSX.Element => {
     </div>
   );
 };
+
+const Cards = (props: IProps): JSX.Element =>
+  usePhone() ? <PhoneHand {...props} /> : <DesktopCards {...props} />;
 
 export default Cards;

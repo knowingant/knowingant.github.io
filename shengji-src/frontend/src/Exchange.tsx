@@ -16,6 +16,8 @@ import { prefillCardInfoCache } from "./util/cachePrefill";
 import { useEngine } from "./useEngine";
 import { WebsocketContext } from "./WebsocketProvider";
 import { PhasePart, showsBoard, showsSeat } from "./phasePart";
+import PhoneFrame from "./PhoneFrame";
+import { usePhone } from "./phoneContext";
 
 import type { JSX } from "react";
 
@@ -30,6 +32,7 @@ interface IExchangeProps {
 interface IExchangeInnerProps extends IExchangeProps {
   /// Seat-bound send from `WebsocketContext` (see `SeatProvider`).
   send: (msg: any) => void;
+  phone: boolean;
 }
 
 /// Who should act next in the Exchange phase: the exchanger while kitty
@@ -58,7 +61,8 @@ function ExchangeWrapper(props: IExchangeProps): JSX.Element {
     }
   }, [props.state.trump, engine]);
 
-  return <Exchange {...props} send={send} />;
+  const phone = usePhone();
+  return <Exchange {...props} send={send} phone={phone} />;
 }
 
 interface IExchangeState {
@@ -190,6 +194,40 @@ class Exchange extends React.Component<IExchangeInnerProps, IExchangeState> {
 
     const nextPlayer = exchangeNextPlayer(this.props.state);
 
+    const discardedUI = (
+      <>
+        <h2>
+          Discarded cards {this.props.state.kitty.length} /{" "}
+          {this.props.state.kitty_size}
+        </h2>
+        <div className="kitty">
+          {this.props.state.kitty.map((c, idx) => (
+            <Card
+              trump={this.props.state.trump}
+              key={idx}
+              onClick={() => this.moveCardToHand(c)}
+              collapseRight={idx !== this.props.state.kitty.length - 1}
+              card={c}
+            />
+          ))}
+        </div>
+      </>
+    );
+    const finalizeUI = (
+      <>
+        {kittyTheftEnabled ? (
+          <button
+            onClick={this.putDownKitty}
+            disabled={
+              this.props.state.kitty.length !== this.props.state.kitty_size
+            }
+            className="big"
+          >
+            Finalize exchanged cards
+          </button>
+        ) : null}
+      </>
+    );
     const exchangeUI =
       isExchanger && !this.props.state.finalized ? (
         <>
@@ -200,32 +238,8 @@ class Exchange extends React.Component<IExchangeInnerProps, IExchangeState> {
             onCardClick={(c) => this.moveCardToKitty(c)}
             trump={this.props.state.trump}
           />
-          <h2>
-            Discarded cards {this.props.state.kitty.length} /{" "}
-            {this.props.state.kitty_size}
-          </h2>
-          <div className="kitty">
-            {this.props.state.kitty.map((c, idx) => (
-              <Card
-                trump={this.props.state.trump}
-                key={idx}
-                onClick={() => this.moveCardToHand(c)}
-                collapseRight={idx !== this.props.state.kitty.length - 1}
-                card={c}
-              />
-            ))}
-          </div>
-          {kittyTheftEnabled ? (
-            <button
-              onClick={this.putDownKitty}
-              disabled={
-                this.props.state.kitty.length !== this.props.state.kitty_size
-              }
-              className="big"
-            >
-              Finalize exchanged cards
-            </button>
-          ) : null}
+          {discardedUI}
+          {finalizeUI}
         </>
       ) : null;
 
@@ -244,6 +258,66 @@ class Exchange extends React.Component<IExchangeInnerProps, IExchangeState> {
         Start game
       </button>
     );
+    const playersUI = (
+      <Players
+        players={this.props.state.propagated.players}
+        observers={this.props.state.propagated.observers}
+        landlord={this.props.state.landlord}
+        next={nextPlayer}
+        name={this.props.name}
+      />
+    );
+    const removedUI = (
+      <>
+        {(this.props.state.removed_cards || []).length > 0 ? (
+          <p>
+            Note:{" "}
+            {(this.props.state.removed_cards || []).map((c) => (
+              <InlineCard key={c} card={c} />
+            ))}{" "}
+            have been removed from the deck
+          </p>
+        ) : null}
+      </>
+    );
+    const friendUI =
+      this.props.state.game_mode !== "Tractor" && isLandlord ? (
+        <div>
+          <Friends gameMode={this.props.state.game_mode} showPlayed={false} />
+          {this.state.friends.map((friend, idx) => {
+            const onChange = (x: Friend): void => {
+              const newFriends = [...this.state.friends];
+              newFriends[idx] = x;
+              this.setState({ friends: newFriends });
+              this.fixFriends();
+            };
+            return (
+              <FriendSelect
+                onChange={onChange}
+                key={idx}
+                friend={friend}
+                trump={this.props.state.trump}
+                friend_selection_policy={
+                  this.props.state.propagated.friend_selection_policy!
+                }
+                num_decks={this.props.state.num_decks}
+              />
+            );
+          })}
+          <button onClick={this.pickFriends} className="big">
+            Pick friends
+          </button>
+        </div>
+      ) : null;
+
+    const bottomUI = (
+      <LabeledPlay
+        className="kitty"
+        trump={this.props.state.trump}
+        cards={this.props.state.kitty}
+        label="底牌"
+      />
+    );
     const bidUI =
       kittyTheftEnabled &&
       this.props.state.finalized &&
@@ -251,6 +325,15 @@ class Exchange extends React.Component<IExchangeInnerProps, IExchangeState> {
       (!isExchanger || lastBid.epoch! + 1 !== this.props.state.epoch) ? (
         <>
           <BidArea
+            board={playersUI}
+            footer={
+              this.props.phone ? (
+                <>
+                  {friendUI}
+                  {bottomUI}
+                </>
+              ) : undefined
+            }
             bids={this.props.state.bids!}
             autobid={this.props.state.autobid}
             hands={this.props.state.hands}
@@ -287,43 +370,47 @@ class Exchange extends React.Component<IExchangeInnerProps, IExchangeState> {
               "AllowBidTakeback"
             }
           />
-          <LabeledPlay
-            className="kitty"
-            trump={this.props.state.trump}
-            cards={this.props.state.kitty}
-            label="底牌"
-          />
+          {this.props.phone ? null : bottomUI}
         </>
       ) : null;
-    const friendUI =
-      this.props.state.game_mode !== "Tractor" && isLandlord ? (
-        <div>
-          <Friends gameMode={this.props.state.game_mode} showPlayed={false} />
-          {this.state.friends.map((friend, idx) => {
-            const onChange = (x: Friend): void => {
-              const newFriends = [...this.state.friends];
-              newFriends[idx] = x;
-              this.setState({ friends: newFriends });
-              this.fixFriends();
-            };
-            return (
-              <FriendSelect
-                onChange={onChange}
-                key={idx}
-                friend={friend}
-                trump={this.props.state.trump}
-                friend_selection_policy={
-                  this.props.state.propagated.friend_selection_policy!
+    if (this.props.phone) {
+      if (bidUI !== null) {
+        return bidUI;
+      }
+      const seated = playerId >= 0;
+      return (
+        <PhoneFrame
+          title="底牌"
+          actions={
+            seated && (exchangeUI !== null || isLandlord) ? (
+              <>
+                {exchangeUI !== null ? finalizeUI : null}
+                {isLandlord ? startGame : null}
+              </>
+            ) : undefined
+          }
+          hand={
+            seated ? (
+              <Cards
+                hands={this.props.state.hands}
+                playerId={playerId}
+                onCardClick={
+                  exchangeUI !== null
+                    ? (c) => this.moveCardToKitty(c)
+                    : undefined
                 }
-                num_decks={this.props.state.num_decks}
+                trump={this.props.state.trump}
               />
-            );
-          })}
-          <button onClick={this.pickFriends} className="big">
-            Pick friends
-          </button>
-        </div>
-      ) : null;
+            ) : undefined
+          }
+        >
+          {playersUI}
+          {removedUI}
+          {exchangeUI !== null ? discardedUI : <p>Waiting...</p>}
+          {friendUI}
+        </PhoneFrame>
+      );
+    }
 
     return (
       <div>
@@ -333,23 +420,9 @@ class Exchange extends React.Component<IExchangeInnerProps, IExchangeState> {
               gameMode={this.props.state.game_mode}
               chatLink={this.props.state.propagated.chat_link}
             />
-            <Players
-              players={this.props.state.propagated.players}
-              observers={this.props.state.propagated.observers}
-              landlord={this.props.state.landlord}
-              next={nextPlayer}
-              name={this.props.name}
-            />
+            {playersUI}
             <Trump trump={this.props.state.trump} />
-            {(this.props.state.removed_cards || []).length > 0 ? (
-              <p>
-                Note:{" "}
-                {(this.props.state.removed_cards || []).map((c) => (
-                  <InlineCard key={c} card={c} />
-                ))}{" "}
-                have been removed from the deck
-              </p>
-            ) : null}
+            {removedUI}
           </>
         )}
         {showsSeat(this.props.part) && (

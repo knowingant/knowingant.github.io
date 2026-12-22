@@ -28,6 +28,11 @@ import { AutocounterSelect } from "./Autocounter";
 import { TimeControlSelect } from "./TimeControl";
 import { GameScoringSettings } from "./ScoringSettings";
 
+import RatedBanner from "./RatedBanner";
+import PhoneFrame from "./PhoneFrame";
+import CopyLinkButton from "./CopyLinkButton";
+import { usePhone } from "./phoneContext";
+
 import type { JSX } from "react";
 
 const Picker = React.lazy(async () => await import("emoji-picker-react"));
@@ -699,6 +704,8 @@ interface IProps {
 }
 
 const Initialize = (props: IProps): JSX.Element => {
+  const phone = usePhone();
+  const [showMore, setShowMore] = React.useState<boolean>(false);
   const { send } = React.useContext(WebsocketContext);
   const [showPicker, setShowPicker] = React.useState<boolean>(false);
   const setGameMode = (evt: React.ChangeEvent<HTMLSelectElement>): void => {
@@ -1255,12 +1262,8 @@ const Initialize = (props: IProps): JSX.Element => {
     fetchAsync().catch((e) => console.error(e));
   };
 
-  return (
-    <div>
-      <Header
-        gameMode={props.state.propagated.game_mode}
-        chatLink={props.state.propagated.chat_link}
-      />
+  const playersUI = (
+    <>
       <Players
         players={props.state.propagated.players}
         observers={props.state.propagated.observers}
@@ -1270,12 +1273,10 @@ const Initialize = (props: IProps): JSX.Element => {
         movableDisabled={matchInProgress}
         name={props.name}
       />
-      <p>
-        Send link to other players to allow them to join the game:{" "}
-        <a href={window.location.href} target="_blank" rel="noreferrer">
-          <code>{window.location.href}</code>
-        </a>
-      </p>
+    </>
+  );
+  const progressUI = (
+    <>
       {matchInProgress && (
         <p className="match-in-progress">
           Match in progress &mdash; first to rank {firstToRank}, round{" "}
@@ -1289,30 +1290,35 @@ const Initialize = (props: IProps): JSX.Element => {
           </button>
         </p>
       )}
-      {props.state.propagated.players.length >= 3 ? (
-        <>
-          <button
-            className="big"
-            disabled={ranksDiffer}
-            onClick={startGame}
-            title={
-              matchInProgress
-                ? "Deal the next round of this match"
-                : "The first round of a match starts once every player has clicked start"
-            }
-          >
-            {startLabel}
-          </button>
-          <ReadyCheck />
-          {ranksDiffer && (
-            <p className="auth-hint">
-              Rated matches start with everyone at the same rank.
-            </p>
-          )}
-        </>
-      ) : (
-        <h2>Waiting for players...</h2>
+    </>
+  );
+  const startButton = (
+    <>
+      <button
+        className="big"
+        disabled={ranksDiffer}
+        onClick={startGame}
+        title={
+          matchInProgress
+            ? "Deal the next round of this match"
+            : "The first round of a match starts once every player has clicked start"
+        }
+      >
+        {startLabel}
+      </button>
+    </>
+  );
+  const ranksDifferUI = (
+    <>
+      {ranksDiffer && (
+        <p className="auth-hint">
+          Rated matches start with everyone at the same rank.
+        </p>
       )}
+    </>
+  );
+  const randomizeUI = (
+    <>
       {oneVsOne ? null : (
         <RandomizePlayersButton
           players={props.state.propagated.players}
@@ -1321,323 +1327,434 @@ const Initialize = (props: IProps): JSX.Element => {
           Randomize player order
         </RandomizePlayersButton>
       )}
+    </>
+  );
+  const kickerUI = (
+    <>
       <Kicker
         players={props.state.propagated.players}
         onKick={(playerId: number) => send({ Kick: playerId })}
       />
-      <div className="game-settings">
-        <h3>Game settings</h3>
-        {matchInProgress && (
-          <p className="auth-hint">
-            Some settings locked while match in progress.
-          </p>
+    </>
+  );
+  const lockedUI = (
+    <>
+      {matchInProgress && (
+        <p className="auth-hint">
+          Some settings locked while match in progress.
+        </p>
+      )}
+    </>
+  );
+  const ratedUI = (
+    <>
+      <div>
+        <label>
+          Rated:{" "}
+          <select
+            value={rated ? "yes" : "no"}
+            onChange={setRated}
+            disabled={matchInProgress}
+          >
+            <option value="yes">Yes</option>
+            <option value="no">No</option>
+          </select>
+        </label>
+      </div>
+    </>
+  );
+  const timeControlUI = (
+    <>
+      <TimeControlSelect
+        propagated={props.state.propagated}
+        disabled={matchInProgress}
+      />
+    </>
+  );
+  const mainSettingsUI = (
+    <>
+      <div>
+        <label>
+          First to rank:{" "}
+          <select
+            value={firstToRank}
+            onChange={setFirstToRank}
+            disabled={matchInProgress}
+          >
+            {firstToRankOptions.map((rank) => (
+              <option value={rank} key={rank}>
+                {rank}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <div>
+        <label>
+          Room type:{" "}
+          <select
+            value={oneVsOne ? "OneVsOne" : "Standard"}
+            onChange={setPlayerMode}
+            disabled={matchInProgress}
+          >
+            <option value="Standard">Standard (4+ players)</option>
+            <option value="OneVsOne">
+              1v1 (each player controls two hands)
+            </option>
+            <option value="DouDiZhu">
+              斗地主 / Fight the Landlord (3 players)
+            </option>
+          </select>
+        </label>
+      </div>
+      <div>
+        {oneVsOne ? (
+          <label>
+            Game mode: 升级 / Tractor (1v1 rooms are always Tractor)
+          </label>
+        ) : (
+          <label>
+            Game mode:{" "}
+            <select
+              value={modeAsString}
+              onChange={setGameMode}
+              disabled={matchInProgress}
+            >
+              <option value="Tractor">升级 / Tractor</option>
+              <option value="FindingFriends">找朋友 / Finding Friends</option>
+            </select>
+          </label>
         )}
-        <div>
+      </div>
+      <div>
+        {!oneVsOne && props.state.propagated.game_mode !== "Tractor" ? (
           <label>
-            Rated:{" "}
+            Number of friends:{" "}
             <select
-              value={rated ? "yes" : "no"}
-              onChange={setRated}
+              value={numFriends}
+              onChange={setNumFriends}
               disabled={matchInProgress}
             >
-              <option value="yes">Yes</option>
-              <option value="no">No</option>
+              <option value="">default</option>
+              {ArrayUtils.range(
+                Math.max(
+                  Math.floor(props.state.propagated.players.length / 2) - 1,
+                  0,
+                ),
+                (idx) => (
+                  <option value={idx + 1} key={idx}>
+                    {idx + 1}
+                  </option>
+                ),
+              )}
             </select>
           </label>
+        ) : null}
+      </div>
+    </>
+  );
+  const autocounterUI = (
+    <>
+      <div>
+        <AutocounterSelect propagated={props.state.propagated} />
+      </div>
+    </>
+  );
+  const numDecksUI = (
+    <>
+      <NumDecksSelector
+        numPlayers={props.state.propagated.players.length}
+        numDecks={props.state.propagated.num_decks}
+        onChange={(newNumDecks: number | null) =>
+          send({ Action: { SetNumDecks: newNumDecks } })
+        }
+      />
+    </>
+  );
+  const moreSettingsUI = (
+    <>
+      <DeckSettings
+        decks={decks}
+        setSpecialDecks={(d) => send({ Action: { SetSpecialDecks: d } })}
+      />
+      <KittySizeSelector
+        numPlayers={props.state.propagated.players.length}
+        decks={decks}
+        kittySize={props.state.propagated.kitty_size}
+        onChange={(newKittySize: number | null) =>
+          send({ Action: { SetKittySize: newKittySize } })
+        }
+      />
+      <div>
+        <label>
+          Bids after cards are exchanged from the bottom:{" "}
+          <select
+            value={props.state.propagated.kitty_theft_policy}
+            onChange={setKittyTheftPolicy}
+          >
+            <option value="AllowKittyTheft">Allowed (炒地皮)</option>
+            <option value="NoKittyTheft">Not allowed</option>
+          </select>
+        </label>
+      </div>
+      <div>
+        <label>
+          Card protection policy:{" "}
+          <select
+            value={props.state.propagated.trick_draw_policy}
+            onChange={setTrickDrawPolicy}
+          >
+            <option value="NoProtections">No protections</option>
+            <option value="LongerTuplesProtected">
+              Longer tuple (triple) is protected from shorter (pair)
+            </option>
+            <option value="OnlyDrawTractorOnTractor">
+              Only tractors can draw tractors
+            </option>
+            <option value="LongerTuplesProtectedAndOnlyDrawTractorOnTractor">
+              Longer tuples are protected from shorter, and only tractors can
+              draw tractors
+            </option>
+            <option value="NoFormatBasedDraw">
+              No format-based requirements (pairs do not draw pairs)
+            </option>
+          </select>
+        </label>
+      </div>
+      <div>
+        <label>
+          Multi-throw evaluation policy:{" "}
+          <select
+            value={props.state.propagated.throw_evaluation_policy}
+            onChange={setThrowEvaluationPolicy}
+          >
+            <option value="All">
+              Subsequent throw must beat all cards to win
+            </option>
+            <option value="Highest">
+              Subsequent throw must beat highest card to win
+            </option>
+            <option value="TrickUnitLength">
+              Subsequent throw must beat largest component to win
+            </option>
+          </select>
+        </label>
+      </div>
+      <ScoringSettings state={props.state} decks={decks} />
+      <UncommonSettings
+        state={props.state}
+        numDecksEffective={decksEffective}
+        setBidPolicy={setBidPolicy}
+        setBidReinforcementPolicy={setBidReinforcementPolicy}
+        setJokerBidPolicy={setJokerBidPolicy}
+        setShouldRevealKittyAtEndOfGame={setShouldRevealKittyAtEndOfGame}
+        setHideThrowHaltingPlayer={setHideThrowHaltingPlayer}
+        setFirstLandlordSelectionPolicy={setFirstLandlordSelectionPolicy}
+        setGameShadowingPolicy={setGameShadowingPolicy}
+        setKittyBidPolicy={setKittyBidPolicy}
+        setJackVariation={setJackVariation}
+        setTractorRequirements={(requirements) =>
+          send({ Action: { SetTractorRequirements: requirements } })
+        }
+        setBombPolicy={setBombPolicy}
+        setCompoundFormats={(formats) =>
+          send({ Action: { SetCompoundFormats: formats } })
+        }
+      />
+      <DifficultySettings
+        state={props.state}
+        matchInProgress={matchInProgress}
+        setFriendSelectionPolicy={setFriendSelectionPolicy}
+        setMultipleJoinPolicy={setMultipleJoinPolicy}
+        setAdvancementPolicy={setAdvancementPolicy}
+        setHideLandlordsPoints={setHideLandlordsPoints}
+        setKittyPenalty={setKittyPenalty}
+        setThrowPenalty={setThrowPenalty}
+        setPlayTakebackPolicy={setPlayTakebackPolicy}
+        setBidTakebackPolicy={setBidTakebackPolicy}
+      />
+      <div>
+        <label>
+          Game Visibility{" "}
+          <select
+            value={props.state.propagated.game_visibility}
+            onChange={setGameVisibility}
+          >
+            <option value={"Unlisted"}>Unlisted</option>
+            <option value={"Public"}>Public</option>
+          </select>
+        </label>
+      </div>
+      <h3>Continuation settings</h3>
+      <LandlordSelector
+        players={props.state.propagated.players}
+        landlordId={props.state.propagated.landlord}
+        onChange={(newLandlord: number | null) =>
+          send({ Action: { SetLandlord: newLandlord } })
+        }
+        disabled={matchInProgress}
+      />
+      <RankSelector
+        rank={currentPlayer.level}
+        metaRank={currentPlayer.metalevel}
+        onChangeRank={(newRank: string) =>
+          send({ Action: { SetRank: newRank } })
+        }
+        onChangeMetaRank={(newMetaRank: number) =>
+          send({ Action: { SetMetaRank: newMetaRank } })
+        }
+        disabled={matchInProgress}
+      />
+      <h3>Misc settings</h3>
+      <div>
+        <label>
+          Landlord label:{" "}
+          {props.state.propagated.landlord_emoji !== null &&
+          props.state.propagated.landlord_emoji !== undefined &&
+          props.state.propagated.landlord_emoji !== ""
+            ? props.state.propagated.landlord_emoji
+            : "当庄"}{" "}
+          <button
+            className="normal"
+            onClick={() => {
+              setShowPicker(!showPicker);
+            }}
+          >
+            {showPicker ? "Hide" : "Pick"}
+          </button>
+          <button
+            className="normal"
+            disabled={props.state.propagated.landlord_emoji == null}
+            onClick={() => {
+              send({ Action: { SetLandlordEmoji: null } });
+            }}
+          >
+            Default
+          </button>
+          {showPicker ? (
+            <React.Suspense fallback={"..."}>
+              <Picker
+                onEmojiClick={(ecd) => setEmoji(ecd.emoji)}
+                emojiStyle={EmojiStyle.NATIVE}
+              />
+            </React.Suspense>
+          ) : null}
+        </label>
+      </div>
+      <div>
+        <label>
+          Setting Management:
+          <button
+            className="normal"
+            data-tooltip-id="saveTip"
+            data-tooltip-content="Save game settings"
+            onClick={saveGameSettings}
+          >
+            Save
+          </button>
+          <Tooltip id="saveTip" place="top" />
+          <button
+            className="normal"
+            data-tooltip-id="loadTip"
+            data-tooltip-content={"Load saved game settings"}
+            onClick={loadGameSettings}
+          >
+            Load
+          </button>
+          <Tooltip id="loadTip" place="top" />
+          <button
+            className="normal"
+            data-tooltip-id="resetTip"
+            data-tooltip-content="Reset game settings to defaults"
+            data-ti="resetTip"
+            onClick={resetGameSettings}
+          >
+            Reset
+          </button>
+          <Tooltip id="resetTip" place="top" />
+        </label>
+      </div>
+    </>
+  );
+
+  if (phone) {
+    const enough = props.state.propagated.players.length >= 3;
+    return (
+      <PhoneFrame title="Room" actions={enough ? startButton : undefined}>
+        <RatedBanner />
+        {progressUI}
+        {ranksDifferUI}
+        <div className="phone-heading">
+          <h3>{enough ? "Players" : "Waiting for players..."}</h3>
+          <CopyLinkButton />
         </div>
-        <TimeControlSelect
-          propagated={props.state.propagated}
-          disabled={matchInProgress}
-        />
-        <div>
-          <label>
-            First to rank:{" "}
-            <select
-              value={firstToRank}
-              onChange={setFirstToRank}
-              disabled={matchInProgress}
+        {playersUI}
+        {randomizeUI}
+        <div className="game-settings">
+          <h3>Game settings</h3>
+          {lockedUI}
+          {ratedUI}
+          {mainSettingsUI}
+          {numDecksUI}
+          <p>
+            <a
+              href={window.location.href}
+              onClick={(evt) => {
+                evt.preventDefault();
+                setShowMore(!showMore);
+              }}
             >
-              {firstToRankOptions.map((rank) => (
-                <option value={rank} key={rank}>
-                  {rank}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-        <div>
-          <label>
-            Room type:{" "}
-            <select
-              value={oneVsOne ? "OneVsOne" : "Standard"}
-              onChange={setPlayerMode}
-              disabled={matchInProgress}
-            >
-              <option value="Standard">Standard (4+ players)</option>
-              <option value="OneVsOne">
-                1v1 (each player controls two hands)
-              </option>
-              <option value="DouDiZhu">
-                斗地主 / Fight the Landlord (3 players)
-              </option>
-            </select>
-          </label>
-        </div>
-        <div>
-          {oneVsOne ? (
-            <label>
-              Game mode: 升级 / Tractor (1v1 rooms are always Tractor)
-            </label>
-          ) : (
-            <label>
-              Game mode:{" "}
-              <select
-                value={modeAsString}
-                onChange={setGameMode}
-                disabled={matchInProgress}
-              >
-                <option value="Tractor">升级 / Tractor</option>
-                <option value="FindingFriends">找朋友 / Finding Friends</option>
-              </select>
-            </label>
-          )}
-        </div>
-        <div>
-          {!oneVsOne && props.state.propagated.game_mode !== "Tractor" ? (
-            <label>
-              Number of friends:{" "}
-              <select
-                value={numFriends}
-                onChange={setNumFriends}
-                disabled={matchInProgress}
-              >
-                <option value="">default</option>
-                {ArrayUtils.range(
-                  Math.max(
-                    Math.floor(props.state.propagated.players.length / 2) - 1,
-                    0,
-                  ),
-                  (idx) => (
-                    <option value={idx + 1} key={idx}>
-                      {idx + 1}
-                    </option>
-                  ),
-                )}
-              </select>
-            </label>
+              {showMore ? "Fewer settings" : "More settings"}
+            </a>
+          </p>
+          {showMore ? (
+            <>
+              {timeControlUI}
+              {autocounterUI}
+              {moreSettingsUI}
+              {kickerUI}
+              {enough ? <ReadyCheck /> : null}
+            </>
           ) : null}
         </div>
-        <div>
-          <AutocounterSelect propagated={props.state.propagated} />
-        </div>
-        <NumDecksSelector
-          numPlayers={props.state.propagated.players.length}
-          numDecks={props.state.propagated.num_decks}
-          onChange={(newNumDecks: number | null) =>
-            send({ Action: { SetNumDecks: newNumDecks } })
-          }
-        />
-        <DeckSettings
-          decks={decks}
-          setSpecialDecks={(d) => send({ Action: { SetSpecialDecks: d } })}
-        />
-        <KittySizeSelector
-          numPlayers={props.state.propagated.players.length}
-          decks={decks}
-          kittySize={props.state.propagated.kitty_size}
-          onChange={(newKittySize: number | null) =>
-            send({ Action: { SetKittySize: newKittySize } })
-          }
-        />
-        <div>
-          <label>
-            Bids after cards are exchanged from the bottom:{" "}
-            <select
-              value={props.state.propagated.kitty_theft_policy}
-              onChange={setKittyTheftPolicy}
-            >
-              <option value="AllowKittyTheft">Allowed (炒地皮)</option>
-              <option value="NoKittyTheft">Not allowed</option>
-            </select>
-          </label>
-        </div>
-        <div>
-          <label>
-            Card protection policy:{" "}
-            <select
-              value={props.state.propagated.trick_draw_policy}
-              onChange={setTrickDrawPolicy}
-            >
-              <option value="NoProtections">No protections</option>
-              <option value="LongerTuplesProtected">
-                Longer tuple (triple) is protected from shorter (pair)
-              </option>
-              <option value="OnlyDrawTractorOnTractor">
-                Only tractors can draw tractors
-              </option>
-              <option value="LongerTuplesProtectedAndOnlyDrawTractorOnTractor">
-                Longer tuples are protected from shorter, and only tractors can
-                draw tractors
-              </option>
-              <option value="NoFormatBasedDraw">
-                No format-based requirements (pairs do not draw pairs)
-              </option>
-            </select>
-          </label>
-        </div>
-        <div>
-          <label>
-            Multi-throw evaluation policy:{" "}
-            <select
-              value={props.state.propagated.throw_evaluation_policy}
-              onChange={setThrowEvaluationPolicy}
-            >
-              <option value="All">
-                Subsequent throw must beat all cards to win
-              </option>
-              <option value="Highest">
-                Subsequent throw must beat highest card to win
-              </option>
-              <option value="TrickUnitLength">
-                Subsequent throw must beat largest component to win
-              </option>
-            </select>
-          </label>
-        </div>
-        <ScoringSettings state={props.state} decks={decks} />
-        <UncommonSettings
-          state={props.state}
-          numDecksEffective={decksEffective}
-          setBidPolicy={setBidPolicy}
-          setBidReinforcementPolicy={setBidReinforcementPolicy}
-          setJokerBidPolicy={setJokerBidPolicy}
-          setShouldRevealKittyAtEndOfGame={setShouldRevealKittyAtEndOfGame}
-          setHideThrowHaltingPlayer={setHideThrowHaltingPlayer}
-          setFirstLandlordSelectionPolicy={setFirstLandlordSelectionPolicy}
-          setGameShadowingPolicy={setGameShadowingPolicy}
-          setKittyBidPolicy={setKittyBidPolicy}
-          setJackVariation={setJackVariation}
-          setTractorRequirements={(requirements) =>
-            send({ Action: { SetTractorRequirements: requirements } })
-          }
-          setBombPolicy={setBombPolicy}
-          setCompoundFormats={(formats) =>
-            send({ Action: { SetCompoundFormats: formats } })
-          }
-        />
-        <DifficultySettings
-          state={props.state}
-          matchInProgress={matchInProgress}
-          setFriendSelectionPolicy={setFriendSelectionPolicy}
-          setMultipleJoinPolicy={setMultipleJoinPolicy}
-          setAdvancementPolicy={setAdvancementPolicy}
-          setHideLandlordsPoints={setHideLandlordsPoints}
-          setKittyPenalty={setKittyPenalty}
-          setThrowPenalty={setThrowPenalty}
-          setPlayTakebackPolicy={setPlayTakebackPolicy}
-          setBidTakebackPolicy={setBidTakebackPolicy}
-        />
-        <div>
-          <label>
-            Game Visibility{" "}
-            <select
-              value={props.state.propagated.game_visibility}
-              onChange={setGameVisibility}
-            >
-              <option value={"Unlisted"}>Unlisted</option>
-              <option value={"Public"}>Public</option>
-            </select>
-          </label>
-        </div>
-        <h3>Continuation settings</h3>
-        <LandlordSelector
-          players={props.state.propagated.players}
-          landlordId={props.state.propagated.landlord}
-          onChange={(newLandlord: number | null) =>
-            send({ Action: { SetLandlord: newLandlord } })
-          }
-          disabled={matchInProgress}
-        />
-        <RankSelector
-          rank={currentPlayer.level}
-          metaRank={currentPlayer.metalevel}
-          onChangeRank={(newRank: string) =>
-            send({ Action: { SetRank: newRank } })
-          }
-          onChangeMetaRank={(newMetaRank: number) =>
-            send({ Action: { SetMetaRank: newMetaRank } })
-          }
-          disabled={matchInProgress}
-        />
-        <h3>Misc settings</h3>
-        <div>
-          <label>
-            Landlord label:{" "}
-            {props.state.propagated.landlord_emoji !== null &&
-            props.state.propagated.landlord_emoji !== undefined &&
-            props.state.propagated.landlord_emoji !== ""
-              ? props.state.propagated.landlord_emoji
-              : "当庄"}{" "}
-            <button
-              className="normal"
-              onClick={() => {
-                setShowPicker(!showPicker);
-              }}
-            >
-              {showPicker ? "Hide" : "Pick"}
-            </button>
-            <button
-              className="normal"
-              disabled={props.state.propagated.landlord_emoji == null}
-              onClick={() => {
-                send({ Action: { SetLandlordEmoji: null } });
-              }}
-            >
-              Default
-            </button>
-            {showPicker ? (
-              <React.Suspense fallback={"..."}>
-                <Picker
-                  onEmojiClick={(ecd) => setEmoji(ecd.emoji)}
-                  emojiStyle={EmojiStyle.NATIVE}
-                />
-              </React.Suspense>
-            ) : null}
-          </label>
-        </div>
-        <div>
-          <label>
-            Setting Management:
-            <button
-              className="normal"
-              data-tooltip-id="saveTip"
-              data-tooltip-content="Save game settings"
-              onClick={saveGameSettings}
-            >
-              Save
-            </button>
-            <Tooltip id="saveTip" place="top" />
-            <button
-              className="normal"
-              data-tooltip-id="loadTip"
-              data-tooltip-content={"Load saved game settings"}
-              onClick={loadGameSettings}
-            >
-              Load
-            </button>
-            <Tooltip id="loadTip" place="top" />
-            <button
-              className="normal"
-              data-tooltip-id="resetTip"
-              data-tooltip-content="Reset game settings to defaults"
-              data-ti="resetTip"
-              onClick={resetGameSettings}
-            >
-              Reset
-            </button>
-            <Tooltip id="resetTip" place="top" />
-          </label>
-        </div>
+      </PhoneFrame>
+    );
+  }
+
+  return (
+    <div>
+      <Header
+        gameMode={props.state.propagated.game_mode}
+        chatLink={props.state.propagated.chat_link}
+      />
+      {playersUI}
+      <p>
+        Send link to other players to allow them to join the game:{" "}
+        <a href={window.location.href} target="_blank" rel="noreferrer">
+          <code>{window.location.href}</code>
+        </a>
+      </p>
+      {progressUI}
+      {props.state.propagated.players.length >= 3 ? (
+        <>
+          {startButton}
+          <ReadyCheck />
+          {ranksDifferUI}
+        </>
+      ) : (
+        <h2>Waiting for players...</h2>
+      )}
+      {randomizeUI}
+      {kickerUI}
+      <div className="game-settings">
+        <h3>Game settings</h3>
+        {lockedUI}
+        {ratedUI}
+        {timeControlUI}
+        {mainSettingsUI}
+        {autocounterUI}
+        {numDecksUI}
+        {moreSettingsUI}
       </div>
     </div>
   );

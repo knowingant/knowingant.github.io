@@ -23,6 +23,9 @@ import DdzTable from "./ddz/DdzTable";
 import { PhasePart } from "./phasePart";
 import { GameState } from "./gen-types";
 
+import { usePhone } from "./phoneContext";
+import { PhoneTabProvider } from "./PhoneFrame";
+
 import type { JSX } from "react";
 
 const Confetti = React.lazy(async () => await import("./Confetti"));
@@ -61,6 +64,7 @@ const nextPlayerOf = (gameState: GameState): number | null => {
 const Game = (props: IProps): JSX.Element => {
   const { state, updateState } = React.useContext(AppStateContext);
   const timerContext = React.useContext(TimerContext);
+  const phone = usePhone();
   const gameState = state.gameState!;
 
   // `seats` may still be null if the first `State` beat the `Joined`
@@ -153,7 +157,7 @@ const Game = (props: IProps): JSX.Element => {
         </SeatProvider>
       </>
     );
-  } else if (isSpectator(gameState, seats?.playerIds ?? [])) {
+  } else if (!phone && isSpectator(gameState, seats?.playerIds ?? [])) {
     // The watched hands go where a player's own hand would: under the trick.
     phase = (
       <>
@@ -188,37 +192,45 @@ const Game = (props: IProps): JSX.Element => {
       ) : null}
       <TrickBrowseProvider>
         <WatchProvider>
-          <div className="game">
-            <div className="leave-block">
-              <a
-                href={window.location.pathname}
-                onClick={(evt) => {
-                  evt.preventDefault();
-                  leaveRoom();
-                }}
-                title="Leave this room and go back to the lobby"
-              >
-                Leave room
-              </a>
-            </div>
-            {"Initialize" in gameState ? null : (
-              <ResetButton
-                state={gameState}
-                name={seatNames[0]}
-                names={seatNames}
-              />
+          <PhoneTabProvider>
+            {phone ? (
+              phase
+            ) : (
+              <>
+                <div className="game">
+                  <div className="leave-block">
+                    <a
+                      href={window.location.pathname}
+                      onClick={(evt) => {
+                        evt.preventDefault();
+                        leaveRoom();
+                      }}
+                      title="Leave this room and go back to the lobby"
+                    >
+                      Leave room
+                    </a>
+                  </div>
+                  {"Initialize" in gameState ? null : (
+                    <ResetButton
+                      state={gameState}
+                      name={seatNames[0]}
+                      names={seatNames}
+                    />
+                  )}
+                  <RatedBanner />
+                  <ClockBar gameState={gameState} />
+                  {phase}
+                  <LiveTrickTable className="tt-inline" />
+                  {state.settings.showDebugInfo ? <DebugInfo /> : null}
+                </div>
+                <Chat messages={state.messages} />
+                <hr />
+                <Credits />
+              </>
             )}
-            <RatedBanner />
-            <ClockBar gameState={gameState} />
-            {phase}
-            <LiveTrickTable className="tt-inline" />
-            {state.settings.showDebugInfo ? <DebugInfo /> : null}
-          </div>
+          </PhoneTabProvider>
         </WatchProvider>
-        <Chat messages={state.messages} />
       </TrickBrowseProvider>
-      <hr />
-      <Credits />
       <TitleHandler playerName={state.name} />
     </div>
   );

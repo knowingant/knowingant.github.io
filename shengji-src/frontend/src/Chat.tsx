@@ -10,6 +10,8 @@ import type { JSX } from "react";
 
 interface IProps {
   messages: Message[];
+  /// The phone layout's chat tab: the trick table has a tab of its own.
+  phone?: boolean;
 }
 
 const ROUND_STARTS = ["StartingGame", "DdzMatchStarted", "DdzNextRound"];
@@ -99,13 +101,20 @@ const Chat = (props: IProps): JSX.Element => {
     }
   }, [props.messages]);
 
+  const messagesRef = React.useRef<HTMLDivElement | null>(null);
+  React.useEffect(() => {
+    if (props.phone === true && messagesRef.current !== null) {
+      messagesRef.current.scrollTop = messagesRef.current.scrollHeight;
+    }
+  }, [props.messages, props.phone]);
+
   const handleSubmit = (message: string): void => send({ Message: message });
 
   return (
     <>
       {!settings.hideChatBox && (
-        <div className="chat">
-          <div className="messages">
+        <div className={props.phone === true ? "chat-phone" : "chat"}>
+          <div className="messages" ref={messagesRef}>
             {visibleChat(chatMessages, filter, settings.showBlockedNotice).map(
               (item) =>
                 "blocked" in item ? (
@@ -141,7 +150,7 @@ const Chat = (props: IProps): JSX.Element => {
             </button>
           ) : null}
           <ChatInput onSubmit={handleSubmit} />
-          <LiveTrickTable className="tt-side" />
+          {props.phone === true ? null : <LiveTrickTable className="tt-side" />}
         </div>
       )}
     </>

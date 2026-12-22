@@ -495,6 +495,19 @@ renders this; `AccountBar`, leaderboard rows and player names link to it.
   `MatchRated`, `System`, `StartVote`, `MatchFinished` nicely.
 - `Credits.tsx`: the vibecoded/clone/donate footer; change log entry.
 
+### Phone layout
+
+A touch screen up to 600px wide, held upright, gets its own layout for the
+lobby, the waiting room and Tractor / Finding Friends rounds (`phoneContext.ts`
+decides; `Root.tsx` applies it). 1v1 rounds, Fight the Landlord and phones held
+sideways use the desktop layout.
+
+- `usePhone()` tells a component which layout it is in. `Card` and `Cards`
+  switch by themselves (`PhoneCard`, `PhoneHand`).
+- Each phase renders one `PhoneFrame`: status and tabs, the open tab, buttons,
+  hand. The open tab and the unread count live in `PhoneTabProvider` (`Game`).
+- `PhoneHand` shows a row per suit, split past 12 cards; the cards overlap.
+
 ## Replays
 
 `backend/src/replay.rs`. `execute_operation` hands every state to

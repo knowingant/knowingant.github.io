@@ -13,6 +13,8 @@ import { WebsocketContext } from "./WebsocketProvider";
 import LabeledPlay from "./LabeledPlay";
 import { useEngine } from "./useEngine";
 import { orderBidsByArrival } from "./bidOrder";
+import PhoneFrame from "./PhoneFrame";
+import { usePhone } from "./phoneContext";
 
 import type { JSX } from "react";
 
@@ -33,10 +35,14 @@ interface IBidAreaProps {
   jokerBidPolicy: JokerBidPolicy;
   hands: Hands;
   numDecks: number;
+  /// Phone layout: shown around the bids, which own the whole screen there.
+  board?: JSX.Element;
+  footer?: JSX.Element;
 }
 
 const BidArea = (props: IBidAreaProps): JSX.Element => {
   const { send } = React.useContext(WebsocketContext);
+  const phone = usePhone();
   const engine = useEngine();
   const [validBids, setValidBids] = React.useState<Bid[]>([]);
   const [isLoadingBids, setIsLoadingBids] = React.useState<boolean>(false);
@@ -99,8 +105,8 @@ const BidArea = (props: IBidAreaProps): JSX.Element => {
 
   if (playerId === null || playerId < 0) {
     // Spectator mode
-    return (
-      <div>
+    const bidsUI = (
+      <>
         {props.header}
         {props.autobid !== null ? (
           <LabeledPlay
@@ -123,7 +129,16 @@ const BidArea = (props: IBidAreaProps): JSX.Element => {
         {props.bids.length === 0 && props.autobid === null ? (
           <LabeledPlay trump={trump} label={"No bids yet..."} cards={["🂠"]} />
         ) : null}
-      </div>
+      </>
+    );
+    return phone ? (
+      <PhoneFrame title="Bids">
+        {props.board}
+        {bidsUI}
+        {props.footer}
+      </PhoneFrame>
+    ) : (
+      <div>{bidsUI}</div>
     );
   } else {
     const levelId =
@@ -141,37 +156,38 @@ const BidArea = (props: IBidAreaProps): JSX.Element => {
             },
           };
 
-    return (
-      <div>
-        <div>
-          {props.header}
-          {props.autobid !== null ? (
+    const bidsUI = (
+      <>
+        {props.header}
+        {props.autobid !== null ? (
+          <LabeledPlay
+            label={`${players[props.autobid.id].name} (from bottom)`}
+            cards={[props.autobid.card]}
+            trump={trump}
+          />
+        ) : null}
+        {props.bids.map((bid, idx) => {
+          const name = players[bid.id].name;
+          return (
             <LabeledPlay
-              label={`${players[props.autobid.id].name} (from bottom)`}
-              cards={[props.autobid.card]}
+              label={name}
+              key={idx}
               trump={trump}
+              cards={Array(bid.count).fill(bid.card)}
             />
-          ) : null}
-          {props.bids.map((bid, idx) => {
-            const name = players[bid.id].name;
-            return (
-              <LabeledPlay
-                label={name}
-                key={idx}
-                trump={trump}
-                cards={Array(bid.count).fill(bid.card)}
-              />
-            );
-          })}
-          {props.trump !== undefined &&
-          "NoTrump" in props.trump &&
-          props.trump?.NoTrump?.number === null ? (
-            <>No bidding in no trump!</>
-          ) : props.bids.length === 0 && props.autobid === null ? (
-            <LabeledPlay trump={trump} label={"No bids yet..."} cards={["🂠"]} />
-          ) : null}
-        </div>
-        {props.prefixButtons}
+          );
+        })}
+        {props.trump !== undefined &&
+        "NoTrump" in props.trump &&
+        props.trump?.NoTrump?.number === null ? (
+          <>No bidding in no trump!</>
+        ) : props.bids.length === 0 && props.autobid === null ? (
+          <LabeledPlay trump={trump} label={"No bids yet..."} cards={["🂠"]} />
+        ) : null}
+      </>
+    );
+    const takeBackUI = (
+      <>
         {props.bidTakeBacksEnabled ? (
           <button
             onClick={takeBackBid}
@@ -185,7 +201,10 @@ const BidArea = (props: IBidAreaProps): JSX.Element => {
             Take back bid
           </button>
         ) : null}
-        {props.suffixButtons}
+      </>
+    );
+    const hintUI = (
+      <>
         {validBids.length > 0 ? (
           <p>Click a bid option to bid</p>
         ) : isLoadingBids ? (
@@ -193,8 +212,12 @@ const BidArea = (props: IBidAreaProps): JSX.Element => {
         ) : (
           <p>No available bids!</p>
         )}
-        {/* The options stay up while the next list loads, so they do not
-            blink out (and everything below them jump) on every draw. */}
+      </>
+    );
+    // The options stay up while the next list loads, so they do not blink
+    // out (and everything below them jump) on every draw.
+    const optionsUI = (
+      <>
         {validBids.map((bid, idx) => {
           return (
             <LabeledPlay
@@ -208,6 +231,47 @@ const BidArea = (props: IBidAreaProps): JSX.Element => {
             />
           );
         })}
+      </>
+    );
+
+    if (phone) {
+      return (
+        <PhoneFrame
+          title="Bids"
+          actions={
+            <>
+              <div className="phone-bid-options">
+                {validBids.length > 0 ? optionsUI : hintUI}
+              </div>
+              {takeBackUI}
+              {props.suffixButtons}
+            </>
+          }
+          hand={
+            <Cards
+              hands={props.hands}
+              playerId={playerId}
+              trump={trump}
+              minRows={5}
+            />
+          }
+        >
+          {props.board}
+          {bidsUI}
+          <div>{props.prefixButtons}</div>
+          {props.footer}
+        </PhoneFrame>
+      );
+    }
+
+    return (
+      <div>
+        <div>{bidsUI}</div>
+        {props.prefixButtons}
+        {takeBackUI}
+        {props.suffixButtons}
+        {hintUI}
+        {optionsUI}
         <Cards hands={props.hands} playerId={playerId} trump={trump} />
       </div>
     );

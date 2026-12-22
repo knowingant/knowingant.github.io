@@ -5,6 +5,7 @@ import { TimerContext } from "./TimerProvider";
 import PublicRoomsPane from "./PublicRoomsPane";
 import { isWasmAvailable } from "./detectWasm";
 import * as api from "./api";
+import { usePhone } from "./phoneContext";
 
 import type { JSX } from "react";
 
@@ -20,6 +21,7 @@ const JoinRoom = (props: IProps): JSX.Element => {
   const [shouldGenerate, setShouldGenerate] = React.useState<boolean>(
     props.room_name.length !== 16,
   );
+  const phone = usePhone();
   const { send } = React.useContext(WebsocketContext);
   const { state, updateState } = React.useContext(AppStateContext);
   const { setTimeout } = React.useContext(TimerContext);
@@ -85,6 +87,41 @@ const JoinRoom = (props: IProps): JSX.Element => {
 
   if (shouldGenerate) {
     setTimeout(generateRoomName, 0);
+  }
+
+  if (phone) {
+    return (
+      <div>
+        <form className="phone-join" onSubmit={handleSubmit}>
+          <h3>Room Name</h3>
+          <div className="phone-room-name">
+            <input
+              type="text"
+              placeholder="Enter a room code"
+              value={props.room_name}
+              onChange={handleRoomChange}
+              maxLength={16}
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+            />
+            <button
+              type="button"
+              aria-label="Generate new room"
+              onClick={() => generateRoomName()}
+            >
+              🎲
+            </button>
+          </div>
+          <input
+            type="submit"
+            value="Join (or create) the game!"
+            disabled={props.room_name.length !== 16 || props.name.length === 0}
+          />
+        </form>
+        <PublicRoomsPane setRoomName={props.setRoomName} />
+      </div>
+    );
   }
 
   return (

@@ -13,7 +13,7 @@ interface IProps {
 }
 
 /// The name of the player (or observer) who requested a reset, if any.
-const findRequester = (state: GameState): string | undefined => {
+export const findRequester = (state: GameState): string | undefined => {
   let players: Player[] = [];
   let observers: Player[] = [];
   let requested: number | null | undefined;
