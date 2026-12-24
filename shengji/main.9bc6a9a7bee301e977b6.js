@@ -6349,15 +6349,12 @@ var ChatMessage = function (props) {
 var PlayCards = function (props) {
     var play = props.play;
     if (play.units.length > 1) {
-        // "AA + K"; a throw of singles only is spaced instead: "A K".
-        var singles_1 = play.units.every(function (unit) { return unit.length === 1; });
-        return (react.createElement(react.Fragment, null, play.units.map(function (unit, ui) { return (react.createElement(react.Fragment, { key: ui },
-            react.createElement("span", { className: "tt-unit" }, unit.map(function (card, i) { return (
-            // The plus stays on the line of the card it precedes.
-            react.createElement("span", { key: i },
-                !singles_1 && ui > 0 && i === 0 ? "+" : null,
-                react.createElement(src_InlineCard, { card: card }))); })),
-            " ")); })));
+        // "AA +K"
+        return (react.createElement("div", { className: "tt-units" }, play.units.map(function (unit, ui) { return (react.createElement("span", { className: "tt-unit", key: ui }, unit.map(function (card, i) { return (
+        // The plus stays on the line of the card it precedes.
+        react.createElement("span", { key: i },
+            ui > 0 && i === 0 ? "+" : null,
+            react.createElement(src_InlineCard, { card: card }))); }))); })));
     }
     return (react.createElement(react.Fragment, null, play.cards.map(function (card, i) { return (react.createElement(src_InlineCard, { card: card, key: i })); })));
 };
@@ -13242,4 +13239,4 @@ var Timeout = function (props) {
 /******/ 	
 /******/ })()
 ;
-//# sourceMappingURL=main.15fb06d84bd9f1e162b3.js.map
+//# sourceMappingURL=main.9bc6a9a7bee301e977b6.js.map
