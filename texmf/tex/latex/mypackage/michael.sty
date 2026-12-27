@@ -1,0 +1,137 @@
+% michael.sty: my packages, macros, and environments for handouts and diaries.
+%
+% Load it after evan.sty, which it builds on:
+%   \usepackage{evan}
+%   \usepackage[print]{michael}
+%
+% Options:
+%   print    small margins, to save pages when printing for a lesson
+
+\ProvidesPackage{michael}[2026/12/21 Handout macros]
+
+%% Options ---------------------------------------------------------------------
+
+\newif\ifmichael@print
+\DeclareOption{print}{\michael@printtrue}
+\ProcessOptions\relax
+
+%% Packages --------------------------------------------------------------------
+
+% Math
+\RequirePackage{stmaryrd}                   % \llbracket, \rrbracket
+\RequirePackage[boxsize=1.4em]{ytableau}    % Young tableaux
+\RequirePackage{quiver}                     % diagrams from q.uiver.app
+
+% Text
+\RequirePackage{CJKutf8}                    % Chinese, see \cn
+\RequirePackage{twemojis}                   % emojis, like \texttwemoji{hot pepper}
+\RequirePackage[normalem]{ulem}             % \sout, \uline
+\RequirePackage{xurl}                       % lets long URLs break anywhere
+
+% Code
+\RequirePackage{algpseudocode}
+\RequirePackage{listings}
+
+% Utilities
+\RequirePackage{comment}
+\RequirePackage{float}                      % the [H] placement
+
+%% Page layout -----------------------------------------------------------------
+
+\ifmichael@print
+  \RequirePackage[letterpaper,margin=1in,footskip=0.25in]{geometry}
+\else
+  % Letter paper, with the proportions KOMA uses for 11pt text on A4 (DIV=10).
+  % Changing the paper resets the lengths evan.sty set, so set them again.
+  \evan@ifkoma{
+    \KOMAoptions{paper=letter,DIV=10}
+    \ifevanfancy
+      \setlength{\headsep}{10pt}
+      \addtolength{\textheight}{3.14cm}
+      \setlength{\footskip}{0.5in}
+    \fi
+  }{}
+\fi
+
+%% Colors ----------------------------------------------------------------------
+
+\definecolor{lilac}{HTML}{cd6ffc}           % Tara's lilac
+\hypersetup{allcolors=lilac}                % links
+
+%% Title -----------------------------------------------------------------------
+
+% Defaults, for documents that don't set their own.
+\author{\href{https://knowingant.github.io/handouts/}{Michael Luo}}
+\date{\today}
+
+%% Math macros -----------------------------------------------------------------
+
+% Blackboard bold (evan.sty has \CC, \FF, \NN, \QQ, \RR, \ZZ)
+\renewcommand{\AA}{\mathbb A}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\HH}{\mathbb H}
+\newcommand{\PP}{\mathbb P}
+
+% Operators
+\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\normalpdf}{normalpdf}
+\DeclareMathOperator{\Pow}{Pow}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\sort}{sort}
+\DeclareMathOperator{\spa}{span}
+\DeclareMathOperator{\Var}{Var}
+
+% Delimiters. These don't stretch, unlike \floor and \ceiling in evan.sty.
+\renewcommand{\floor}[1]{\lfloor #1 \rfloor}
+\newcommand{\ceil}[1]{\lceil #1 \rceil}
+
+% Matrices
+\newcommand{\mat}[1]{\begin{pmatrix} #1 \end{pmatrix}}
+\newcommand{\imat}[4]{\begin{psmallmatrix} #1 & #2 \\ #3 & #4 \end{psmallmatrix}} % inline 2x2
+\newcommand{\deter}[1]{\begin{vmatrix} #1 \end{vmatrix}}
+
+% Miscellaneous
+\newcommand{\idof}{\trianglelefteq}         % is an ideal of
+\newcommand{\pdiff}[2]{\frac{\partial #1}{\partial #2}}
+\newcommand{\tab}[1]{\vcenter{\hbox{\begin{ytableau} #1 \end{ytableau}}}}
+
+% \boxed keeps the surrounding math style instead of forcing display style.
+% Like amsmath's version, it also works directly in text.
+\renewcommand{\boxed}[1]{%
+  \ifmmode
+    \mathpalette\michael@boxed{#1}%
+  \else
+    \michael@boxed\textstyle{#1}%
+  \fi
+}
+\newcommand{\michael@boxed}[2]{\fbox{$\m@th#1#2$}}
+
+%% Text macros -----------------------------------------------------------------
+
+\newcommand{\cn}[1]{\begin{CJK*}{UTF8}{gbsn} #1 \end{CJK*}} % Chinese
+\newcommand{\chili}{\texttwemoji{hot pepper}} % difficulty rating
+\newcommand{\til}{\raisebox{0.5ex}{\texttildelow}}
+
+%% Environments ----------------------------------------------------------------
+
+\evan@thm{game}{thminline}
+\evan@thm{joke}{thminline}
+\Crefname{game}{Game}{Games}
+\Crefname{joke}{Joke}{Jokes}
+
+% \begin{solution}{}            gives "Solution."
+% \begin{solution}{Problem 1}   gives "Solution to Problem 1."
+\newenvironment{solution}[1]{%
+  \renewcommand\qedsymbol{$\blacksquare$}%
+  \if\relax\detokenize{#1}\relax
+    \begin{proof}[Solution]
+  \else
+    \begin{proof}[Solution to #1]
+  \fi
+}{\end{proof}}
+
+% For the parts of a walkthrough, use the walk list from evan.sty.
+\newenvironment{walkthrough}{\noindent\textbf{\color{green!40!black}Walkthrough.}}{}
+
+\endinput
