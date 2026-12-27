@@ -14,6 +14,7 @@ header_pages:
 exclude:
   - .jekyll-cache
   - README.md
+  - CLAUDE.md
   - scripts
   - private
   # LaTeX build leftovers next to handout/diamond sources

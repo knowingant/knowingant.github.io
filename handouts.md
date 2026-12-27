@@ -4,25 +4,15 @@ title: Handouts
 permalink: /handouts/
 ---
 
-My handouts are of wildly varying quality; here, they're sorted
-from best to worst. The worst ones (F tier) are not published.
-The handouts also have a difficulty rating, measured in chili peppers 🌶.
-The target audiences for each rating are described below.
-- No peppers: anyone.
-- 🌶: MATHCOUNTS State qualifiers.
-- 🌶🌶: students who can comfortably score 5 on the AIME.
-- 🌶🌶🌶: students comfortable with proofs.
-
-Roughly speaking, 🌶 is the target difficulty for MNYMO,
-🌶🌶 is the maximum difficulty acceptable for ARML practices,
-and 🌶🌶🌶 is both the target and maximum acceptable difficulty
-for the high school group of Math + Science Club.
-
-Some of these (the "problem sets") are meant to accompany a lecture,
-so there may not be enough commentary for some handouts.
+My handouts. The "problem sets" are meant to accompany a lecture,
+so they don't have enough commentary to be read by themselves.
 Also, the dates are messed up because I overuse the `\today` command.
 
-Please let me know about any errors, if you have any questions, or if you want solutions.
+Difficulty ratings (🌶) and contest abbreviations are explained in
+Conventions [(pdf)](conventions/conventions.pdf) [(tex)](conventions/conventions.tex).
+I follow my LaTeX style guide [(pdf)](latex-style/latex-style.pdf) [(tex)](latex-style/latex-style.tex).
+
+Please let me know about any errors or if you have any questions.
 I currently offer 1:1 tutoring for contest math; contact me at
 [luomichaelcunhao@gmail.com](mailto:luomichaelcunhao@gmail.com).
 
@@ -55,6 +45,8 @@ I currently offer 1:1 tutoring for contest math; contact me at
 
 ## Handouts
 
+In order of decreasing quality.
+
 ### S tier
 
 - **Complex bashing** 🌶🌶🌶
@@ -70,6 +62,12 @@ I currently offer 1:1 tutoring for contest math; contact me at
     A beginner's guide to Guts-style estimation.
 
 ### A tier
+
+- **Linearity and Bary** 🌶🌶
+[(pdf)](linearity/linearity.pdf) [(tex)](linearity/linearity.tex)
+
+    Affine linear functions and barycentric coordinates
+    in computational geometry problems.
 
 - **Algebraic number theory** 🌶🌶🌶
 [(pdf)](algebraic-nt/algebraic-nt.pdf) [(tex)](algebraic-nt/algebraic-nt.tex)
