@@ -1,11 +1,10 @@
 \documentclass[11pt]{scrartcl}
 \usepackage[sexy]{evan}
-\usepackage{mathteam}
+\usepackage{michael}
 
 \DeclareMathOperator{\Pow}{Pow}
 
 \title{Complex bashing}
-\author{Michael Luo}
 
 \begin{document}
 
@@ -54,7 +53,7 @@ Again: checking is the MOST important thing when bashing. Slow and steady really
 
 For quick lookup, we include the most important formulas. But you really should already know these.
 \begin{itemize}
-    \ii For all $z$ lying on the unit circle, $\ol z = \frac 1z$.
+    \ii For all $z$ lying on the unit circle, $\ol z = \frac1z$.
     \ii The midpoint of segment $\ol{AB}$ is $\frac{a + b}2$.
     \ii The foot from $P$ to $\ol{AB}$ is $\frac12(a + b + p - ab\ol p)$, given that $a$ and $b$ lie on the unit circle. In particular, $Z$ lies on $\ol{AB}$ iff $z + ab\ol z = a + b$.
     \ii The points $A$, $B$, and $C$ are collinear if and only if $\frac{a - c}{b - c} \in \RR$.
@@ -104,7 +103,7 @@ Let $S_n$ be the set of permutations acting on $\{1,2,\dots,n\}$. The set $S_n$ 
 The number of \emph{inversions} of a permutation $\sigma$ is the number of pairs $(i,j)$ with $1 \le i < j \le n$ such that $\sigma(i) > \sigma(j)$. The \emph{sign} of a permutation $\sigma$, denoted $\sgn(\sigma)$, is $+1$ if the number of inversions is even and $-1$ if the number of inversions is odd. The following fact is classical, but I did not know why it was true until recently.
 \begin{lemma}
     [The sign is multiplicative]
-    Let $\sigma_1$ and $\sigma_2$ be two permutations. Then $\sgn(\sigma_1\sigma_2) = \sgn(\sigma_1)\sgn(\sigma_2)$. (Here, $\sigma_1\sigma_2$ refers to the composition $\sigma_1 \circ \sigma_2$.) 
+    Let $\sigma_1$ and $\sigma_2$ be two permutations. Then $\sgn(\sigma_1\sigma_2) = \sgn(\sigma_1)\sgn(\sigma_2)$. (Here, $\sigma_1\sigma_2$ refers to the composition $\sigma_1 \circ \sigma_2$.)
 \end{lemma}
 
 \begin{proof}
@@ -129,8 +128,8 @@ We present the following characterization of antisymmetric polynomials.
 
 \begin{proof}
     As $\Delta$ is antisymmetric and the product of an antisymmetric and symmetric polynomial is symmetric, $\Delta\Lambda_n \subseteq A_n$.
-    
-    Now suppose $f \in A_n$. For any $i \neq j$, let $\sigma_{ij}$ be the permutation swapping $x_i$ and $x_j$. Then $\sigma_{ij}(f) = -f$ as $f$ is antisymmetric, but $x_i - x_j \mid f - \sigma_{ij}(f)$. Hence $x_i - x_j \mid f$ for all $i \neq j$, so $\Delta \mid f$. Also, $\frac f{\Delta}$ is symmetric, since the quotient of two antisymmetric polynomials is symmetric. Hence $f \in \Delta \Lambda_n$, so $A_n \subseteq \Delta \Lambda_n$, as desired.
+
+    Now suppose $f \in A_n$. For any $i \neq j$, let $\sigma_{ij}$ be the permutation swapping $x_i$ and $x_j$. Then $\sigma_{ij}(f) = -f$ as $f$ is antisymmetric, but $x_i - x_j \mid f - \sigma_{ij}(f)$. Hence $x_i - x_j \mid f$ for all $i \neq j$, so $\Delta \mid f$. Also, $\frac f\Delta$ is symmetric, since the quotient of two antisymmetric polynomials is symmetric. Hence $f \in \Delta \Lambda_n$, so $A_n \subseteq \Delta \Lambda_n$, as desired.
 \end{proof}
 
 We're going to take a detour into the world of tableaux. A \emph{partition} $\lambda = \lambda_1\lambda_2\lambda_3 \dots$ is a weakly decreasing sequence of nonnegative integers $\lambda_i$ with finitely many nonzero elements. The \emph{Young diagram} of a partition $\lambda$ is the subset of $\ZZ_{>0}^2$ such that $(i,j)$ is in the Young diagram of $\lambda$ if and only if $i \le \lambda_j$. That is, the Young diagram of a partition is formed by stacking left-aligned rows of cells of length $\lambda_i$ with $\lambda_1$ on the bottom. For example, here's the diagram corresponding to $\lambda = 5442$.
@@ -147,7 +146,7 @@ If $\lambda$ and $\mu$ are two partitions of $n$, define the \emph{Kostka number
 We now define a few polynomials. For a partition $\lambda$, define the alternating sum
 \[a_\lambda = \sum_{\sigma \in S_n}\sgn(\sigma)\sigma(x_1^{\lambda_1}\dots x_n^{\lambda_n}) = \det(x_i^{\lambda_j})_{1 \le i,j \le n}.\]
 Now $a_\lambda$ is antisymmetric, so $\Delta$ divides it. Also, by matching degrees and any coefficient, we see $\Delta = a_{n - 1,\dots,1}$.
-=9
+
 Let $\lambda$ be a partition of length $n$ and let $m_i$ be the number of times $i$ appears in $\lambda$. Then define the \emph{monomial symmetric functions}
 \[m_\lambda(x_1,\dots,x_n) := \frac1{m_0!\dots m_n!}\sum_{\sigma \in S_n}\sigma(x_1^{\lambda_1} \dots x_n^{\lambda_n}).\]
 For example, $m_{211}(x_1,x_2,x_3) = x_1x_2x_3(x_1 + x_2 + x_3)$. The monomial symmetric functions include every monomial with exponents $\lambda_1$, \dots, $\lambda_n$ in some order exactly once.
@@ -222,14 +221,14 @@ These problems are relatively straightforward and should be tried before the wal
     Prove that $AX$, $BY$, $CZ$ are concurrent.
 \end{problem}
 
-\begin{problem}[\href{https://artofproblemsolving.com/community/c6h2026398}{ToT Spring 2018/J-A4}]
+\begin{problem}[\href{https://artofproblemsolving.com/community/c6h2026398}{ToT Spring 2018 J-A4}]
     Let $ABC$ be a triangle with circumcenter $O$
     and let $H$ be the foot of the $A$-altitude.
     Let $P$ be the foot of the perpendicular from $A$ to line $CO$.
     Prove that line $HP$ bisects side $AB$.
 \end{problem}
 
-\begin{problem}[\href{https://artofproblemsolving.com/community/c140h1919895p13164510}{PUMaC 2016/Finals A3}]
+\begin{problem}[\href{https://artofproblemsolving.com/community/c140h1919895p13164510}{PUMaC 2016 Finals A3}]
     On a cyclic quadrilateral $ABCD$, let $M$ and $N$ denote
     the midpoints of $\ol{AB}$ and $\ol{CD}$.
     Let $E$ be the projection of $C$ onto $\ol{AB}$
@@ -254,7 +253,7 @@ These problems are relatively straightforward and should be tried before the wal
     Prove that $H$, $P$, $Q$ are collinear.
 \end{problem}
 
-\begin{problem}[\href{https://artofproblemsolving.com/community/c6h3532096p34335844}{JMO 2025/5}]
+\begin{problem}[\href{https://artofproblemsolving.com/community/c6h3532096p34335844}{USAJMO 2025/5}]
     Let $H$ be the orthocenter of acute triangle $ABC$, let $F$ be the foot of the altitude from $C$ to $AB$, and let $P$ be the reflection of $H$ across $BC$. Suppose that the circumcircle of triangle $AFP$ intersects line $BC$ at two distinct points $X$ and $Y$. Prove that $C$ is the midpoint of $XY$.
 \end{problem}
 
@@ -293,7 +292,7 @@ These problems are relatively straightforward and should be tried before the wal
 \end{problem}
 
 \begin{problem}[\href{https://artofproblemsolving.com/community/c6h3038296p27349297}{USAMO 2023/1}]
-    In an acute triangle $ABC$, let $M$ be the midpoint of $\ol{BC}$. Let $P$ be the foot of the perpendicular from $C$ to $AM$. Suppose that the circumcircle of triangle $ABP$ intersects line $BC$ at two distinct points $B$ and $Q$. Let $N$ be the midpoint of $\ol{AQ}$. Prove that $NB=NC$.
+    In an acute triangle $ABC$, let $M$ be the midpoint of $\ol{BC}$. Let $P$ be the foot of the perpendicular from $C$ to $AM$. Suppose that the circumcircle of triangle $ABP$ intersects line $BC$ at two distinct points $B$ and $Q$. Let $N$ be the midpoint of $\ol{AQ}$. Prove that $NB = NC$.
 \end{problem}
 
 \begin{problem}[\href{https://artofproblemsolving.com/community/c6h3106748p28097552}{IMO 2023/2}]
@@ -324,9 +323,9 @@ These problems are relatively straightforward and should be tried before the wal
 
 \pagebreak
 
-\subsection{EMC 2024/J3}
+\subsection{EMC 2024 J3}
 
-\begin{example}[\href{https://artofproblemsolving.com/community/c6h3467758}{EMC 2024/J3}]
+\begin{example}[\href{https://artofproblemsolving.com/community/c6h3467758}{EMC 2024 J3}]
     Let $ABC$ be a triangle with incenter $I$ and incircle $\omega$. Let $\ell$ be the tangent to $\omega$ parallel to $BC$ and distinct from $BC$. Let $D$ be the intersection of $\ell$ and $AC$, and let $M$ be the midpoint of $\ol{ID}$. Prove that $\angle AMD = \angle DBC$.
 \end{example}
 
@@ -373,10 +372,10 @@ These problems are relatively straightforward and should be tried before the wal
 
 \pagebreak
 
-\subsection{HMMT Team 2026/6}
+\subsection{HMMT 2026 T6}
 
-\begin{example}[\href{https://artofproblemsolving.com/community/c129h3774873p37238257}{HMMT Team 2026/6}]
-    Let $ABCD$ be a cyclic quadrilateral with circumcenter $O,$ and let $M$ be the midpoint of $\ol{AB}$. Suppose that $\angle CMD = 90\dg$ and $\ol{AD} \perp \ol{BC}$. Prove that the reflection of $O$ over $\ol{AB}$ lies on line $CD$.
+\begin{example}[\href{https://artofproblemsolving.com/community/c129h3774873p37238257}{HMMT 2026 T6}]
+    Let $ABCD$ be a cyclic quadrilateral with circumcenter $O$, and let $M$ be the midpoint of $\ol{AB}$. Suppose that $\angle CMD = 90\dg$ and $\ol{AD} \perp \ol{BC}$. Prove that the reflection of $O$ over $\ol{AB}$ lies on line $CD$.
 \end{example}
 
 \begin{walkthrough}
@@ -394,9 +393,9 @@ These problems are relatively straightforward and should be tried before the wal
         \frac{(2c - x)(2c - y)}{(2d - x)(2d - y)} &= -1 \tag{$\bigstar\bigstar$}
     \end{align*}
     imply $x + y = c + d$.
-    
+
     Usually, you want to use points on the unit circle as variables. However, all we have left now are polynomial equalities (no conjugation). Also, $(\bigstar\bigstar)$ and the conclusion are far more easily written in terms of $x$ and $y$ than $a$ and $b$. Therefore, we'll try to get rid of $a$ and $b$ completely. The first condition is not symmetric in $a$ and $b$, though, so we'll replace it with a symmetric condition.
-    
+
     Since the problem is true, it is possible to do some algebra to show $(\bigstar)$ and $(\bigstar\bigstar)$ imply the conclusion. Swapping $a$ and $b$ and doing the same algebra, one can show $ac + bd = 0$ and $(\bigstar\bigstar)$ imply the conclusion as well. Therefore, we can safely replace $(\bigstar)$ with the weaker (but symmetric) condition
     \[(ad + bc)(ac + bd) = 0. \tag{$\dagger$}\]
     We can finish now.
@@ -445,7 +444,7 @@ These problems are relatively straightforward and should be tried before the wal
 
 \begin{walkthrough}
     I solved this problem on a MOP 2025 team contest. We went on to win.
-    
+
     Let $\omega$ be the unit circle. Let $\Gamma$ have radius $r$ and be centered at $k \in \RR$. Let $\ell$ be tangent to $\omega$ at $Z$.
     \begin{walk}
         \ii Use the fact that $p$ lies on $\Gamma$ to obtain $p\ol p = k(p + \ol p) + r^2 - k^2$.
@@ -520,7 +519,7 @@ These problems are relatively straightforward and should be tried before the wal
 \subsection{USAMO 2024/5}
 
 \begin{example}[\href{https://artofproblemsolving.com/community/c6h3281783p30227196}{USAMO 2024/5}]
-    Point $D$ is selected inside acute $\triangle ABC$ so that $\angle DAC = \angle ACB$ and $\angle BDC = 90^{\circ} + \angle BAC$. Point $E$ is chosen on ray $BD$ so that $AE = EC$. Let $M$ be the midpoint of $BC$.
+    Point $D$ is selected inside acute $\triangle ABC$ so that $\angle DAC = \angle ACB$ and $\angle BDC = 90^\circ + \angle BAC$. Point $E$ is chosen on ray $BD$ so that $AE = EC$. Let $M$ be the midpoint of $BC$.
 
     Show that line $AB$ is tangent to the circumcircle of triangle $BEM$.
 \end{example}
@@ -553,7 +552,7 @@ These problems are relatively straightforward and should be tried before the wal
     \end{align*}
     Prove that the diagonals $XZ$ and $YT$ of the parallelogram intersect on the circumcircle of $BOC$.
 \end{example}
-    
+
 \begin{walkthrough}
     Complex bash with $\ol{XZ} \cap \ol{YT}$ as the origin, so $x + z = 0$ and $y + t = 0$. Write $p \sim q$ if $0$, $p$, and $q$ are collinear in $\CC$, or equivalently, if $q = 0$ or $\frac pq \in \RR$. Write $p \sim q \sim r$ if $p \sim q$, $q \sim r$, and $r \sim p$.
     \begin{walk}
@@ -678,7 +677,7 @@ dot("$S$", S, dir(210));
     \end{walk}
 
     Let $P$ be any point on $\Omega$, and let $Q$ be the other intersection of $PK$ with $\Omega$.
-    Let $R$ and $S$ be the intersections of the line through $K$ perpendicular to $PQ$ with $\Omega$. 
+    Let $R$ and $S$ be the intersections of the line through $K$ perpendicular to $PQ$ with $\Omega$.
     We show that if $P$ lies on either of the bisectors of $\angle BKA$, then $\angle PAR = \angle QAS$.
 
     \begin{walk}[resume]
@@ -724,7 +723,7 @@ dot("$S$", S, dir(210));
     Let $P$ be the tangency point of $\ell$ to $(ABC)$. Let $X = \ell_b \cap \ell_c$ and define $Y$ and $Z$ similarly. We complex bash with $(ABC)$ as the unit circle. The first step is the same in all three solutions.
     \begin{walk}
         \ii Compute
-        \[x = \frac{p^2(ab + bc + ca) - 2pabc + a^2bc}{p^2(b + c)} = a + \frac{bc(p - a)^2}{p^2(b + c)} \quad \text{and} \quad \ol x = \frac 1a + \frac{(p - a)^2}{a^2(b + c)}.\]
+        \[x = \frac{p^2(ab + bc + ca) - 2pabc + a^2bc}{p^2(b + c)} = a + \frac{bc(p - a)^2}{p^2(b + c)} \quad \text{and} \quad \ol x = \frac1a + \frac{(p - a)^2}{a^2(b + c)}.\]
     \end{walk}
 
     We proceed with the first solution, which I did on \href{https://www.twitch.tv/knowingsanta}{Twitch}. The computation took two hours, but I had emotional support in the form of chat.
@@ -732,11 +731,11 @@ dot("$S$", S, dir(210));
         \ii The condition that a point $T$ lies on $(XYZ)$ may be written as
         \[\frac{(T - y)(x - z)}{(T - z)(x - y)} \in \mathbb R.\]
         Compute $\frac{x - z}{x - y}$. It should be really nice.
-        \ii Substituting in $\ol T = \tfrac 1T$ yields a quadratic whose roots are the intersection of $(ABC)$ and $(XYZ)$; we need to show this quadratic has a double root. Show that this quadratic is
+        \ii Substituting in $\ol T = \frac1T$ yields a quadratic whose roots are the intersection of $(ABC)$ and $(XYZ)$; we need to show this quadratic has a double root. Show that this quadratic is
         \[T^2(b^2\ol y - c^2\ol z) - T(b^2 - c^2 + b^2\ol yz - c^2y\ol z) + b^2z - c^2y = 0.\]
         \ii Substitute to show that the discriminant of this quadratic is zero. (This computation is not short.)
     \end{walk}
-    
+
     The second solution is by \texttt{malcolm} and makes use of Casey's theorem.
     \begin{theorem*}
         [Casey's theorem]
@@ -775,7 +774,7 @@ dot("$S$", S, dir(210));
     Don't do any computations yet! We need to show $\lvert f(t)\rvert = 1$ for exactly one value of $t$ on the unit circle. If $f(t) = \frac{At + B}{Ct + D}$, then this is equivalent to $\lvert -\frac BA - t\rvert = \lvert -\frac DC - t\rvert$. This is the perpendicular bisector of the points $-\frac BA$ and $-\frac DC$, which is a line. We need to show this line is tangent to the unit circle.
     \begin{walk}[resume]
         \ii We need to show the line
-        \[\left\lvert 2p - p^2\left( \frac 1a + \frac 1b + \frac 1c \right) - t\right\rvert = \lvert a + b + c - t\rvert\]
+        \[\left\lvert 2p - p^2\left( \frac1a + \frac1b + \frac1c \right) - t\right\rvert = \lvert a + b + c - t\rvert\]
         is tangent to the unit circle. Show that this line is just $\ell$. Conclude.
     \end{walk}
 \end{walkthrough}
@@ -792,9 +791,9 @@ dot("$S$", S, dir(210));
     Let $O = \ol{PR} \cap \ol{QS}$ and complex bash with $O$ the origin. Let $\frac{\ol p}p = \frac{\ol r}r = \lambda_1$ and $\frac{\ol q}q = \frac{\ol s}s = \lambda_2$. Since the conclusion only deals with $P$, $Q$, $R$, and $S$, the plan is to eliminate $A$, $B$, $C$, and $D$ from the problem statement entirely.
     \begin{walk}
         \ii Write $\ol a$ in terms of $a$.
-        \ii Rewrite the condition that $A$, $B$, and $P$ are collinear to be linear in $\frac 1a$ and $\frac 1b$.
+        \ii Rewrite the condition that $A$, $B$, and $P$ are collinear to be linear in $\frac1a$ and $\frac1b$.
     \end{walk}
-    So we have four linear equations in $\frac 1a$, $\frac 1b$, $\frac 1c$, and $\frac 1d$. This implies that we should usually be able to solve for $a$, $b$, $c$, and $d$. But the problem says this is only possible when $PQRS$ is cyclic. So what's wrong?
+    So we have four linear equations in $\frac1a$, $\frac1b$, $\frac1c$, and $\frac1d$. This implies that we should usually be able to solve for $a$, $b$, $c$, and $d$. But the problem says this is only possible when $PQRS$ is cyclic. So what's wrong?
     \begin{walk}[resume]
         \ii If $\lambda_1 + \lambda_2 \neq 0$, guess a solution to the system. Show that this solution doesn't work due to configuration issues.
         \ii Coordinate bash the $\lambda_1 + \lambda_2 = 0$ case.
@@ -936,7 +935,7 @@ dot("$O$", O, dir(63));
 \begin{problem}[EGMO 2016/2]
     Let $ABCD$ be a cyclic quadrilateral,
     and let diagonals $AC$ and $BD$ intersect at $X$.
-    Let $C_1,D_1$ and $M$ be the midpoints of segments $CX$, $DX$ and $CD$, respectively.
+    Let $C_1$, $D_1$ and $M$ be the midpoints of segments $CX$, $DX$ and $CD$, respectively.
     Lines $AD_1$ and $BC_1$ intersect at $Y$, and line $MY$ intersects diagonals $AC$ and $BD$
     at different points $E$ and $F$, respectively.
     Prove that line $XY$ is tangent to the circle through $E$, $F$ and $X$.
@@ -955,11 +954,11 @@ which occurs if and only if $z(y - m)$ is $-abcd$ times its own conjugate. But s
 \[(abc + abd - acd - bcd)(y - m)\]
 is $(abcd)^2$ times its own conjugate. We compute
 \begin{align*}
-  y - m &= \frac{(abd + acd - abc - bcd)(ac - bd) + (abc + acd - abd - bcd)(ad - bc)}{(ac - bd)(ad - bc)} - c - d \\
-  &= \frac{abcd(2a + 2b - c - d) - a^2bc^2 - ab^2d^2 - a^2bd^2 - ab^2c^2 + abd^3 + abc^3}{(ac - bd)(ad - bc)} \\
-  &= \frac{ab(cd(2a + 2b - c - d) - ac^2 - bd^2 - ad^2 - bc^2 + c^3 + d^3)}{(ac - bd)(ad - bc)} \\
-  &= \frac{ab(2cd(a + b) + (c + d)(c - d)^2 - (a + b)(c^2 + d^2))}{(ac - bd)(ad - bc)} \\
-  &= \frac{ab(c + d - a - b)(c - d)^2}{(ac - bd)(ad - bc)}
+    y - m &= \frac{(abd + acd - abc - bcd)(ac - bd) + (abc + acd - abd - bcd)(ad - bc)}{(ac - bd)(ad - bc)} - c - d \\
+    &= \frac{abcd(2a + 2b - c - d) - a^2bc^2 - ab^2d^2 - a^2bd^2 - ab^2c^2 + abd^3 + abc^3}{(ac - bd)(ad - bc)} \\
+    &= \frac{ab(cd(2a + 2b - c - d) - ac^2 - bd^2 - ad^2 - bc^2 + c^3 + d^3)}{(ac - bd)(ad - bc)} \\
+    &= \frac{ab(2cd(a + b) + (c + d)(c - d)^2 - (a + b)(c^2 + d^2))}{(ac - bd)(ad - bc)} \\
+    &= \frac{ab(c + d - a - b)(c - d)^2}{(ac - bd)(ad - bc)}
 \end{align*}
 so we need to show
 \[\frac{ab(c + d - a - b)(c - d)^2(abc + abd - acd - bcd)}{(ac - bd)(ad - bc)}\]

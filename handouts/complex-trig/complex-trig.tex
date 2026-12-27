@@ -1,9 +1,8 @@
 \documentclass[11pt]{scrartcl}
 \usepackage[secthm]{evan}
-\usepackage{mathteam}
+\usepackage{michael}
 
 \title{Trig from complex}
-\author{Michael Luo}
 
 \begin{document}
 
@@ -14,7 +13,7 @@
 \section{Theory}
 
 Complex numbers are vectors.
-\begin{example}[HMMT 2018/A6]
+\begin{example}[HMMT 2018 A6]
     If
     \[\cos\alpha + \cos\beta + \cos\gamma = \sin\alpha + \sin\beta + \sin\gamma = 1,\]
     compute the smallest possible value of $\cos\alpha$.
@@ -23,8 +22,8 @@ Complex numbers are vectors.
 \begin{example}[AIME I 2025/8]
     Let $k$ be a real number such that the system
     \begin{align*}
-        \lvert 25+20i-z\rvert &= 5 \\
-        \lvert z-4-k\rvert &= \lvert z-3i-k\rvert
+        \lvert 25 + 20i - z\rvert &= 5 \\
+        \lvert z - 4 - k\rvert &= \lvert z - 3i - k\rvert
     \end{align*}
     has exactly one complex solution $z$. Compute the sum of all possible values of $k$.
 \end{example}
@@ -32,7 +31,7 @@ Complex numbers are vectors.
 The great thing about complex numbers is that multiplication is angle addition, so they're better than normal vectors.
 
 \begin{example}[Machin's formula]
-    $\frac{\pi}4 = 4\arctan\frac15 - \arctan\frac1{239}$.
+    $\frac\pi4 = 4\arctan\frac15 - \arctan\frac1{239}$.
 \end{example}
 
 \begin{example}
@@ -40,7 +39,7 @@ The great thing about complex numbers is that multiplication is angle addition, 
     \[\tan(89.5\dg) = \sin 1\dg + \sin 2\dg + \dots + \sin 179\dg.\]
 \end{example}
 
-\begin{example}[CMIMC 2018/A7]
+\begin{example}[CMIMC 2018 A7]
     Compute
     \[\sum_{k = 0}^{2017}\frac{5 + \cos(\frac{\pi k}{1009})}{26 + 10\cos(\frac{\pi k}{1009})}.\]
 \end{example}
@@ -53,7 +52,7 @@ If we have extra time, we can do this stuff I guess.
     Let $ABC$ be a triangle. It is equilateral if and only if $a^2 + b^2 + c^2 = ab + bc + ca$.
 \end{lemma}
 
-\begin{example}[CMIMC 2016/A6]
+\begin{example}[CMIMC 2016 A6]
     For some complex number $\omega$ with $\lvert \omega\rvert = 2016$, there is some real $\lambda > 1$ such that $\omega$, $\omega^2$, and $\lambda\omega$ form an equilateral triangle in the complex plane. Find $\lambda$.
 \end{example}
 
@@ -84,13 +83,13 @@ In algebraic geometry, the M\"obius transformations are ``morphisms of $\PP^1$.'
 
 This is rarely applicable, but when it is, it's so, so powerful.
 
-\begin{example}[Prize 2023/13]
+\begin{example}[MPfG 2023/13]
     Let
     \[f(t) = \frac{(10 + 9i)t - 10 + 9i}{t + i},\]
-    where $i=\sqrt{-1}$. Let $P = f(0)$, $Q = f(2023)$, and $R = f(1)$. Determine $\sin^2(m\angle PQR)$.
+    where $i = \sqrt{-1}$. Let $P = f(0)$, $Q = f(2023)$, and $R = f(1)$. Determine $\sin^2(m\angle PQR)$.
 \end{example}
 
-\begin{example}[HMMT 2022/T6]
+\begin{example}[HMMT 2022 T6]
     Let $P(x) = x^4 + ax^3 + bx^2 + x$ be a polynomial with four distinct roots that lie on a circle in the complex plane. Prove that $ab \neq 9$.
 \end{example}
 
@@ -102,21 +101,21 @@ Out of $99$ teams and around $600$ competitors, only \emph{one} team solved the 
     Derive the tangent addition identity $\tan(\alpha + \beta) = \frac{\tan(\alpha) + \tan(\beta)}{1 - \tan(\alpha)\tan(\beta)}$ with complex numbers.
 \end{problem}
 
-\begin{problem}[Prize 2025/8] % 3/2
+\begin{problem}[MPfG 2025/8] % 3/2
     Compute
     \[\sum_{n = 0}^\infty \frac{\cos(\frac{\pi n}6)}{\sqrt3^n}.\]
 \end{problem}
 
-\begin{problem}[Prize 2025/13] % 89
+\begin{problem}[MPfG 2025/13] % 89
     Compute $A$ if $-90 \le A \le 90$ and
     \[\sin(A\dg) = \frac{\frac12 + \sum_{k = 0}^{44}\sin(2k\dg)}{\sum_{k = 0}^{44}\sin((2k + 1)\dg)}.\]
 \end{problem}
 
-\begin{problem}[CMIMC 2019/8] % -(1 + 3^2019)/2^2018
+\begin{problem}[CMIMC 2019 A8] % -(1 + 3^2019)/2^2018
     The roots of the polynomial $P(z) = z^{2019} - 1$ can be written in the form $z_k = x_k + iy_k$ for $1 \le k \le 2019$. Let $Q$ denote the monic polynomial with roots equal to $2x_k + iy_k$ for $1 \le k \le 2019$. Compute $Q(-2)$.
 \end{problem}
 
-\begin{problem}[Prize 2019/16] % sqrt(7)/2
+\begin{problem}[MPfG 2019/16] % sqrt(7)/2
     The figure shows a regular heptagon with sides of length $1$.
     \begin{center}
         \begin{asy}

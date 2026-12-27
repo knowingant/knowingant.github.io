@@ -1,0 +1,54 @@
+\documentclass[11pt]{scrartcl}
+\usepackage{evan}
+\usepackage{michael}
+
+\title{Michael's \texorpdfstring{\LaTeX}{LaTeX} style guide}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+    A style guide for \LaTeX{} based on \href{https://web.evanchen.cc/latex-style-guide.html}{Evan's \LaTeX{} style guide}. See also \href{https://web.evanchen.cc/handouts/LaTeXPetPeeve/LaTeXPetPeeve.pdf}{Evan's list of pet peeves}.
+
+    The key words ``MUST'', ``MUST NOT'', ``REQUIRED'', ``SHALL'', ``SHALL NOT'', ``SHOULD'', ``SHOULD NOT'', ``RECOMMENDED'', ``MAY'', and ``OPTIONAL'' in this document are to be interpreted as described in \href{https://www.rfc-editor.org/rfc/rfc2119}{RFC 2119}.
+\end{abstract}
+
+Source MUST follow \href{https://web.evanchen.cc/latex-style-guide.html}{Evan Chen's \LaTeX{} style guide}, except for the changes in \Cref{sec:dissent}.
+
+\section{Changes to Evan's guide}
+\label{sec:dissent}
+
+\begin{enumerate}
+    \ii Source lines MAY be of any length. I don't use fancy text editors with many line-wise operations, so Evan's 80-character rule is just annoying.
+    \ii Display math MUST be on its own line in the source.
+    \ii Spaces after \verb|\[| or before \verb|\]| are OPTIONAL. As I put paragraphs on one line, putting display math on its own line is enough to distinguish it from paragraphs.
+    \ii There SHOULD be spaces around binary operators and relations, even in short expressions.
+    \ii The contents of environments MUST be indented by four spaces. Tabs MUST NOT be used.
+\end{enumerate}
+
+\section{Math}
+
+\begin{enumerate}
+    \ii Unnecessary braces and spaces around arguments SHOULD be omitted. For example, use \verb|\frac1\varphi| rather than \verb|\frac{1}{\varphi}|.
+    \ii Spaces after commas in math mode SHOULD NOT be used. For example, use \verb|f(x,y)| rather than \verb|f(x, y)|.
+    \ii The command \verb|\tfrac| SHOULD NOT be used inline, and the command \verb|\dfrac| SHOULD NOT be used in displays. The command \verb|\frac| SHOULD be used instead.
+    \ii Sentences SHOULD NOT start with mathematical symbols or code.
+\end{enumerate}
+
+\section{Citations}
+
+\begin{enumerate}
+    \ii Citations MUST follow my \href{https://knowingant.github.io/handouts/conventions/conventions.pdf}{Conventions}.
+    \ii The citation MUST be the optional argument, like \verb|\begin{problem}[HMMT 2024 G4]|. If the answer is given, it SHOULD be in a comment on the same line. Linking to the AoPS thread is OPTIONAL.
+    \ii The marks $\bigstar$ and ``optional'' MUST be inside the optional argument, after a comma, like \verb|[HMMT 2024 G4, $\bigstar$]|.
+\end{enumerate}
+
+\section{Files}
+
+\begin{enumerate}
+    \ii The \verb|print| option of \verb|michael.sty| is OPTIONAL. Use it for thinner margins to save pages.
+    \ii Macros from \verb|evan.sty| and \verb|michael.sty| SHOULD be used when they exist, like \verb|\ol|, \verb|\dg|, \verb|\ii|, and \verb|\RR|.
+\end{enumerate}
+
+\end{document}

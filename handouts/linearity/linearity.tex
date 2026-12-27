@@ -1,0 +1,626 @@
+\documentclass[11pt]{scrartcl}
+\usepackage[secthm,hints]{evan}
+\usepackage{michael}
+
+\title{Linearity and Bary}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+    Affine linear functions and barycentric coordinates in computational geometry problems. Inspired by \Cref{exa:spheres} and \Cref{pro:cube}.
+\end{abstract}
+
+\tableofcontents
+
+\section{Introduction}
+
+Alice and Bob are climbing a flat face of a mountain, standing on points $A$ and $B$. Suppose that Alice's elevation is $600$ and Bob's elevation is $900$.
+
+\begin{center}
+    \begin{asy}
+        size(7cm);
+        // The mountain has height h(x,y), in hundreds.
+        real h(real x, real y) { return 4.25 + 0.5 * x + 0.25 * y; }
+        pair proj(real x, real y, real z) { return (x + 0.5 * y, 0.35 * y + 0.5 * z); }
+        pair top(real x, real y) { return proj(x, y, h(x,y)); }
+        pair foot(real x, real y) { return proj(x, y, 0); }
+
+        filldraw(foot(0,0)--foot(10,0)--foot(10,6)--foot(0,6)--cycle, gray(0.93), gray(0.5));
+        filldraw(top(0,0)--top(10,0)--top(10,6)--top(0,6)--cycle, rgb(0.8,0.88,1), blue);
+
+        void drop(real x, real y, string name, string height, real t) {
+            pair P = top(x,y), F = foot(x,y);
+            pair M = top(x + 0.5 * y, 0); // where the perpendicular comes out from behind the mountain
+            draw(P--M, gray(0.4) + dashed);
+            draw(M--F);
+            dot(name, P, W);
+            dot(F);
+            label(height, t * P + (1 - t) * F, E);
+        }
+        drop(2.5, 2, "$A$", "$600$", 0.2);
+        drop(7.5, 4, "$B$", "$900$", 0.35);
+
+        // Carol is at the midpoint.
+        pair C = top(5,3), F = foot(5,3);
+        draw(C--F, dotted + linewidth(0.8));
+        dot("$C$", C, W);
+        dot(F);
+        label("?", (C + F) / 2, E);
+    \end{asy}
+\end{center}
+
+Suppose Carol is halfway between Alice and Bob. What's Carol's elevation?
+
+Imagine walking from Alice to Bob. Since the mountain face is flat, you gain elevation at a constant rate. You meet Carol when you're halfway to Bob, therefore your elevation gain is exactly half as much as if you walked all the way. Hence Carol's elevation is
+\[600 + \frac12(900 - 600) = 750.\]
+
+Now what if Carol was two-thirds of the way to Bob? As before, if you were walking from Alice to Bob, you'd meet Carol two-thirds of the way there, so your elevation gain would be two-thirds as much as if you walked all the way. So your elevation would be $600 + \frac23(900 - 600) = 800$.
+
+There's nothing special about this argument requiring Carol to be between Alice and Bob. You could imagine Carol standing past Bob, ``$150\%$ of the way to Bob,'' so the elevation gain would be $150\%$ of that from Alice to Bob. Carol could also be ``$-50\%$ of the way to Bob,'' standing lower than Alice. Then to reach Carol, you'd have to walk backwards.
+
+\begin{figure}
+    \centering
+    \begin{asy}
+        unitsize(1cm);
+        // Cross section of the mountain. Carol is t of the way from A to B.
+        pair P(real t) { return (3 * t, 1.6 * (t + 2)); }
+        pair F(real t) { return (3 * t, 0); }
+        fill(P(-2)--P(1.8)--F(1.8)--cycle, rgb(0.88,0.92,1));
+        fill(F(-2.2)--F(1.8)--(F(1.8) - (0,0.4))--(F(-2.2) - (0,0.4))--cycle, gray(0.85));
+        draw(F(-2.2)--F(1.8));
+        draw(P(-2)--P(1.8), gray(0.5) + dashed);
+        draw(P(0)--P(1), blue + linewidth(1.2));
+
+        void drop(real t, string height, align al) {
+            draw(P(t)--F(t), linewidth(0.4));
+            dot(P(t));
+            dot(F(t));
+            label(height, (P(t) + F(t)) / 2, al);
+        }
+        drop(-1/2, "$450$", W);
+        drop(0, "$600$", W);
+        drop(1/2, "$750$", W);
+        drop(2/3, "$800$", E);
+        drop(1, "$900$", E);
+        drop(3/2, "$1050$", E);
+
+        label("$A - \frac12(B - A)$", P(-1/2), NW);
+        label("$A$", P(0), NW);
+        label("$A + \frac12(B - A)$", P(1/2), NW);
+        pair Q = P(2/3) + (-0.3,0.9);
+        draw(P(2/3)--Q, gray(0.5));
+        label("$A + \frac23(B - A)$", Q, NW);
+        label("$B$", P(1), NW);
+        label("$A + \frac32(B - A)$", P(3/2), NW);
+    \end{asy}
+    \caption{The heights of $C = A + \lambda(B - A)$ for $\lambda \in \{-\frac12,\frac12,\frac23,\frac32\}$.}
+    \label{fig:carol-lambda}
+\end{figure}
+
+In general, for any real $\lambda$, if Carol is $\lambda$ of the way from Alice to Bob at $C$, Carol's elevation is Alice's elevation plus $\lambda$ times the elevation difference between Bob and Alice. In notation, if $h(P)$ denotes the elevation of $P$, we have
+\[h(C) = h(A) + \lambda(h(B) - h(A)).\]
+If $B - A$ is the vector from $A$ to $B$, we may write $C = A + \lambda(B - A)$, yielding the suggestive-looking
+\[h(A + \lambda(B - A)) = h(A) + \lambda(h(B) - h(A)),\]
+which is illustrated in \Cref{fig:carol-lambda}.
+
+The elevation of a point on the mountain is an example of an affine linear map.
+
+\begin{definition}
+    A function $f\colon \RR^n \to \RR$ is \emph{affine linear} if for all points $A,B \in \RR^n$ and $\lambda \in \RR$, we have
+    \[f(A + \lambda(B - A)) = f(A) + \lambda(f(B) - f(A)).\]
+\end{definition}
+
+These are not to be confused with linear functions in linear algebra, which satisfy $f(A + B) = f(A) + f(B)$ and $f(\lambda A) = \lambda f(A)$ for points $A,B \in \RR^n$.
+
+\begin{exercise}
+    Show that every linear function is affine linear, but show that the function $f \equiv 1$ is affine linear but not linear.
+\end{exercise}
+
+\begin{figure}
+    \centering
+    \begin{asy}
+        size(7.5cm);
+        defaultpen(fontsize(8pt));
+        pair A = (0,0), B = (10,1), C = (2,8);
+        pair u = 3/7 * (B - A), v = 2/7 * (C - A);
+        draw(A--B--C--cycle, gray(0.5));
+        draw(A + v--A + u + v, red + dashed);
+        draw(A + u--A + u + v, blue + dashed);
+        draw(A--A + u, red + linewidth(1), Arrow(TeXHead));
+        draw(A--A + v, blue + linewidth(1), Arrow(TeXHead));
+        draw(A--A + u + v, purple + linewidth(1), Arrow(TeXHead));
+        label("$\frac37(B - A)$", A + u / 2, 1.8 * S, red);
+        label("$\frac27(C - A)$", A + v / 2, 1.5 * W, blue);
+        dot("$A$", A, SW);
+        dot("$B$", B, E);
+        dot("$C$", C, N);
+        dot(A + u + v, purple);
+        label("$A + \frac37(B - A) + \frac27(C - A)$", A + u + v - (0.75,0), N, purple);
+    \end{asy}
+    \caption{Computing $A + \frac37(B - A) + \frac27(C - A)$.}
+    \label{fig:vector-addition}
+\end{figure}
+
+Note that our definition of affine linear functions is coordinate-free: we do not need to specify an origin to compute $A + \lambda(B - A)$. The same can't be said of linear functions: $A + B$ makes no sense without specifying an origin. In general, expressions like $xA + yB + zC$ for reals $x$, $y$, and $z$ and points $A$, $B$, and $C$ make sense without specifying an origin as long as $x + y + z = 1$. For example, one may compute $\frac 27A + \frac37B + \frac27C$ by writing it as $A + \frac 37(B - A) + \frac27(C - A)$ (\Cref{fig:vector-addition}).
+
+We have the following rather simple classification of affine linear functions. It is possible to prove it now, but we defer the proof to \Cref{sec:bary} after setting up the theory of barycentric coordinates.
+\begin{theorem}
+    \label{thm:classification}
+    A function $f\colon \RR^n \to \RR$ is affine linear if and only if there exist real numbers $a_1,\dots,a_n,c$ such that $f(x_1,\dots,x_n) = a_1x_1 + \dots + a_nx_n + c$.
+\end{theorem}
+
+Let's now look at some examples of affine linear functions. As previously seen, the height of a plane above $\RR^2$ is one such example. Since these planes have forms $z = ax + by + c$, by \Cref{thm:classification}, these are in fact the only examples. Yet affine linear functions arise in some other, perhaps less obvious, contexts.
+
+\begin{figure}
+    \centering
+    \begin{asy}
+        size(8cm);
+        defaultpen(fontsize(10pt));
+        pen pos = rgb(0.1,0.3,0.8), neg = rgb(0.8,0.1,0.1);
+        pen lightpos = rgb(0.88,0.92,1), lightneg = rgb(1,0.9,0.9);
+
+        // Signed distance
+        fill((-3,0)--(3,0)--(3,3.8)--(-3,3.8)--cycle, lightpos);
+        fill((-3,0)--(3,0)--(3,-2.8)--(-3,-2.8)--cycle, lightneg);
+        draw((-3,0)--(3,0), linewidth(1), Arrows(TeXHead));
+        label("$\ell$", (3,0), E);
+        pair P = (-1,3), Q = (1,-2);
+        draw(P--(P.x,0), pos + linewidth(1));
+        draw(Q--(Q.x,0), neg + linewidth(1));
+        draw((P.x + 0.25,0)--(P.x + 0.25,0.25)--(P.x,0.25), linewidth(0.4));
+        draw((Q.x + 0.25,0)--(Q.x + 0.25,-0.25)--(Q.x,-0.25), linewidth(0.4));
+        label("$+3$", (P.x,1.5), W, pos);
+        label("$-2$", (Q.x,-1), W, neg);
+        dot("$P$", P, N);
+        dot("$Q$", Q, S);
+        label("signed distances", (0,-3.3));
+
+        // Signed area
+        pair c = (8,0), A = c + (-2,0), B = c + (2,0);
+        P = c + (-1,3);
+        Q = c + (1,-2);
+        filldraw(P--A--B--cycle, lightpos, pos);
+        filldraw(Q--A--B--cycle, lightneg, neg);
+        draw(A--B, linewidth(1));
+        label("$4$", c + (0.9,0), N);
+        label("$+6$", (P + A + B) / 3, pos);
+        label("$-4$", (Q + A + B) / 3, neg);
+        draw(arc((P + A + B) / 3, 0.65, 120, 400), pos, Arrow(TeXHead));
+        draw(arc((Q + A + B) / 3, 0.57, 60, -220), neg, Arrow(TeXHead));
+        dot("$A$", A, W);
+        dot("$B$", B, E);
+        dot("$P$", P, N);
+        dot("$Q$", Q, S);
+        label("signed areas", c + (0,-3.3));
+    \end{asy}
+    \caption{Two affine linear functions.}
+    \label{fig:affine-linear}
+\end{figure}
+
+\begin{example}
+    See \Cref{fig:affine-linear}. For any line $\ell$, the signed distance of $\ell$ to $X$, which is positive if $X$ is on one side of $\ell$, and negative if $X$ is on the other side of $\ell$, is an affine linear function. Let $[\bullet]$ denote signed area and $\ol{AB}$ be any segment. Then the function $X \mapsto [XAB]$ is a scalar multiple of the signed distance to line $AB$, and is hence affine linear as well.
+\end{example}
+
+\begin{example}[HMMT 2024 Guts 11] % 98, 118, 122, 142
+    \label{exa:rectangle}
+    Let $ABCD$ be a rectangle such that $AB = 20$ and $AD = 24$. Point $P$ lies inside $ABCD$ such that triangles $PAC$ and $PBD$ have areas $20$ and $24$, respectively. Compute all possible areas of triangle $PAB$.
+\end{example}
+
+\begin{solution}{\Cref{exa:rectangle}}
+    Let $O$ be the center of rectangle $ABCD$. One can observe geometrically that we have
+    \[120 = \frac14 \cdot 20 \cdot 24 = [ABO] = [PAB] + [PAO] + [PBO] = [PAB] + \frac12[PAC] + \frac12[PBD]\]
+    as signed areas for some choice of conventions. As $[PAC] = \pm20$ and $[PBD] = \pm24$, the answers are $120 \pm \frac1220 \pm \frac1224$, which yields $98$, $118$, $122$, and $142$.
+
+    Let's do some philosophical reflection and solve this the cool way. We want to express $[PAB]$ in terms of $[PAC]$ and $[PBD]$. Note that these are all affine linear functions in $P$. I claim that one can choose weights $\alpha$, $\beta$, and $\gamma$ such that
+    \[\alpha[PAC] + \beta[PBD] + \gamma\]
+    is \emph{any} affine linear function. The reason is linear algebra: the set of affine linear functions on $\RR^2$ forms a dimension-$3$ vector space over $\RR$, and the functions $1$, $[PAC]$, and $[PBD]$ are linearly independent and hence form a basis.
+    
+    If you don't know linear algebra, here's another argument. Impose Cartesian coordinates. Then by \Cref{thm:classification}, we may write $[PAC] = u_1x + v_1y + w_1$ and $[PBD] = u_2x + v_2y + w_2$. Then I'm claiming that for all affine linear functions $ux + vy + w$, we may write
+    \[ux + vy + w = \alpha(u_1x + v_1y + w_1) + \beta(u_2x + v_2y + w_2) + \gamma\]
+    for some $\alpha$, $\beta$, and $\gamma$. Taking the coefficients of $x$, $y$, and $1$, we obtain the system of equations
+    \begin{align*}
+        u &= \alpha u_1 + \beta u_2 \\
+        v &= \alpha v_1 + \beta v_2 \\
+        w &= \alpha w_1 + \beta w_2 + \gamma.
+    \end{align*}
+    This is a system of three linear equations in the three variables $\alpha$, $\beta$, and $\gamma$, so one should expect that it is possible to solve it. It turns out this expectation holds in this case, since our conditions are ``linearly independent.''
+
+    So now we know
+    \[[PAB] = \alpha[PAC] + \beta[PBD] + \gamma.\]
+    By plugging in $P = A$, $P = B$, and $P = O$, we may solve for $\alpha$, $\beta$, and $\gamma$, seeing $\lvert \alpha\rvert = \lvert \beta\rvert = \frac12$ and $\gamma = 120$. Then $120 \pm\frac1220 \pm \frac1224$, as before.
+\end{solution}
+
+\section{Barycentric coordinates}
+\label{sec:bary}
+
+In this section, we will work in the case of two dimensions for clarity, but our results are easily generalizable.
+
+\subsection{Definitions}
+
+Recall that weighted vector sums of the form $xA + yB + zC$ are well-defined as long as $x + y + z = 1$. I claim that given a nondegenerate triangle $ABC$, every point in the plane may be uniquely expressed as $xA + yB + zC$ for some $(x,y,z)$ such that $x + y + z = 1$. For example, $A$ may be expressed as $1A + 0B + 0C$ and the midpoint of $BC$ may be expressed as $0A + \frac12B + \frac12C$.
+
+The idea is to eliminate the $x + y + z = 1$ condition by writing
+\[xA + yB + zC = A + y(B - A) + z(C - A).\]
+Then as $y$ and $z$ vary, $A + y(B - A) + z(C - A)$ sweeps out the whole plane, like a coordinate grid.
+
+\begin{center}
+    \begin{asy}
+        size(10cm);
+        pair A = (0,0), B = (2,0.5), C = (0.6,1.7);
+        pair P(real x, real y) { return A + x * (B - A) + y * (C - A); }
+        filldraw(A--B--C--cycle, rgb(0.88,0.92,1), blue + linewidth(1));
+        for (int i = -2; i <= 3; ++i) draw(P(i,-1.4)--P(i,2.4), gray(0.7));
+        for (int j = -1; j <= 2; ++j) draw(P(-2.4,j)--P(3.4,j), gray(0.7));
+        draw(A--B--C--cycle, blue + linewidth(1));
+        draw(P(-2.4,0)--P(3.7,0), Arrow(TeXHead));
+        draw(P(0,-1.4)--P(0,2.7), Arrow(TeXHead));
+        label("$y$", P(3.7,0), E);
+        label("$z$", P(0,2.7), N);
+        for (int i : new int[] {-2, -1, 1, 2, 3}) label("$" + string(i) + "$", P(i,0), SE, fontsize(8pt));
+        for (int j : new int[] {-1, 1, 2}) label("$" + string(j) + "$", P(0,j), NW, fontsize(8pt));
+        dot("$A$", A, SE);
+        dot("$B$", B, NE*2);
+        dot("$C$", C, NE*2);
+    \end{asy}
+\end{center}
+
+Just like imposing Cartesian coordinates requires the choice of the origin and a pair of axes, imposing barycentric coordinates requires the choice of a reference triangle. Given a nondegenerate triangle $ABC$, called the reference triangle, we define the \emph{barycentric coordinates} of a point $P$ to be the unique triple $(x,y,z)$ such that $x + y + z = 1$ and $P = xA + yB + zC$.
+
+Barycentric coordinates work well with affine linear functions. If $f$ is an affine linear function, then
+\begin{align*}
+    f(xA + yB + zC) &= f(A + y(B - A) + z(C - A)) \\
+    &= f(A) + y(f(B) - f(A)) + z(f(C) - f(A)) \\
+    &= xf(A) + yf(B) + zf(C).
+\end{align*}
+Therefore, an affine linear function $f$ is determined only by its values on the vertices of the reference $\triangle ABC$. In general, if you want the value of some affine linear function $f$ at $P$, and the value of $f$ is known at $A$, $B$, and $C$, where $\triangle ABC$ is nondegenerate, compute $P = (x,y,z)$ in barycentric coordinates with respect to $\triangle ABC$. Then $f(P) = xf(A) + yf(B) + zf(C)$.
+
+We are now ready to prove \Cref{thm:classification}. First, one may verify that every function of the form $f(x,y) = ux + vy + w$ is affine linear. Now suppose $f$ is an affine linear function; we claim it is of the form $f(x,y) = ux + vy + w$. Take the reference triangle to be $\triangle ABC$ with $A = (0,0)$, $B = (1,0)$, and $C = (0,1)$. Let $w = f(A)$, $u = f(B) - f(A)$, and $v = f(C) - f(A)$. Now for all $(x,y)$, we have
+\[f(x,y) = f(A + x(B - A) + y(C - A)) = ux + vy + w,\]
+which is indeed of the desired form.
+
+\begin{exercise}
+    Convince yourself that the same proof works in higher dimensions.
+\end{exercise}
+
+\subsection{Computing barycentric points}
+
+Let's do a quick crash course on how to compute barycentric coordinates. For a more complete exposition, see Max Schindler and Evan Chen's \href{https://web.evanchen.cc/handouts/bary/bary-full.pdf}{\emph{Barycentric Coordinates in Olympiad Geometry}} or Chapter 7 of EGMO.
+
+The general equation for a barycentric line is $ux + vy + wz = 0$. This is proved in \Cref{ssec:universal-property}, but an elementary proof can be obtained by noting that the general equation of a Cartesian line is $ux + vy + w = 0$ and converting to bary.
+
+This is the only formula we'll use for our results. For notational simplicity, we let $(x:y:z) = (\frac x{x + y + z},\frac y{x + y + z},\frac z{x + y + z})$. We'll call these \emph{homogeneous coordinates}, contrasting with the usual \emph{normalized coordinates} $(\bullet,\bullet,\bullet)$. So $(x:y:z)$ and $(67x:67y:67z)$ represent the same point. You'll notice that the points of the form $(x:y:z)$ where $x + y + z = 0$ don't have well-defined normalized coordinates.
+
+Let's show that the centroid exists using barycentric coordinates. Let $D$, $E$, and $F$ be the midpoints of $BC$, $CA$, and $AB$. Then the centroid $G$ is the intersection of lines $AD$, $BE$, and $CF$.
+
+We compute the equation of the line $AD$. It is of the form $ux + vy + wz = 0$ for some $u$, $v$, and $w$. As $A = (1,0,0)$ lies on the line, we get $u = 0$. As $D = (0,\frac12,\frac12)$ lies on the line, then $\frac12v + \frac12w = 0$. So line $AD$ has equation $y = z$. Similarly, line $BE$ has equation $z = x$, and line $CF$ has equation $x = y$. These lines concur at $(1:1:1) = (\frac13,\frac13,\frac13)$, which is the centroid.
+
+The cevian $AD$ had the really nice equation $y = z$. These are exactly the points of the form $(t:1:1)$, with $t = 0$ giving $D$ and $t = \infty$ giving $A$. It turns out this holds in general, as shown by the following important exercise, which shows barycentric cevians are really nice.
+\begin{exercise}[A lemma from BGW-bary]
+    \label{exe:bary-cevian}
+    Using the same method, show that for an arbitrary point $P = (x,y,z)$, the set of points on the cevian $AP$ is exactly those of the form $(\bullet:y:z)$.
+\end{exercise}
+
+Now let's do the same thing with the incenter. Let $D$ be the intersection of the internal $\angle A$-bisector and $\ol{BC}$, and define $E$ and $F$ similarly. Let the lengths of $\ol{BC}$, $\ol{CA}$, and $\ol{AB}$ be $a$, $b$, and $c$, respectively. Then by the angle bisector theorem, $\frac{BD}{DC} = \frac cb$, so $D$ is $\frac c{b + c}$ the way to $C$ from $B$. Hence $D = B + \frac c{b + c}(C - B) = \frac b{b + c}B + \frac c{b + c}C$. Hence the barycentric coordinates of $D$ are $(0,\frac b{b + c},\frac c{b + c})$, and points on the line $AD$ are of the form $(\bullet:b:c)$, by \Cref{exe:bary-cevian}. Similarly, points on the line $BE$ and $CF$ are of the form $(a:\bullet:c)$ and $(a:b:\bullet)$. Hence $(a:b:c) = (\frac a{a + b + c},\frac b{a + b + c},\frac c{a + b + c})$ lies on all three angle bisectors, and is hence the incenter of $\triangle ABC$.
+
+\begin{center}
+    \begin{asy}
+        size(6cm);
+        defaultpen(fontsize(8pt));
+        real a = 7, b = 6, c = 4;
+        pair B = (0,0), C = (a,0);
+        real x = (a^2 + c^2 - b^2) / (2 * a);
+        pair A = (x,sqrt(c^2 - x^2));
+        pair D = B + c / (b + c) * (C - B);
+        real AB = degrees(B - A), AD = degrees(D - A), AC = degrees(C - A);
+        draw(arc(A, 0.5, AB, AD), gray(0.5));
+        draw(arc(A, 0.5, AD, AC), gray(0.5));
+        for (real t : new real[] {(AB + AD) / 2, (AD + AC) / 2}) draw(A + 0.44 * dir(t)--A + 0.56 * dir(t), gray(0.5));
+        draw(A--B--C--cycle);
+        draw(A--D, gray(0.5));
+        draw(B--D, red + linewidth(1), Arrow(TeXHead));
+        label("$c$", (A + B) / 2, NW);
+        label("$b$", (A + C) / 2, NE);
+        label("$\frac c{b + c}(C - B)$", (B + D) / 2, 2 * S, red);
+        dot("$A$", A, N);
+        dot("$B$", B, SW);
+        dot("$C$", C, SE);
+        dot("$D$", D, 1.5 * SE);
+    \end{asy}
+\end{center}
+
+Have some practice.
+
+\begin{exercise}[MNHSML 2026 Meet 2 B5] % 877
+    In $\triangle ABC$, $AB = 10$, $BC = 21$, and $AC = 17$. The angle bisector of $\angle BAC$ intersects $\ol{BC}$ at $E$. Let $M$ be the midpoint of $\ol{AE}$, and let ray $BM$ intersect $\ol{AC}$ at $F$. The area of $\triangle ABF$ can be written as $\frac mn$, where $m$ and $n$ are relatively prime positive integers. Find $m + n$.
+\end{exercise}
+
+We end this abridged introduction to barycentric coordinates with an application to an actual problem.
+
+\begin{example}[AIME I 2026/12] % 161
+    \label{exa:spheres}
+    Triangle $\triangle ABC$ lies in plane $\mathcal P$ with $AB = 6$, $AC = 4$, and $\angle BAC = 90\dg$. Let $D$ be the reflection across $\ol{BC}$ of the centroid of $\triangle ABC$. Four spheres, all on the same side of $\mathcal P$, have radii $1$, $2$, $3$, and $r$ and are tangent to $\mathcal P$ at points $A$, $B$, $C$, and $D$, respectively. The four spheres are also each tangent to a second plane $\mathcal T$ and are all on the same side of $\mathcal T$. The value of $r$ can be written as $\frac mn$, where $m$ and $n$ are relatively prime positive integers. Find $m + n$.
+\end{example}
+
+\begin{solution}{\Cref{exa:spheres}}
+    The centers of the four spheres are coplanar, so there exists an affine linear function $r\colon \RR^2 \to \RR$ such that for each point $P$, there is a sphere tangent to $\mathcal T$ and $\mathcal P$ at $P$ with radius $r(P)$. Choose signs such that $r(A) = 1$, $r(B) = 2$, $r(C) = 3$. We'd like to compute $r(D)$.
+
+    \begin{center}
+        \begin{asy}
+            size(7cm);
+            defaultpen(fontsize(8pt));
+            real BC = sqrt(52);
+            pair B = (0,0), C = (BC,0), F = (36 / BC,0), A = F + (0,24 / BC);
+            pair G = (A + B + C) / 3, M = (G.x,0), D = 2 * M - G;
+            void right(pair X, pair Y, pair Z) {
+                pair u = 0.25 * unit(X - Y), v = 0.25 * unit(Z - Y);
+                draw(Y + u--Y + u + v--Y + v, gray(0.5));
+            }
+            right(B, A, C);
+            right(A, F, B);
+            right(G, M, C);
+            draw(A--B--C--cycle);
+            draw(A--F, blue + linewidth(1), Arrow(TeXHead));
+            draw(G--D, red + linewidth(1), Arrow(TeXHead));
+            label("$6$", (A + B) / 2, NW);
+            label("$4$", (A + C) / 2, NE);
+            dot("$A$", A, N);
+            dot("$B$", B, SW);
+            dot("$C$", C, SE);
+            dot("$D$", D, S);
+            dot("$F$", F, S);
+            dot("$G$", G, N);
+            dot("$M$", M, SW);
+        \end{asy}
+    \end{center}
+
+    We will compute the barycentric coordinates of $D$ with respect to $\triangle ABC$. Let $F$ be the foot from $A$ to $\ol{BC}$ and $M$ be the midpoint of $\ol{DG}$. Recall that $G = (\frac13,\frac13,\frac13)$. Now $M$ is the foot of $G$ to $\ol{BC}$, so $\ol{GM}$ is parallel to $\ol{AF}$. By similar triangles, $FC:FA:BF = 4:6:9$, so $F$ is $\frac 9{13}$ of the way from $B$ to $C$, and hence $F = (0,\frac4{13},\frac9{13})$. Hence the vector $F - A$ is $(-1,\frac4{13},\frac9{13})$. To compute $M$, we're looking for $\lambda$ such that $G + \lambda(F - A)$ lies on line $BC$. As line $BC$ has equation $x = 0$, we require $\frac13 - \lambda = 0$, so $\lambda = \frac13$. Then
+    \[D = G + 2\lambda(F - A) = \left( \frac13,\frac13,\frac13 \right) + \frac23\left( -1,\frac4{13},\frac9{13} \right) = \left( -\frac13,\frac7{13},\frac{31}{39} \right).\]
+    Now
+    \[r(D) = -\frac13r(A) + \frac7{13}r(B) + \frac{31}{39}r(C) = \frac{122}{39},\]
+    which extracts to $161$.
+\end{solution}
+
+\subsection{Universal property of barycentric coordinates (optional)}
+\label{ssec:universal-property}
+
+This subsection is VERY OPTIONAL. By that, I mean that almost no one should read this section, and it is written almost purely for my own entertainment. The only takeaways from this section are the barycentric line and area formulas. The goal of this section is to explain why barycentric coordinates work so well with affine linear maps.
+
+\begin{theorem}[Universal property of barycentric coordinates]
+    Fix a reference $\triangle ABC$. Let $\theta\colon \RR^2 \to \RR^3$ be a map sending $P$ to the barycentric coordinates $(x,y,z)$ of $P$. Then for any affine linear function $f\colon \RR^2 \to \RR$, there exists a unique linear function $g\colon \RR^3 \to \RR$ such that $f = g \circ \theta$. That is, the diagram
+    % https://q.uiver.app/#q=WzAsMyxbMCwwLCJcXG1hdGhiYiBSXjIiXSxbMSwwLCJcXG1hdGhiYiBSXjMiXSxbMSwxLCJcXG1hdGhiYiBSIl0sWzEsMiwiZyIsMCx7InN0eWxlIjp7ImJvZHkiOnsibmFtZSI6ImRhc2hlZCJ9fX1dLFswLDEsIlxcdGhldGEiXSxbMCwyLCJmIiwyXV0=
+    \[\begin{tikzcd}
+        {\mathbb R^2} & {\mathbb R^3} \\
+        & {\mathbb R}
+        \arrow["\theta", from=1-1, to=1-2]
+        \arrow["f"', from=1-1, to=2-2]
+        \arrow["\exists!g", dashed, from=1-2, to=2-2]
+    \end{tikzcd}\]
+    commutes.
+\end{theorem}
+
+\begin{proof}
+    Let $f$ be such a function. The function $g(x,y,z) = xf(A) + yf(B) + zf(C)$ works since if $\theta(P) = (x,y,z)$, then
+    \[f(P) = xf(A) + yf(B) + zf(C).\]
+    Now this is unique, since if another linear function $g'$ had $f = g' \circ \theta$, we would have $f(A) = g(1,0,0) = g'(1,0,0)$. Similarly, $g(0,1,0) = g'(0,1,0)$ and $g(0,0,1) = g'(0,0,1)$. As $g$ and $g'$ are linear and agree on the three standard basis vectors, $g \equiv g'$.
+\end{proof}
+
+Now we can derive the barycentric line formula. A line in the Euclidean plane is the zero set of an affine linear function. Hence in barycentric coordinates, a line corresponds to the zero set of a linear function $\RR^3 \to \RR$, so barycentric lines are of the form $ux + vy + wz = 0$.
+
+Now we may derive the barycentric area formula. The signed area of $\triangle PQR$ is affine linear in $P$, $Q$, and $R$ individually. By the universal property of barycentric coordinates, it is hence a multilinear function in the barycentric coordinates of $P$, $Q$, and $R$, which are $(p_1,p_2,p_3)$, $(q_1,q_2,q_3)$, and $(r_1,r_2,r_3)$. As swapping any two of $P$, $Q$, and $R$ negates the sign, this multilinear function is in fact alternating. Hence the area of $[PQR]$ is some alternating multilinear map $(\RR^3)^3 \to \RR$, or some linear map $\wedge^3(\RR^3) \to \RR$. Hence the area must be some scalar multiple of the determinant. Setting $\triangle PQR = \triangle ABC$ yields
+\[[PQR] = [ABC]\deter{p_1 & q_1 & r_1 \\ p_2 & q_2 & r_2 \\ p_3 & q_3 & r_3}.\]
+
+This provides another way to derive the form of the barycentric line. For $P$ to lie on line $QR$ we need
+\[0 = \deter{p_1 & q_1 & r_1 \\ p_2 & q_2 & r_2 \\ p_3 & q_3 & r_3} = p_1\deter{q_2 & r_2 \\ q_3 & r_3} + p_2\deter{q_3 & r_3 \\ q_1 & r_1} + p_3\deter{q_1 & r_1 \\ q_2 & r_2}.\]
+
+Here's a cute application, shown to me by Alex Wang, who was shown it by Calvin Wang.
+\begin{example}[Classical]
+    Compute the absolute value of
+    \[\begin{vmatrix}
+        1 & 1 & 1 & 0 & 0 & 0 & 0 \\
+        1 & 0 & 0 & 1 & 1 & 0 & 0 \\
+        1 & 0 & 0 & 0 & 0 & 1 & 1 \\
+        0 & 1 & 0 & 1 & 0 & 1 & 0 \\
+        0 & 1 & 0 & 0 & 1 & 0 & 1 \\
+        0 & 0 & 1 & 1 & 0 & 0 & 1 \\
+        0 & 0 & 1 & 0 & 1 & 1 & 0
+    \end{vmatrix}.\]
+\end{example}
+Let $M$ be the matrix. Interpret $\det\frac13M$ as the barycentric volume formula in
+\[\{(x_1,\dots,x_7) \mid x_1 + \dots + x_7 = 1\} \cong \RR^6.\]
+Let the equilateral simplex with vertices $e_1$, \dots, $e_7$ be the reference simplex, which has side length $\sqrt 2$. Then $\frac13M$ computes the barycentric volume of an equilateral simplex with side length $\lvert (\frac13,\frac13,-\frac13,-\frac13,0,0,0)\rvert = \frac23$. Hence the volume ratio is $\lvert \det\frac13M\rvert = (\frac23)^6/(\sqrt 2)^6$. So $\lvert \det M\rvert = 24$.
+
+The intended solution is to multiply by its transpose.
+
+\section{Linearity of power of a point}
+
+We'll define another affine linear function. We require the following definition, which you may already know.
+\begin{definition}
+    Let $\omega$ be a circle centered at $O$ with radius $r$. The \emph{power of a point} $P$ with respect to $\omega$, denoted $\Pow(P,\omega)$, is defined as the real number $OP^2 - r^2$.
+\end{definition}
+In particular, $\Pow(P,\omega)$ is negative when $P$ is inside $\omega$, zero when $P$ is on $\omega$, and positive when $P$ is outside $\omega$.
+
+We have the following theorem.
+\begin{theorem}[Linearity of power of a point]
+    \label{thm:linpop}
+    Let $\omega_1$ and $\omega_2$ be circles. Then the map $\Pow(\bullet,\omega_1,\omega_2)\colon \RR^2 \to \RR$ by
+    \[P \mapsto \Pow(P,\omega_1) - \Pow(P,\omega_2)\]
+    is affine linear.
+\end{theorem}
+To be honest, I'm not sure why this is called the linearity of power of a point, when it's really the linearity of differences of powers of a point with respect to two circles.
+
+\begin{proof}[Proof of \Cref{thm:linpop}]
+    Impose Cartesian coordinates. Let $\omega_1$ be centered at $O_1 = (x_1,y_1)$ and have radius $r_1$, and define $x_2$, $y_2$, and $r_2$ similarly. Let $P = (x,y)$. Then
+    \begin{align*}
+        \Pow(P,\omega_1) - \Pow(P,\omega_2) &= O_1P^2 - r_1^2 - (O_2P^2 - r_2^2) \\
+        &= (x - x_1)^2 + (y - y_1)^2 - (x - x_2)^2 - (y - y_2)^2 + r_2^2 - r_1^2 \\
+        &= (-2x_1 + 2x_2)x + (-2y_1 + 2y_2)y + x_1^2 + y_1^2 - x_2^2 - y_2^2 + r_2^2 - r_1^2,
+    \end{align*}
+    which is of the form $ux + vy + w$, so is affine linear by \Cref{thm:classification}.
+\end{proof}
+
+In particular, if $\Pow(P,\omega_1,\omega_2)$ is nonconstant, that is, if $\omega_1$ and $\omega_2$ are nonconcentric, then its zero set is a line, called the \emph{radical axis}. This is the set of points $P$ such that $\Pow(P,\omega_1) = \Pow(P,\omega_2)$. We have the following facts.
+
+\begin{proposition}[Properties of the radical axis]
+    Let $\omega_1$ and $\omega_2$ be two nonconcentric circles.
+    \begin{enumerate}[(a)]
+        \ii The radical axis of $\omega_1$ and $\omega_2$ is perpendicular to the line between the centers of $\omega_1$ and $\omega_2$.
+        \ii Suppose that $\omega_1$ and $\omega_2$ intersect at distinct points $P$ and $Q$. Then the radical axis of $\omega_1$ and $\omega_2$ is the line $\ol{PQ}$.
+    \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+    Here are some sketches.
+    \begin{enumerate}[(a)]
+        \ii Coordinate bash with the line between the centers of $\omega_1$ and $\omega_2$ as the $x$-axis.
+        \ii As a circle is the set of points with power $0$ with respect to it, $P$ and $Q$ have power $0$ with respect to $\omega_1$ and $\omega_2$. Hence $P$ and $Q$ lie on the radical axis. As the radical axis is a line, it is the line $\ol{PQ}$. \qedhere
+    \end{enumerate}
+\end{proof}
+
+Here's a cute application.
+
+\begin{exercise}
+    Let $\omega_1$, $\omega_2$, and $\omega_3$ be three circles with noncollinear centers. Let $\ell_{12}$ be the radical axis of $\omega_1$ and $\omega_2$, and define $\ell_{23}$ and $\ell_{31}$ similarly. Show that the lines $\ell_{12}$, $\ell_{23}$, and $\ell_{31}$ concur. This point is called the \emph{radical center} of $\omega_1$, $\omega_2$, and $\omega_3$.
+\end{exercise}
+
+\begin{exercise}
+    Consider three circles of radius $0$ at noncollinear points $A$, $B$, and $C$. What's the radical center of these circles? Conclude the existence of the circumcenter.
+\end{exercise}
+
+Let's work through an example.
+
+\begin{example}[AIME I 2021/6] % 192
+    \label{exa:linpop-cube}
+    Segments $\ol{AB}$, $\ol{AC}$, and $\ol{AD}$ are edges of a cube and $\ol{AG}$ is a diagonal through the center of the cube. Point $P$ satisfies $BP = 60\sqrt{10}$, $CP = 60\sqrt5$, $DP = 120\sqrt2$, and $GP = 36\sqrt7$. Find $AP$.
+\end{example}
+
+\begin{solution}{\Cref{exa:linpop-cube}}
+    Consider the map $f(X) = XP^2 - XA^2$. This is affine linear by coordinate bashing. Alternatively, defining the power of a point with respect to a sphere, \Cref{thm:linpop} holds in three dimensions as well. Now consider spheres $\omega_1$ and $\omega_2$ with radius $0$ centered at $P$ and $A$ respectively, then $f(X) = \Pow(X,\omega_1,\omega_2)$ is affine linear.
+
+    Scale down by $6$ for ease of computation. Let $s$ be the side length of the cube. Then we have
+    \begin{align*}
+        f(A) &= AP^2 \\
+        f(B) &= BP^2 - BA^2 = 1000 - s^2 \\
+        f(C) &= CP^2 - CA^2 = 500 - s^2 \\
+        f(D) &= DP^2 - DA^2 = 800 - s^2 \\
+        f(G) &= GP^2 - GA^2 = 252 - 3s^2.
+    \end{align*}
+    As $G = A + (B - A) + (C - A) + (D - A)$, we have
+    \[f(G) = -2f(A) + f(B) + f(C) + f(D).\]
+    Substituting in and solving, we see $AP^2 = 1024$, so $AP = 32$. Scaling back up by $6$, we get the answer $192$.
+\end{solution}
+
+This is only a glimpse of the power (pun intended) of the linearity of power of a point. For more, see (for example) Kenneth Chen's \href{https://services.artofproblemsolving.com/download.php?id=YXR0YWNobWVudHMvMC84LzkzZjZjZmFlMGViY2E3MDMxNWQzY2IzNzFlZTk5NWFmOTM5ZGY1LnBkZg==&rn=TGluZWFyaXR5IG9mIFBvd2VyIG9mIGEgUG9pbnQucGRm}{\emph{Linearity of Power of a Point}}.
+
+\section{Problems}
+
+\begin{problem}[HMNT 2018 General 3] % 1168
+    A square in the $xy$-plane has area $A$, and three of its vertices have $x$-coordinates $2$, $0$, and $18$ in some order. Find the sum of all possible values of $A$.
+    \begin{hint}
+        Let two vertices be $(0,0)$ and $(2,y)$. Then there are at most three squares for each $y$. Answer: $1168$.
+    \end{hint}
+\end{problem}
+
+\begin{problem}[HMNT 2023 Guts 14, $\bigstar$] % 60/11
+    Suppose that point $D$ lies on side $BC$ of triangle $ABC$ such that $AD$ bisects $\angle BAC$, and let $\ell$ denote the line through $A$ perpendicular to $AD$. If the distances from $B$ and $C$ to $\ell$ are $5$ and $6$, respectively, compute $AD$.
+    \begin{hint}
+        The signed distance to $\ell$ is affine linear, so you can find weights $p$ and $q$ such that $pB + qC = D$. Find $p$ and $q$ using angle bisector and similar triangles. Answer: $\frac{60}{11}$.
+    \end{hint}
+\end{problem}
+
+\begin{problem}[HMMT 2024 G4] % 185
+    Let $ABCD$ be a square, and let $\ell$ be a line passing through the midpoint of segment $\ol{AB}$ that intersects segment $\ol{BC}$. Given that the distances from $A$ and $C$ to $\ell$ are $4$ and $7$, respectively, compute the area of $ABCD$.
+    \begin{hint}
+        Compute $\dist(\bullet,\ell)$ at $B$ and $D$. Answer: $185$.
+    \end{hint}
+\end{problem}
+
+\begin{problem}[HMMT 2019 T1] % proof
+    Let $ABCD$ be a parallelogram. Points $X$ and $Y$ lie on segments $AB$ and $AD$ respectively, and $AC$ intersects $XY$ at point $Z$. Prove that
+    \[\frac{AB}{AX} + \frac{AD}{AY} = \frac{AC}{AZ}.\]
+    \begin{hint}
+        For points $P$ on the plane, let $Q$ be the point on line $XY$ such that $A$, $P$, and $Q$ are collinear (if it exists). Define $f(P) = \frac{AP}{AQ}$ if $Q$ exists and $0$ otherwise. The problem follows from $f$ being affine linear.
+    \end{hint}
+\end{problem}
+
+\begin{problem}[Viviani's theorem, optional] % proof
+    Let $\triangle ABC$ be an equilateral triangle with side length $s$. Show that for any point $P$ inside $\triangle ABC$, $\dist(P,\ol{AB}) + \dist(P,\ol{BC}) + \dist(P,\ol{CA}) = \frac{\sqrt3}2s$.
+    \begin{hint}
+        This is an identity of affine linear functions and so you only need to verify it for three points.
+    \end{hint}
+\end{problem}
+
+\begin{problem}[British flag theorem, optional] % proof
+    Let $ABCD$ be a rectangle. Show that for any point $P$,
+    \[PA^2 + PC^2 = PB^2 + PD^2.\]
+    \begin{hint}
+        Upon subtracting $PB^2 + PD^2$, this is an identity of affine linear functions and so you only need to verify it for three points.
+    \end{hint}
+\end{problem}
+
+\begin{problem}[HMMT 2025 G2, optional] % 63
+    In a two-dimensional cave with a parallel floor and ceiling, two stalactites of lengths $16$ and $36$ hang perpendicularly from the ceiling, while two stalagmites of heights $25$ and $49$ grow perpendicularly from the ground. If the tips of these four structures form the vertices of a square in some order, compute the height of the cave.
+    \begin{hint}
+        The two stalactites and stalagmites can't be adjacent, else the differences between the heights of the stalactites and stalagmites would be equal. Hence they are diagonals. Letting $h$ be the height of the cave, the center of the square has height $\frac{25 + 49}2 = h - \frac{16 + 36}2$ so $h = 63$.
+    \end{hint}
+\end{problem}
+
+\begin{problem}[HMMT 2010 Guts 10, optional] % 15
+    Let $ABC$ be a triangle with $AB = 8$, $BC = 15$, and $AC = 17$. Point $X$ is chosen at random on line segment $AB$. Point $Y$ is chosen at random on line segment $BC$. Point $Z$ is chosen at random on line segment $CA$. What is the expected area of triangle $XYZ$?
+    \begin{hint}
+        Bary area formula and linearity of expectation. Answer: $15$.
+    \end{hint}
+\end{problem}
+
+\begin{problem}[HMMT 2003 Guts 28] % \sqrt{21}
+    A point in $\RR^3$ has distances $2$, $6$, $7$, $8$, $9$ from five of the vertices of a regular octahedron. What is its distance from the sixth vertex?
+    \begin{hint}
+        Apply British flag theorem twice. Answer: $\sqrt{21}$.
+    \end{hint}
+\end{problem}
+
+\begin{problem}[HMMT 2013 Guts 24] % 288/5
+    Given a point $p$ and a line $l$, let $d(p,l)$ be the distance between them. Let $A$, $B$, and $C$ be points in the plane such that $AB = 6$, $BC = 8$, $AC = 10$. What is the area of the region in the $(x,y)$-plane formed by the ordered pairs $(x,y)$ such that there exists a point $P$ inside triangle $ABC$ with $d(P,AB) + x = d(P,BC) + y = d(P,AC)$?
+    \begin{hint}
+        The map $P \mapsto (x,y)$ is affine linear so the image of $\triangle ABC$ is a triangle. Compute the images of $A$, $B$, and $C$ to determine the triangle. Answer: $\frac{288}5$.
+    \end{hint}
+\end{problem}
+
+\begin{problem}[AIME I 2011/13, $\bigstar$] % 330
+    \label{pro:cube}
+    A cube with side length $10$ is suspended above a plane. The vertex closest to the plane is labeled $A$. The three vertices adjacent to vertex $A$ are at heights $10$, $11$, and $12$ above the plane. The distance from vertex $A$ to the plane can be expressed as $\frac{r - \sqrt s}t$, where $r$, $s$, and $t$ are positive integers. Find $r + s + t$.
+    \begin{hint}
+        Distance to the plane is affine linear. Cartesian with $A$ at the origin. Use the fact that the gradient of the distance has norm $1$. Answer: $330$.
+    \end{hint}
+\end{problem}
+
+\begin{problem}[HMMT 2020 G9] % 294
+    Circles $\omega_a$, $\omega_b$, $\omega_c$ have centers $A$, $B$, $C$, respectively and are pairwise externally tangent at points $D$, $E$, $F$ (with $D \in BC$, $E \in CA$, $F \in AB$). Lines $BE$ and $CF$ meet at $T$. Given that $\omega_a$ has radius $341$, there exists a line $\ell$ tangent to all three circles, and there exists a circle of radius $49$ tangent to all three circles, compute the distance from $T$ to $\ell$.
+    \begin{hint}
+        Bary. Use Descartes' kissing circles theorem. Answer: $294$.
+    \end{hint}
+\end{problem}
+
+\begin{problem}[AIME II 2010/15] % 218
+    In triangle $ABC$, $AC = 13$, $BC = 14$, and $AB = 15$. Points $M$ and $D$ lie on $\ol{AC}$ with $AM = MC$ and $\angle ABD = \angle DBC$. Points $N$ and $E$ lie on $\ol{AB}$ with $AN = NB$ and $\angle ACE = \angle ECB$. Let $P$ be the point, other than $A$, of intersection of the circumcircles of $\triangle AMN$ and $\triangle ADE$. Ray $AP$ meets $\ol{BC}$ at $Q$. The ratio $\frac{BQ}{CQ}$ can be written in the form $\frac mn$, where $m$ and $n$ are relatively prime positive integers. Find $m - n$.
+    \begin{hint}
+        Compute $\Pow(\bullet,(ADE),(AMN))$ at $B$ and $C$ and use linearity to find the point $Q$ on line $\ol{BC}$ where it's zero. Answer: $218$.
+    \end{hint}
+\end{problem}
+
+\begin{problem}[HMMT 2022 G9] % 917
+    Let $A_1B_1C_1$, $A_2B_2C_2$, and $A_3B_3C_3$ be three triangles in the plane. For $1 \leq i \leq 3$, let $D_i$, $E_i$, and $F_i$ be the midpoints of $B_iC_i$, $A_iC_i$, and $A_iB_i$, respectively. Furthermore, for $1 \leq i \leq 3$ let $G_i$ be the centroid of $A_iB_iC_i$.
+    Suppose that the areas of the triangles $A_1A_2A_3$, $B_1B_2B_3$, $C_1C_2C_3$, $D_1D_2D_3$, $E_1E_2E_3$, and $F_1F_2F_3$ are $2$, $3$, $4$, $20$, $21$, and $2020$, respectively. Compute the largest possible area of $G_1G_2G_3$.
+    \begin{hint}
+        For $x + y + z = 1$, let $f(x,y,z)$ be the area of the triangle formed by the three points that have barycentric coordinates $(x,y,z)$ with respect to $A_iB_iC_i$ for $1 \le i \le 3$. Use Cartesian and homogenize with $x + y + z = 1$ to show $f$ is a homogeneous quadratic polynomial in $x$, $y$, and $z$. We know $f$ up to sign at $6$ points, which is enough. Answer: $917$.
+    \end{hint}
+\end{problem}
+
+\pagebreak
+
+\section{Solution sketches}
+
+\makehints
+
+\end{document}

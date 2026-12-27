@@ -1,9 +1,8 @@
 \documentclass[11pt]{scrartcl}
 \usepackage[secthm]{evan}
-\usepackage{mathteam}
+\usepackage{michael}
 
 \title{\texorpdfstring{erm what the $\sigma$}{}}
-\author{Michael Luo}
 \date{\today}
 
 \begin{document}
@@ -24,24 +23,24 @@ Note for the lecturer: you should make sure the kids understand the Chinese rema
 
 \begin{definition}
     The \emph{Dirichlet convolution} of two arithmetic functions $f$ and $g$, denoted $f \ast g$, is defined as
-    \[(f \ast g)(n) = \sum_{d \mid n}f(d)g\left(\frac{n}{d}\right),\]
+    \[(f \ast g)(n) = \sum_{d \mid n}f(d)g\left(\frac nd\right),\]
     where the sum is taken over positive divisors $d$ of $n$.
 \end{definition}
 
 \begin{theorem}\label{thm:convolution}
-	If two of $f$, $g$, and $f \ast g$ are multiplicative, so is the third.
+    If two of $f$, $g$, and $f \ast g$ are multiplicative, so is the third.
 \end{theorem}
 
 \section{First examples}
 
 \begin{example}
-	Compute the number of divisors of $2024$ and find their sum.
+    Compute the number of divisors of $2024$ and find their sum.
 \end{example}
 
 Let $d(n)$ be the number of divisors of $n$, and let $\sigma(n)$ be the sum of the divisors of $n$. We seek to compute $d(2024)$ and $\sigma(2024)$. Let $\mathbf 1$ and $\id$ be functions with $\mathbf 1(n) = 1$ and $\id(n) = n$, which are both clearly multiplicative. Now we see
-\[d(n) = \sum_{d \mid n}1 = \sum_{d \mid n}\mathbf 1(d)\mathbf 1\left(\frac{n}{d}\right) = (\mathbf 1 \ast \mathbf 1)(n).\]
+\[d(n) = \sum_{d \mid n}1 = \sum_{d \mid n}\mathbf 1(d)\mathbf 1\left(\frac nd\right) = (\mathbf 1 \ast \mathbf 1)(n).\]
 Since $d(n)$ may be written as the Dirichlet convolution of two multiplicative functions, it is itself multiplicative. Similarly, observe that
-\[\sigma(n) = \sum_{d \mid n}d = \sum_{d \mid n}\id(d)\mathbf 1\left(\frac{n}{d}\right) = (\id \ast \mathbf 1)(n),\]
+\[\sigma(n) = \sum_{d \mid n}d = \sum_{d \mid n}\id(d)\mathbf 1\left(\frac nd\right) = (\id \ast \mathbf 1)(n),\]
 so $\sigma$ is multiplicative as well.
 
 So how do we use the multiplicativity to actually compute $d(2024)$ and $\sigma(2024)$? Well, observe that if $f$ is a multiplicative function and $n$ is a positive integer whose prime factorization is $p_1^{\alpha_1}p_2^{\alpha_2}\dots p_k^{\alpha_k}$, we have $f(n) = f(p_1^{\alpha_1})f(p_2^{\alpha_2})\dots f(p_k^{\alpha_k})$. This fact is very important---if we want to compute $f$ for arbitrary $n$, we only need to compute $f$ for prime powers, and if we want to prove two multiplicative functions $f$ and $g$ are equal, we only need to show they are equal for prime powers. So factoring $2024 = 2^3 \cdot 11 \cdot 23$, we find
@@ -50,15 +49,15 @@ and
 \[\sigma(2024) = \sigma(2^3)\sigma(11)\sigma(23) = (1 + 2 + 2^2 + 2^3)(1 + 11)(1 + 23) = 4320.\]
 This is another way to find the ``standard'' formulas for the number and sum of divisors.
 
-\begin{example}[PUMaC A 2015/N6]
-	Let $d(n)$ be the number of positive divisors of $n$. Compute the smallest $n$ such that $35$ divides
-	\[\sum_{t \mid n}d(t)^3.\]
+\begin{example}[PUMaC A 2015 N6]
+    Let $d(n)$ be the number of positive divisors of $n$. Compute the smallest $n$ such that $35$ divides
+    \[\sum_{t \mid n}d(t)^3.\]
 \end{example}
 
 Let's consider the function $f(n) = \sum_{t \mid n}d(t)^3$. We note that $d = \mathbf 1 \ast \mathbf 1$ is multiplicative, so $d^3$ is multiplicative, so $f$ is multiplicative. Let's try to compute $f$ for prime powers $p^\alpha$. We see
-\[f(p^\alpha) = d(1)^3 + d(p)^3 + \dots + d(p^\alpha)^3 = 1^3 + 2^3 + \dots + (\alpha + 1)^3 = \left(\frac{(\alpha + 1)(\alpha + 2)}{2}\right)^2.\]
+\[f(p^\alpha) = d(1)^3 + d(p)^3 + \dots + d(p^\alpha)^3 = 1^3 + 2^3 + \dots + (\alpha + 1)^3 = \left(\frac{(\alpha + 1)(\alpha + 2)}2\right)^2.\]
 Therefore, writing $n$ as its prime factorization gives
-\[f(n) = f(p_1^{\alpha_1}p_2^{\alpha_2}\dots p_k^{\alpha_k}) = f(p_1^{\alpha_1})f(p_2^{\alpha_2})\cdots f(p_k^{\alpha_k}) = \prod_{p^\alpha \parallel n}\left(\frac{(\alpha + 1)(\alpha + 2)}{2}\right)^2.\]
+\[f(n) = f(p_1^{\alpha_1}p_2^{\alpha_2}\dots p_k^{\alpha_k}) = f(p_1^{\alpha_1})f(p_2^{\alpha_2})\dotsm f(p_k^{\alpha_k}) = \prod_{p^\alpha \parallel n}\left(\frac{(\alpha + 1)(\alpha + 2)}2\right)^2.\]
 We want the minimum $n$ such that $35$ divides this product, which is achieved when one of the $\alpha_i$ is $3$ and another is $5$, so the minimum possible $n$ is $2^5 \cdot 3^3 = 864$.
 
 \section{Euler's totient function}
@@ -72,38 +71,38 @@ We want the minimum $n$ such that $35$ divides this product, which is achieved w
 \end{theorem}
 
 \begin{proof}
-	By the Chinese remainder theorem, every coprime residue modulo $mn$ corresponds uniquely to a pair of a coprime residue modulo $m$ and a coprime residue modulo $n$.
+    By the Chinese remainder theorem, every coprime residue modulo $mn$ corresponds uniquely to a pair of a coprime residue modulo $m$ and a coprime residue modulo $n$.
 \end{proof}
 
 \begin{problem}
-	\label{pro:totient-2024}
+    \label{pro:totient-2024}
     Compute $\varphi(2024)$.
 \end{problem}
 
 \begin{theorem}\label{thm:totient_sum}
-	For all $n$, $\sum_{d \mid n}\varphi(d) = n$, or $\varphi \ast \mathbf 1 = \id$.
+    For all $n$, $\sum_{d \mid n}\varphi(d) = n$, or $\varphi \ast \mathbf 1 = \id$.
 \end{theorem}
 
 We present two proofs of this fact.
 \begin{proof}[Proof with prime powers]
-	Since both sides are multiplicative, it's enough to show the equality for $n = 1$, which is clear, and prime powers $n = p^\alpha$. We have
-	\[\sum_{d \mid p^\alpha}\varphi(d) = \varphi(1) + \varphi(p) + \dots + \varphi(p^\alpha) = 1 + (p - 1) + \dots + \left(p^\alpha - p^{\alpha - 1}\right) = p^\alpha,\]
-	as desired.
+    Since both sides are multiplicative, it's enough to show the equality for $n = 1$, which is clear, and prime powers $n = p^\alpha$. We have
+    \[\sum_{d \mid p^\alpha}\varphi(d) = \varphi(1) + \varphi(p) + \dots + \varphi(p^\alpha) = 1 + (p - 1) + \dots + \left(p^\alpha - p^{\alpha - 1}\right) = p^\alpha,\]
+    as desired.
 \end{proof}
 
 \begin{proof}[Proof by double-counting]
-	Consider the fractions $\frac1n,\frac2n,\dots,\frac nn$. We count the number of fractions by casework on their denominator when written in simplest form. If $d \mid n$, observe that there are $\varphi(\frac{n}{d})$ solutions $0 \le k \le n - 1$ to $\gcd(k,n) = d$. Therefore, there are $\varphi\left(\frac{n}{\frac nd}\right) = \varphi(d)$ fractions with denominator $d$, so there are $\sum_{d \mid n}\varphi(d)$ fractions in total. But clearly there are $n$ fractions, so $\sum_{d \mid n}\varphi(d) = n$, as desired.
+    Consider the fractions $\frac1n$, $\frac2n$, \dots, $\frac nn$. We count the number of fractions by casework on their denominator when written in simplest form. If $d \mid n$, observe that there are $\varphi(\frac nd)$ solutions $0 \le k \le n - 1$ to $\gcd(k,n) = d$. Therefore, there are $\varphi\left(\frac n{\frac nd}\right) = \varphi(d)$ fractions with denominator $d$, so there are $\sum_{d \mid n}\varphi(d)$ fractions in total. But clearly there are $n$ fractions, so $\sum_{d \mid n}\varphi(d) = n$, as desired.
 \end{proof}
 
-\begin{problem}[CMIMC 2023/A7]
-	\label{pro:cmimc-2023}
-	Compute
-	\[\sum_{k = 1}^{\varphi(2023)}\frac{\gcd(k,\varphi(2023))}{\varphi(2023)}.\]
+\begin{problem}[CMIMC 2023 A7]
+    \label{pro:cmimc-2023}
+    Compute
+    \[\sum_{k = 1}^{\varphi(2023)}\frac{\gcd(k,\varphi(2023))}{\varphi(2023)}.\]
 \end{problem}
 
-\begin{problem}[PUMaC A 2016/N7]
-	\label{pro:pumac-2016}
-	Compute the number of integers $n$ between $2017$ and $2017^2$ such that $n^n \equiv 1 \pmod{2017}$.
+\begin{problem}[PUMaC A 2016 N7]
+    \label{pro:pumac-2016}
+    Compute the number of integers $n$ between $2017$ and $2017^2$ such that $n^n \equiv 1 \pmod{2017}$.
 \end{problem}
 
 \section{More theory}
@@ -117,62 +116,62 @@ Note that $\varepsilon$ is multiplicative. Also note $\varepsilon$ is the identi
 \begin{definition}
     Call a positive integer \emph{squarefree} if no perfect squares divide it. Define the M\"obius function
     \[\mu(n) = \begin{cases}
-	    (-1)^k & \text{if $n$ is squarefree and is the product of $k$ distinct primes} \\
-	    0      & \text{if $n$ is not squarefree.}
+        (-1)^k & \text{if $n$ is squarefree and is the product of $k$ distinct primes} \\
+        0      & \text{if $n$ is not squarefree.}
     \end{cases}\]
 \end{definition}
 
 \begin{problem}
-	Convince yourself $\mu$ is multiplicative.
+    Convince yourself $\mu$ is multiplicative.
 \end{problem}
 
 Why is $\mu$ useful? Well, it turns out that it has a very special property:
 
 \begin{theorem}\label{thm:1_inverse}
-	$\mu \ast \mathbf 1 = \varepsilon$.
+    $\mu \ast \mathbf 1 = \varepsilon$.
 \end{theorem}
 
 \begin{proof}
-	We wish to show
-	\[\sum_{d \mid n}\mu(d) = \begin{cases}
-		1 & n = 1 \\
-		0 & \text{otherwise}
-	\end{cases}\]
-	for all positive integers $n$. Since both sides are multiplicative, it's enough to show the equality for $n = 1$, which is clear, and prime powers $n = p^\alpha$. We see
-	\[\sum_{d \mid p^\alpha}\mu(d) = \mu(1) + \mu(p) + \mu(p^2) + \dots + \mu(p^\alpha) = 1 + (-1) + 0 + \dots + 0 = 0 = \varepsilon(p^\alpha),\]
-	as desired.
+    We wish to show
+    \[\sum_{d \mid n}\mu(d) = \begin{cases}
+        1 & n = 1 \\
+        0 & \text{otherwise}
+    \end{cases}\]
+    for all positive integers $n$. Since both sides are multiplicative, it's enough to show the equality for $n = 1$, which is clear, and prime powers $n = p^\alpha$. We see
+    \[\sum_{d \mid p^\alpha}\mu(d) = \mu(1) + \mu(p) + \mu(p^2) + \dots + \mu(p^\alpha) = 1 + (-1) + 0 + \dots + 0 = 0 = \varepsilon(p^\alpha),\]
+    as desired.
 \end{proof}
 
 This allows us to turn a summation function back into the original function.
 
 \begin{theorem}[M\"obius inversion]
-	Let $f$ be an arithmetic function and let $F$ be the summation function of $f$. Then
-	\[F \ast \mu = f.\]
+    Let $f$ be an arithmetic function and let $F$ be the summation function of $f$. Then
+    \[F \ast \mu = f.\]
 \end{theorem}
 
 The proof is really easy.
 
 \begin{proof}
-	\[F \ast \mu = f \ast \mathbf 1 \ast \mu = f \ast \varepsilon = f. \qedhere\]
+    \[F \ast \mu = f \ast \mathbf 1 \ast \mu = f \ast \varepsilon = f. \qedhere\]
 \end{proof}
 
 Just like $\mathbf 1$ can be inverted, all arithmetic functions with $f(1) \neq 0$ can be inverted.
 
 \begin{theorem}[Dirichlet inverses]
-	If $f$ is an arithmetic function with $f(1) \neq 0$, there exists a function $g$ also with $g(1) \neq 0$ such that $f \ast g = \varepsilon$. Furthermore, $g$ is multiplicative if and only if $f$ is.
+    If $f$ is an arithmetic function with $f(1) \neq 0$, there exists a function $g$ also with $g(1) \neq 0$ such that $f \ast g = \varepsilon$. Furthermore, $g$ is multiplicative if and only if $f$ is.
 \end{theorem}
 
 \begin{proof}
-	We claim the function $g$ given by the recursive formula
-	\[g(n) = \begin{cases}
-		\frac{1}{f(1)} & n = 1 \\
-		-\frac{1}{f(1)}\sum_{d \mid n, d < n}f(d)g(n/d) & n > 1
-	\end{cases}\]
-	works. We show $(f \ast g)(n) = \varepsilon(n)$ for all $n$. If $n = 1$, we see
-	\[(f \ast g)(1) = f(1)g(1) = f(1) \cdot \frac{1}{f(1)} = 1 = \varepsilon(1).\]
-	Now if $n > 1$, the definition of $g(n)$ becomes
-	\[g(n) = -\frac{1}{f(1)}\left((f \ast g)(n) - f(1)g(n)\right),\]
-	which rearranges to $(f \ast g)(n) = 0 = \varepsilon(n)$, so $f \ast g = \varepsilon$, as desired.
+    We claim the function $g$ given by the recursive formula
+    \[g(n) = \begin{cases}
+        \frac1{f(1)} & n = 1 \\
+        -\frac1{f(1)}\sum_{d \mid n, d < n}f(d)g(n/d) & n > 1
+    \end{cases}\]
+    works. We show $(f \ast g)(n) = \varepsilon(n)$ for all $n$. If $n = 1$, we see
+    \[(f \ast g)(1) = f(1)g(1) = f(1) \cdot \frac1{f(1)} = 1 = \varepsilon(1).\]
+    Now if $n > 1$, the definition of $g(n)$ becomes
+    \[g(n) = -\frac1{f(1)}\left((f \ast g)(n) - f(1)g(n)\right),\]
+    which rearranges to $(f \ast g)(n) = 0 = \varepsilon(n)$, so $f \ast g = \varepsilon$, as desired.
 \end{proof}
 
 The set of arithmetic functions forms the \emph{Dirichlet ring} with pointwise addition and multiplication given by the Dirichlet convolution.
@@ -188,37 +187,37 @@ Problem search assisted by Claude Opus 5.5. Subsections are arranged in decreasi
 
 \subsection{Kinda peak}
 
-\begin{problem}[HMMT November Guts 2020/17] % 66
-    Let $\mathbb{N}_{>1}$ denote the set of positive integers greater than $1$. Let $f\colon \mathbb{N}_{>1} \to \mathbb{N}_{>1}$ be a function such that $f(mn) = f(m)f(n)$ for all $m, n \in \mathbb{N}_{>1}$. If $f(101!) = 101!$, compute the number of possible values of $f(2020 \cdot 2021)$.
+\begin{problem}[HMNT 2020 Guts 17] % 66
+    Let $\mathbb N_{>1}$ denote the set of positive integers greater than $1$. Let $f\colon \mathbb N_{>1} \to \mathbb N_{>1}$ be a function such that $f(mn) = f(m)f(n)$ for all $m, n \in \mathbb N_{>1}$. If $f(101!) = 101!$, compute the number of possible values of $f(2020 \cdot 2021)$.
 \end{problem}
 
 \begin{problem}[Brilliant]
-	\label{pro:brilliant}
-	Show that
-	\[\sum_{d \mid n}\sigma(\tfrac nd)\varphi(d) = nd(n).\]
+    \label{pro:brilliant}
+    Show that
+    \[\sum_{d \mid n}\sigma(\tfrac nd)\varphi(d) = nd(n).\]
 \end{problem}
 
-\begin{problem}[HMMT February Algebra and Number Theory 2019/8] % \binom{4038}{2019}^2 / 2^{8076}
-    There is a unique function $f: \NN \to \RR$ such that $f(1) > 0$ and such that
+\begin{problem}[HMMT 2019 A8] % \binom{4038}{2019}^2 / 2^{8076}
+    There is a unique function $f \colon \NN \to \RR$ such that $f(1) > 0$ and such that
     \[\sum_{d \mid n} f(d)f\left(\frac nd\right) = 1\]
     for all $n \ge 1$. What is $f(2018^{2019})$?
 \end{problem}
 
-\begin{problem}[HMMT February Algebra and Number Theory 2023/8] % 7400
+\begin{problem}[HMMT 2023 A8] % 7400
     Let $S$ be the set of ordered pairs $(a, b)$ of positive integers such that $\gcd(a, b) = 1$. Compute
     \[\sum_{(a, b) \in S} \left\lfloor \frac{300}{2a + 3b} \right\rfloor.\]
 \end{problem}
 
-\begin{problem}[HMMT November Team 2025/7] % 5940
+\begin{problem}[HMNT 2025 T7] % 5940
     Let $S$ be the set of all positive integers less than $143$ that are relatively prime to $143$. Compute the number of ordered triples $(a, b, c)$ of elements of $S$ such that $a + b = c$.
 \end{problem}
 
-\begin{problem}[SMT 2024/T14]
-	\label{pro:smt-2024}
-	Let $f(n)$ be the number of positive divisors of $n$ that are of the form $4k +1$, for some integer $k$. Find the number of positive divisors of the sum of $f(k)$ across all positive divisors of $2^8 \cdot 29^{59} \cdot 59^{79} \cdot 79^{29}$.
+\begin{problem}[SMT 2024 T14]
+    \label{pro:smt-2024}
+    Let $f(n)$ be the number of positive divisors of $n$ that are of the form $4k + 1$, for some integer $k$. Find the number of positive divisors of the sum of $f(k)$ across all positive divisors of $2^8 \cdot 29^{59} \cdot 59^{79} \cdot 79^{29}$.
 \end{problem}
 
-\begin{problem}[HMMT November Guts 2024/27] % 1000000
+\begin{problem}[HMNT 2024 Guts 27] % 1000000
     For any positive integer $n$, let $f(n)$ be the number of ordered triples $(a, b, c)$ of positive integers such that
     \begin{itemize}
         \item $\max(a, b, c)$ divides $n$ and
@@ -229,64 +228,64 @@ Problem search assisted by Claude Opus 5.5. Subsections are arranged in decreasi
 
 \subsection{Mid}
 
-\begin{problem}[HMMT November Guts 2025/10] % 75
+\begin{problem}[HMNT 2025 Guts 10] % 75
     Compute the number of positive divisors of $10^{20}$ that leave a remainder of $1$ when divided by $9$.
 \end{problem}
 
-\begin{problem}[HMMT November Guts 2011/17] % 27
+\begin{problem}[HMNT 2011 Guts 17] % 27
     For a positive integer $n$, let $p(n)$ denote the product of the positive integer factors of $n$. Determine the number of factors $n$ of $2310$ for which $p(n)$ is a perfect square.
 \end{problem}
 
 \begin{problem}[AMC 12A 2023/22]
-	\label{pro:amc12}
-	Let $f$ be an arithmetic function with $\id \ast f = \mathbf 1$. Compute $f(2023)$.
+    \label{pro:amc12}
+    Let $f$ be an arithmetic function with $\id \ast f = \mathbf 1$. Compute $f(2023)$.
 \end{problem}
 
-\begin{problem}[HMMT February Guts 2026/11] % 13
+\begin{problem}[HMMT 2026 Guts 11] % 13
     Compute the number of ordered pairs $(a,b)$ of positive integers such that $\lcm(a,b) + \gcd(a,b) = 2026$.
 \end{problem}
 
-\begin{problem}[HMMT November General 2023/8] % 3480
-    Mark writes the expression $\sqrt{d}$ for each positive divisor $d$ of $8!$ on the board. Seeing that these expressions might not be worth points on HMMT, Rishabh simplifies each expression to the form $a\sqrt{b}$, where $a$ and $b$ are integers such that $b$ is not divisible by the square of a prime number. (For example, $\sqrt{20}$, $\sqrt{16}$, and $\sqrt{6}$ simplify to $2\sqrt{5}$, $4\sqrt{1}$, and $1\sqrt{6}$, respectively.) Compute the sum of $a + b$ across all expressions that Rishabh writes.
+\begin{problem}[HMNT 2023 General 8] % 3480
+    Mark writes the expression $\sqrt d$ for each positive divisor $d$ of $8!$ on the board. Seeing that these expressions might not be worth points on HMMT, Rishabh simplifies each expression to the form $a\sqrt b$, where $a$ and $b$ are integers such that $b$ is not divisible by the square of a prime number. (For example, $\sqrt{20}$, $\sqrt{16}$, and $\sqrt6$ simplify to $2\sqrt5$, $4\sqrt1$, and $1\sqrt6$, respectively.) Compute the sum of $a + b$ across all expressions that Rishabh writes.
 \end{problem}
 
-\begin{problem}[HMMT February Algebra and Number Theory 2021/5] % 1024
+\begin{problem}[HMMT 2021 A5] % 1024
     Let $n$ be the product of the first $10$ primes, and let
     \[
         S = \sum_{xy \mid n} \varphi(x) \cdot y,
     \]
-    where $\varphi(x)$ denotes the number of positive integers less than or equal to $x$ that are relatively prime to $x$, and the sum is taken over ordered pairs $(x, y)$ of positive integers for which $xy$ divides $n$. Compute $\frac{S}{n}$.
+    where $\varphi(x)$ denotes the number of positive integers less than or equal to $x$ that are relatively prime to $x$, and the sum is taken over ordered pairs $(x, y)$ of positive integers for which $xy$ divides $n$. Compute $\frac Sn$.
 \end{problem}
 
-\begin{problem}[HMMT February Guts 2020/14] % 10/3
+\begin{problem}[HMMT 2020 Guts 14] % 10/3
     Let $\varphi(n)$ denote the number of positive integers less than or equal to $n$ which are relatively prime to $n$. Let $S$ be the set of positive integers $n$ such that $\frac{2n}{\varphi(n)}$ is an integer. Compute the sum
     \[
-        \sum_{n \in S} \frac{1}{n}.
+        \sum_{n \in S} \frac1n.
     \]
 \end{problem}
 
-\begin{problem}[HMMT February Guts 2019/24] % 41/512
+\begin{problem}[HMMT 2019 Guts 24] % 41/512
     Let $S$ be the set of all positive factors of $6000$. What is the probability of a random quadruple $(a, b, c, d) \in S^4$ satisfies
     \[
         \lcm(\gcd(a, b), \gcd(c, d)) = \gcd(\lcm(a, b), \lcm(c, d))?
     \]
 \end{problem}
 
-\begin{problem}[HMMT Team 2004/14--15] % proof
+\begin{problem}[HMMT 2004 T14--15] % proof
     Prove that
     \[\sigma(1) + \sigma(2) + \sigma(3) + \dots + \sigma(n) \le n^2\]
-	and
-	\[\frac{\sigma(1)}{1} + \frac{\sigma(2)}{2} + \frac{\sigma(3)}{3} + \dots + \frac{\sigma(n)}{n} \le 2n\]
+    and
+    \[\frac{\sigma(1)}1 + \frac{\sigma(2)}2 + \frac{\sigma(3)}3 + \dots + \frac{\sigma(n)}n \le 2n\]
     for every positive integer $n$.
 \end{problem}
 
-\begin{problem}[CMIMC 2020/A8]
-	\label{pro:cmimc-2020}
-	Let $f : \NN \to (0,\infty)$ satisfy $\prod_{d \mid n}f(d) = 1$ for every $n$ which is not prime. Determine the maximum possible number of $n$ with $1 \le n \le 100$ and $f(n) \neq 1$.
+\begin{problem}[CMIMC 2020 A8]
+    \label{pro:cmimc-2020}
+    Let $f \colon \NN \to (0,\infty)$ satisfy $\prod_{d \mid n}f(d) = 1$ for every $n$ which is not prime. Determine the maximum possible number of $n$ with $1 \le n \le 100$ and $f(n) \neq 1$.
 \end{problem}
 
-\begin{problem}[HMMT February Combinatorics 2026/9] % 499
-    Let $A_1, A_2, A_3, \dots$ be a sequence of finite nonempty sets of positive integers. Given that $\lvert A_i \cap A_j \rvert = \gcd(i, j)$ for all (not necessarily distinct) positive integers $i$ and $j$, compute the minimum possible value of
+\begin{problem}[HMMT 2026 C9] % 499
+    Let $A_1$, $A_2$, $A_3$, \dots be a sequence of finite nonempty sets of positive integers. Given that $\lvert A_i \cap A_j \rvert = \gcd(i, j)$ for all (not necessarily distinct) positive integers $i$ and $j$, compute the minimum possible value of
     \[
         \sum_{d \mid 250} \max A_d,
     \]
@@ -294,43 +293,43 @@ Problem search assisted by Claude Opus 5.5. Subsections are arranged in decreasi
 \end{problem}
 
 \begin{problem}[TSTST 2016/4]
-	Prove that if $n$ and $k$ are positive integers satisfying $\varphi^k(n) = 1$, then $n \le 3^k$.
+    Prove that if $n$ and $k$ are positive integers satisfying $\varphi^k(n) = 1$, then $n \le 3^k$.
 \end{problem}
 
 \subsection{Slop}
 
 These problems suck but they're good warm-ups. Problems worse than these are just cut.
 
-\begin{problem}[HMMT Guts 2002/50] % 0
+\begin{problem}[HMMT 2002 Guts 50] % 0
     Find the sum of all $n$ such that $\varphi(n) = 2002^2 - 1$.
 \end{problem}
 
 \begin{problem}[Berkeley Math Circle]
-	\label{pro:berkeley}
-	Suppose that we are given infinitely many tickets, each with one natural number on it. For any $n \in \NN$, the number of tickets on which divisors of $n$ are written is exactly $n$. For example, the divisors of $6$, $\{1, 2, 3, 6\}$, are written in some variation on $6$ tickets, and no other ticket has these numbers written on it. Prove that any number $n \in \NN$ is written on at least one ticket.
+    \label{pro:berkeley}
+    Suppose that we are given infinitely many tickets, each with one natural number on it. For any $n \in \NN$, the number of tickets on which divisors of $n$ are written is exactly $n$. For example, the divisors of $6$, $\{1, 2, 3, 6\}$, are written in some variation on $6$ tickets, and no other ticket has these numbers written on it. Prove that any number $n \in \NN$ is written on at least one ticket.
 \end{problem}
 
-\begin{problem}[HMMT Team A 2007/8] % \sigma(n)
+\begin{problem}[HMMT 2007 Team A 8] % \sigma(n)
     What's $\varphi \ast d$?
 \end{problem}
 
-\begin{problem}[HMMT November Guts 2011/11] % 325
+\begin{problem}[HMNT 2011 Guts 11] % 325
     Compute
-    \[\sum_{n=1}^{91} \gcd(n, 91).\]
+    \[\sum_{n = 1}^{91} \gcd(n, 91).\]
 \end{problem}
 
-\begin{problem}[HMMT February Guts 2022/8] % 29
+\begin{problem}[HMMT 2022 Guts 8] % 29
     If $n$ is a positive integer such that $\frac{d(n^2)}{d(n)} = 3$, compute $\frac{d(n^7)}{d(n)}$.
 \end{problem}
 
-\begin{problem}[HMMT Team A 2007/7] % proof
+\begin{problem}[HMMT 2007 Team A 7] % proof
     Show that for positive integers $n$,
     \[
-        \sum_{d \mid n} \frac{\mu(d)}{d} = \frac{\varphi(n)}{n}.
+        \sum_{d \mid n} \frac{\mu(d)}d = \frac{\varphi(n)}n.
     \]
 \end{problem}
 
-\begin{problem}[HMMT Guts 2007/9] % 2007, 2738, 3122
+\begin{problem}[HMMT 2007 Guts 9] % 2007, 2738, 3122
     I ponder some numbers in bed,\\
     All products of three primes, I've said,\\
     Apply $\varphi$ they're still fun:\\
@@ -338,15 +337,15 @@ These problems suck but they're good warm-ups. Problems worse than these are jus
     What numbers could be in my head?
 \end{problem}
 
-\begin{problem}[HMMT Guts 2002/41] % 55
+\begin{problem}[HMMT 2002 Guts 41] % 55
     For any integer $n$, define $\lfloor n \rfloor$ as the greatest integer less than or equal to $n$. For any positive integer $n$, let
     \[
-        f(n) = \lfloor n \rfloor + \left\lfloor \frac{n}{2} \right\rfloor + \left\lfloor \frac{n}{3} \right\rfloor + \dots + \left\lfloor \frac{n}{n} \right\rfloor.
+        f(n) = \lfloor n \rfloor + \left\lfloor \frac n2 \right\rfloor + \left\lfloor \frac n3 \right\rfloor + \dots + \left\lfloor \frac nn \right\rfloor.
     \]
     For how many values of $n$, $1 \le n \le 100$, is $f(n)$ odd?
 \end{problem}
 
-\begin{problem}[HMMT Team A 2007/3] % proof; equality iff n is prime
+\begin{problem}[HMMT 2007 Team A 3] % proof; equality iff n is prime
     Prove that for every integer $n$ greater than $1$,
     \[
         \sigma(n)\varphi(n) \le n^2 - 1.
@@ -354,7 +353,7 @@ These problems suck but they're good warm-ups. Problems worse than these are jus
     When does equality hold?
 \end{problem}
 
-\begin{problem}[HMMT February Guts 2016/31] % 172
+\begin{problem}[HMMT 2016 Guts 31] % 172
     Call a positive integer $n$ \emph{good} if $\varphi(n) + 4d(n) = n$. For example, the number $44$ is good because $\varphi(44) + 4d(44) = 44$.
 
     Find the sum of all good positive integers $n$.
@@ -370,102 +369,102 @@ These problems suck but they're good warm-ups. Problems worse than these are jus
 \end{solution}
 
 \begin{solution}{\Cref{pro:cmimc-2023}}
-	Let
-	\[f(n) = \frac 1n\sum_{k = 1}^{n}\gcd(n,k).\]
-	We want to find $f(\varphi(2023))$. If $d \mid n$, observe that there are $\varphi(\frac nd)$ solutions $1 \le k \le n$ to $\gcd(k,n) = d$. Therefore, by casework on $\gcd(n,k)$,
-	\[f(n) = \frac 1n\sum_{d \mid n}d\varphi(n/d).\]
-	Let $g(n) = nf(n)$. Then $g = \id \ast \varphi$, so $g$ is multiplicative. We compute
-	\[\varphi(2023) = \varphi(7 \cdot 17^2) = \varphi(7)\varphi(17^2) = (7 - 1)(17^2 - 17) = 2^5 \cdot 3 \cdot 17.\]
-	For a prime power $p^\alpha$, we compute
-	\[g(p^\alpha) = p^\alpha - p^{\alpha - 1} + p(p^{\alpha - 1} - p^{\alpha - 2}) + \dots + p^{\alpha} = (\alpha + 1)p^\alpha - \alpha p^{\alpha - 1}.\]
-	Therefore,
-	\[g(\varphi(2023)) = g(2^5)g(3)g(17) = 112 \cdot 5 \cdot 33\]
-	and $f(\varphi(2023)) = \frac{g(\varphi(2023))}{\varphi(2023)} = \frac{385}{34}$.
+    Let
+    \[f(n) = \frac1n\sum_{k = 1}^n\gcd(n,k).\]
+    We want to find $f(\varphi(2023))$. If $d \mid n$, observe that there are $\varphi(\frac nd)$ solutions $1 \le k \le n$ to $\gcd(k,n) = d$. Therefore, by casework on $\gcd(n,k)$,
+    \[f(n) = \frac1n\sum_{d \mid n}d\varphi(n/d).\]
+    Let $g(n) = nf(n)$. Then $g = \id \ast \varphi$, so $g$ is multiplicative. We compute
+    \[\varphi(2023) = \varphi(7 \cdot 17^2) = \varphi(7)\varphi(17^2) = (7 - 1)(17^2 - 17) = 2^5 \cdot 3 \cdot 17.\]
+    For a prime power $p^\alpha$, we compute
+    \[g(p^\alpha) = p^\alpha - p^{\alpha - 1} + p(p^{\alpha - 1} - p^{\alpha - 2}) + \dots + p^\alpha = (\alpha + 1)p^\alpha - \alpha p^{\alpha - 1}.\]
+    Therefore,
+    \[g(\varphi(2023)) = g(2^5)g(3)g(17) = 112 \cdot 5 \cdot 33\]
+    and $f(\varphi(2023)) = \frac{g(\varphi(2023))}{\varphi(2023)} = \frac{385}{34}$.
 \end{solution}
 
 \begin{solution}{\Cref{pro:pumac-2016}}
-	Note $n = 2017^2$ does not work. Observe the set of positive integers between $2017$ and $2017^2 - 1$ are in bijection with the set of equivalence classes of ordered pairs $(a \mod{2017},b \mod{2016})$. Therefore, it's equivalent to find the number of ordered pairs $(a,b)$ with $0 \le a \le 2016$ and $0 \le b \le 2015$ with $a^b \equiv 1 \pmod{2017}$.
-	
-	Observe $2017$ is prime, so for all $d \mid 2016$, there are $\varphi(d)$ $a$ with order $d$, and if $a$ has order $d$, there are $\frac{2016}d$ choices for $b$. Hence the answer is
-	\[\sum_{d \mid 2016}\varphi(d)\frac{2016}{d}.\]
-	Let
-	\[f(n) = \sum_{d \mid n}\varphi(d)\frac{n}{d} = (\varphi \ast \id)(n).\]
-	We see $f$ is multiplicative, therefore,
-	\begin{align*}
-		f(2016) &= f(2^5 \cdot 3^2 \cdot 7) \\
-		&= f(2^5)f(3^2)f(7) \\
-		&= \left(2^5 + 5(2^5 - 2^4)\right)\left(3^2 + 2(3^2 - 3)\right)\left(7 + 7 - 1\right) \\
-		&= 30576.
-	\end{align*}
+    Note $n = 2017^2$ does not work. Observe the set of positive integers between $2017$ and $2017^2 - 1$ are in bijection with the set of equivalence classes of ordered pairs $(a \mod{2017},b \mod{2016})$. Therefore, it's equivalent to find the number of ordered pairs $(a,b)$ with $0 \le a \le 2016$ and $0 \le b \le 2015$ with $a^b \equiv 1 \pmod{2017}$.
+
+    Observe $2017$ is prime, so for all $d \mid 2016$, there are $\varphi(d)$ $a$ with order $d$, and if $a$ has order $d$, there are $\frac{2016}d$ choices for $b$. Hence the answer is
+    \[\sum_{d \mid 2016}\varphi(d)\frac{2016}d.\]
+    Let
+    \[f(n) = \sum_{d \mid n}\varphi(d)\frac nd = (\varphi \ast \id)(n).\]
+    We see $f$ is multiplicative, therefore,
+    \begin{align*}
+        f(2016) &= f(2^5 \cdot 3^2 \cdot 7) \\
+        &= f(2^5)f(3^2)f(7) \\
+        &= \left(2^5 + 5(2^5 - 2^4)\right)\left(3^2 + 2(3^2 - 3)\right)\left(7 + 7 - 1\right) \\
+        &= 30576.
+    \end{align*}
 \end{solution}
 
 \begin{solution}{\Cref{pro:berkeley}}
-	Let $f(n)$ denote the number of tickets $n$ is written on. The condition translates to
-	\[\sum_{d \mid n}f(d) = n,\]
-	so $f(n) = \varphi(n)$, which is clearly always positive.
+    Let $f(n)$ denote the number of tickets $n$ is written on. The condition translates to
+    \[\sum_{d \mid n}f(d) = n,\]
+    so $f(n) = \varphi(n)$, which is clearly always positive.
 \end{solution}
 
 \begin{solution}{\Cref{pro:amc12}}
-	Since $\id$ and $\mathbf 1$ are multiplicative, so is $f$. Now
-	\[f(2023) = f(7 \cdot 17^2) = f(7)f(17^2).\]
-	From plugging in $n = 1,7,17,17^2$ into $(\id \ast f)(n) = \mathbf 1(n)$, we see
-	\begin{align*}
-		1f(1) &= 1 \\
-		7f(1) + 1f(7) &= 1\\
-		17f(1) + 1f(17) &= 1\\
-		17^2f(1) + 17f(17) + 1f(17^2) &= 1.
-	\end{align*}
-	Solving the system, we see $f(1) = 1$, $f(7) = -6$, $f(17) = -16$, and $f(17^2) = -16$. Therefore,
-	\[f(2023) = -6 \cdot -16 = 96. \qedhere\]
+    Since $\id$ and $\mathbf 1$ are multiplicative, so is $f$. Now
+    \[f(2023) = f(7 \cdot 17^2) = f(7)f(17^2).\]
+    From plugging in $n = 1,7,17,17^2$ into $(\id \ast f)(n) = \mathbf 1(n)$, we see
+    \begin{align*}
+        1f(1) &= 1 \\
+        7f(1) + 1f(7) &= 1\\
+        17f(1) + 1f(17) &= 1\\
+        17^2f(1) + 17f(17) + 1f(17^2) &= 1.
+    \end{align*}
+    Solving the system, we see $f(1) = 1$, $f(7) = -6$, $f(17) = -16$, and $f(17^2) = -16$. Therefore,
+    \[f(2023) = -6 \cdot -16 = 96. \qedhere\]
 \end{solution}
 
 \begin{solution}{\Cref{pro:brilliant}}
-	The left side is $(\sigma \ast \varphi)(n)$. From the M\"obius inversion of $\varphi \ast \mathbf 1 = \id$, we see $\varphi = \mu \ast \id$. Therefore,
-	\[\sigma \ast \varphi = \id \ast \mathbf 1 \ast \mu \ast \id = \id \ast \id.\]
-	But
-	\[(\id \ast \id)(n) = \sum_{d \mid n}d \cdot \frac{n}{d} = \sum_{d \mid n}n = nd(n). \qedhere\]
+    The left side is $(\sigma \ast \varphi)(n)$. From the M\"obius inversion of $\varphi \ast \mathbf 1 = \id$, we see $\varphi = \mu \ast \id$. Therefore,
+    \[\sigma \ast \varphi = \id \ast \mathbf 1 \ast \mu \ast \id = \id \ast \id.\]
+    But
+    \[(\id \ast \id)(n) = \sum_{d \mid n}d \cdot \frac nd = \sum_{d \mid n}n = nd(n). \qedhere\]
 \end{solution}
 
 \begin{solution}{\Cref{pro:smt-2024}}
-	Let $A = 29^{59}$, $B = 59^{79}$, $C = 79^{29}$, and $N = ABC$. Let $F$ be the summation function of $f$. Note that the powers of two ``don't matter'': $f(2^kn) = f(n)$, since we are only counting $1 \pmod{4}$ divisors, which must be odd. Therefore, $F(2^kn) = (k + 1)F(n)$ for odd integers $n$. We want to compute $F(2^8N) = 9F(N)$.
+    Let $A = 29^{59}$, $B = 59^{79}$, $C = 79^{29}$, and $N = ABC$. Let $F$ be the summation function of $f$. Note that the powers of two ``don't matter'': $f(2^kn) = f(n)$, since we are only counting $1 \pmod{4}$ divisors, which must be odd. Therefore, $F(2^kn) = (k + 1)F(n)$ for odd integers $n$. We want to compute $F(2^8N) = 9F(N)$.
 
-	We note $f$ is not multiplicative: for example, $1 = f(3)f(7) \neq f(21) = 2$, so we cannot simply one-shot the problem by computing $F$ for prime powers. Hmm\dots
+    We note $f$ is not multiplicative: for example, $1 = f(3)f(7) \neq f(21) = 2$, so we cannot simply one-shot the problem by computing $F$ for prime powers. Hmm\dots
 
-	To exploit symmetry, we are motivated to define $g(n)$ to return the number of $3 \pmod{4}$ divisors of $n$, and $G$ to be the summation function of $g$. Now since $1 \cdot 1 \equiv 3 \cdot 3 \equiv 1 \pmod{4}$ and $1 \cdot 3 \equiv 3 \cdot 1 \equiv 3 \pmod{4}$, for coprime $m,n$ we have
-	\begin{align*}
-		f(mn) &= f(m)f(n) + g(m)g(n) \\
-		g(mn) &= f(m)g(n) + g(m)f(n).
-	\end{align*}
+    To exploit symmetry, we are motivated to define $g(n)$ to return the number of $3 \pmod{4}$ divisors of $n$, and $G$ to be the summation function of $g$. Now since $1 \cdot 1 \equiv 3 \cdot 3 \equiv 1 \pmod{4}$ and $1 \cdot 3 \equiv 3 \cdot 1 \equiv 3 \pmod{4}$, for coprime $m$, $n$ we have
+    \begin{align*}
+        f(mn) &= f(m)f(n) + g(m)g(n) \\
+        g(mn) &= f(m)g(n) + g(m)f(n).
+    \end{align*}
 
-	Now we compute
-	\begin{align*}
-		9F(N) &= 9\sum_{d \mid N}f(d) \\
-		&= 9\sum_{a \mid A}\sum_{b \mid B}\sum_{c \mid C}f(abc) \\
-		&= 9\sum_{a \mid A}\sum_{b \mid B}\sum_{c \mid C}f(a)f(b)f(c) + f(a)g(b)g(c) + g(a)f(b)g(c) + g(a)g(b)f(c) \\
-		&= 9(F(A)F(B)F(C) + F(A)G(B)G(C) + G(A)F(B)G(C) + G(A)G(B)F(C)).
-	\end{align*}
-	But since $29 \equiv 1 \pmod{4}$, $A$ has no $3 \pmod{4}$ divisors, so $g(a) = 0$ for all $a \mid A$, so $G(A) = 0$. Therefore, the expression becomes
-	\[9F(A)(F(B)F(C) + G(B)G(C)).\]
-	We compute $F(A) = T_{60}$, $F(B) = 2T_{40}$, $F(C) = 2T_{15}$, $G(B) = 2T_{40} - 40 = 40^2$, and $G(C) = 2T_{15} - 15 = 15^2$, where $T_n$ denotes the $n$th triangular number. Since $T_n = \frac{n(n + 1)}{2}$, the expression then becomes
-	\[9 \cdot \frac{60 \cdot 61}{2}\left(40 \cdot 41 \cdot 15 \cdot 16 + 40^2 \cdot 15^2\right) = 2^7 \cdot 3^4 \cdot 5^3 \cdot 61 \cdot 157,\]
-	which has $640$ factors.
+    Now we compute
+    \begin{align*}
+        9F(N) &= 9\sum_{d \mid N}f(d) \\
+        &= 9\sum_{a \mid A}\sum_{b \mid B}\sum_{c \mid C}f(abc) \\
+        &= 9\sum_{a \mid A}\sum_{b \mid B}\sum_{c \mid C}f(a)f(b)f(c) + f(a)g(b)g(c) + g(a)f(b)g(c) + g(a)g(b)f(c) \\
+        &= 9(F(A)F(B)F(C) + F(A)G(B)G(C) + G(A)F(B)G(C) + G(A)G(B)F(C)).
+    \end{align*}
+    But since $29 \equiv 1 \pmod{4}$, $A$ has no $3 \pmod{4}$ divisors, so $g(a) = 0$ for all $a \mid A$, so $G(A) = 0$. Therefore, the expression becomes
+    \[9F(A)(F(B)F(C) + G(B)G(C)).\]
+    We compute $F(A) = T_{60}$, $F(B) = 2T_{40}$, $F(C) = 2T_{15}$, $G(B) = 2T_{40} - 40 = 40^2$, and $G(C) = 2T_{15} - 15 = 15^2$, where $T_n$ denotes the $n$th triangular number. Since $T_n = \frac{n(n + 1)}2$, the expression then becomes
+    \[9 \cdot \frac{60 \cdot 61}2\left(40 \cdot 41 \cdot 15 \cdot 16 + 40^2 \cdot 15^2\right) = 2^7 \cdot 3^4 \cdot 5^3 \cdot 61 \cdot 157,\]
+    which has $640$ factors.
 \end{solution}
 
 \begin{solution}{\Cref{pro:cmimc-2020}}
-	We've seen sums over the divisors of a number, but never products. This motivates us to turn the product into a sum by taking the logarithm of both sides and making the substitution $g(n) = \log(f(n))$. The condition becomes
-	\[\sum_{d \mid n}g(d) = 0\]
-	for nonprime $n$, and we'd like to maximize the number of nonzero values of $n$.
+    We've seen sums over the divisors of a number, but never products. This motivates us to turn the product into a sum by taking the logarithm of both sides and making the substitution $g(n) = \log(f(n))$. The condition becomes
+    \[\sum_{d \mid n}g(d) = 0\]
+    for nonprime $n$, and we'd like to maximize the number of nonzero values of $n$.
 
-	Although we do know something about the summation function of $g$, we don't know much about $g$ itself. Therefore, we're motivated to use M\"obius inversion. Define $G(n) = \sum_{d \mid n}g(d)$, so $G(n) = 0$ for all nonprime $n$. Now we see
-	\[g(n) = (G \ast \mu)(n) = \sum_{d \mid n}G(d)\mu\left(\frac{n}{d}\right).\]
-	Noting that $G(d)$ is zero if $d$ is not prime, the sum becomes
-	\[\sum_{p \mid n}G(p)\mu\left(\frac{n}{p}\right).\]
+    Although we do know something about the summation function of $g$, we don't know much about $g$ itself. Therefore, we're motivated to use M\"obius inversion. Define $G(n) = \sum_{d \mid n}g(d)$, so $G(n) = 0$ for all nonprime $n$. Now we see
+    \[g(n) = (G \ast \mu)(n) = \sum_{d \mid n}G(d)\mu\left(\frac nd\right).\]
+    Noting that $G(d)$ is zero if $d$ is not prime, the sum becomes
+    \[\sum_{p \mid n}G(p)\mu\left(\frac np\right).\]
 
-	Note that $g(1) = 0$. We disregard it in the following discussion.
+    Note that $g(1) = 0$. We disregard it in the following discussion.
 
-	Call an integer $n$ \emph{nice} if it is of the form $p_1\dots p_k$ or $p_1^2p_2\dots p_k$, and call one \emph{mean} if it is not nice. To ensure $g(n)$ is nonzero, $\mu\left(\frac{n}{p}\right)$ must be nonzero for at least one $p$, so $\frac{n}{p}$ must be squarefree for at least one $p$, so $n$ must be nice. Additionally, we may choose values of $g(2),g(3),g(5),\dots$ such that every nice $n$ has $g(n)$ nonzero. For example, $g(p) = \sqrt{p}$ for primes $p$ guarantees all nice $n$ have $g(n)$ nonzero since all $\sqrt{p}$ are linearly independent over $\QQ$. Therefore, the answer is the number of nice $n$ at most $100$.
+    Call an integer $n$ \emph{nice} if it is of the form $p_1\dots p_k$ or $p_1^2p_2\dots p_k$, and call one \emph{mean} if it is not nice. To ensure $g(n)$ is nonzero, $\mu\left(\frac np\right)$ must be nonzero for at least one $p$, so $\frac np$ must be squarefree for at least one $p$, so $n$ must be nice. Additionally, we may choose values of $g(2)$, $g(3)$, $g(5)$, \dots such that every nice $n$ has $g(n)$ nonzero. For example, $g(p) = \sqrt p$ for primes $p$ guarantees all nice $n$ have $g(n)$ nonzero since all $\sqrt p$ are linearly independent over $\QQ$. Therefore, the answer is the number of nice $n$ at most $100$.
 
-	We complementary count. We want the number of mean integers at most $100$. Note that an integer is mean if and only if a perfect cube not equal to $1$ or the square of a composite number divides it. Since we are only considering integers at most $100$, we only need to check for divisibility by $8$, $27$, $36$, and $100$. The mean integers are the multiples of $8$ between $8$ and $96$, $27$, $54$, $81$, $36$, and $100$, for a total of $17$ mean integers. Remembering to exclude $1$, the number of integers satisfying the condition is $82$.
+    We complementary count. We want the number of mean integers at most $100$. Note that an integer is mean if and only if a perfect cube not equal to $1$ or the square of a composite number divides it. Since we are only considering integers at most $100$, we only need to check for divisibility by $8$, $27$, $36$, and $100$. The mean integers are the multiples of $8$ between $8$ and $96$, $27$, $54$, $81$, $36$, and $100$, for a total of $17$ mean integers. Remembering to exclude $1$, the number of integers satisfying the condition is $82$.
 \end{solution}
 
 \end{document}

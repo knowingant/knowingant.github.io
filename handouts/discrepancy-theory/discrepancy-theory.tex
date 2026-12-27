@@ -1,8 +1,7 @@
 \documentclass[11pt]{scrartcl}
 \usepackage[colorsec]{evan}
-\usepackage{mathteam}
+\usepackage{michael}
 
-\author{Michael Luo}
 \title{A taste of Yau Mathcamp}
 
 \begin{document}
@@ -34,14 +33,14 @@ Let $c = c_1$ be some constant to be determined later. We begin with some defini
 \[C(x) = \#\{i \mid P_i \in [0,x_1) \times [0,x_2)\} \quad \text{and} \quad D(x) = C(x) - Nx_1x_2.\]
 Hence we need to show $\lvert D(x)\rvert > c_1\sqrt{\log N}$ for some $x$.
 
-Let $R = [0,1)^2$. A \emph{rectangle} is a subset of $R$ of the form $[a,b) \times [c,d)$ for some real $a,b,c,d$ with $a < b$ and $c < d$. For a rectangle $r = [a,b) \times [c,d)$, we define the four subrectangles
+Let $R = [0,1)^2$. A \emph{rectangle} is a subset of $R$ of the form $[a,b) \times [c,d)$ for some real $a$, $b$, $c$, $d$ with $a < b$ and $c < d$. For a rectangle $r = [a,b) \times [c,d)$, we define the four subrectangles
 \[
     \begin{array}{cc}
         r_{01} = [a,\frac{a + b}2) \times [\frac{c + d}2,d) & r_{11} = [\frac{a + b}2,b) \times [\frac{c + d}2,d) \\
         r_{00} = [a,\frac{a + b}2) \times [c,\frac{c + d}2) & r_{10} = [\frac{a + b}2,b) \times [c,\frac{c + d}2) \\
     \end{array}.
 \]
-In other words, let $r_{00},r_{10},r_{01},r_{11}$ denote its bottom-left, bottom-right, top-left, and top-right quadrants, respectively. Additionally, we say a rectangle is \emph{bad} if it contains an element of $P$, and \emph{good} otherwise. 
+In other words, let $r_{00}$, $r_{10}$, $r_{01}$, $r_{11}$ denote its bottom-left, bottom-right, top-left, and top-right quadrants, respectively. Additionally, we say a rectangle is \emph{bad} if it contains an element of $P$, and \emph{good} otherwise.
 
 Let $c_2 = c_1^2$. It's enough to show
 \[\int_R D(x)^2 \odif x > c_2\log N,\]
