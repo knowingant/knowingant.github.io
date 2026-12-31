@@ -12,7 +12,7 @@
   },
   "scripts": {
     "start": "node bot.js",
-    "test": "node --test test/cards.test.js test/decide.test.js"
+    "test": "node --test test/cards.test.js test/decide.test.js test/seatview.test.js"
   },
   "dependencies": {
     "ws": "^8.18.0"

@@ -6,6 +6,8 @@ every seat it controls. It exists to exercise the backend end to end (dev
 sign-in, `JoinRoom`, 1v1 seat handling, start votes, the Draw/Exchange/Play
 protocol, automatic round end, match end and ratings) without a browser.
 
+To have Claude Code play a seat against people, see `SEAT.md`.
+
 Only dependency: `ws`. Requires Node 18+ (global `fetch`).
 
 ## Running
