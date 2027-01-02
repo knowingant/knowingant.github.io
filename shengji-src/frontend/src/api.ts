@@ -178,6 +178,8 @@ export interface ProfileView extends UserView {
   stats: ProfileStats;
   /// Fight the Landlord only; `stats` is everything else.
   ddz_stats?: ProfileStats;
+  /// A bot's page: the accounts it covers.
+  accounts?: string[];
   recent_matches: ProfileMatch[];
 }
 

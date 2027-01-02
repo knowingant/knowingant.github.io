@@ -465,8 +465,19 @@ the hand (`Autocounter.tsx`).
 ```
 
 Statistics count every finished round and match the user played, rated or
-not; ratings count rated matches only. The frontend route `#user/<name>`
+not, except games with a bot; ratings count rated matches only. The frontend route `#user/<name>`
 renders this; `AccountBar`, leaderboard rows and player names link to it.
+
+### Bots
+
+`shengji mark-bot claude claude_1 claude_2` sets `users.bot` on those accounts
+(`mark-bot - claude_1` clears it). Matches with a bot in them are never rated,
+and neither they nor their rounds count in anybody else's statistics or on the
+per-round leaderboard; that is decided when the statistics are read, so it
+covers past games. Match lists and replays still show them. A bot's accounts
+share one page, under the bot's name or any of theirs (`username` is the bot's
+name and `accounts` lists them): partners in Tractor count as one player. The
+bot's name cannot be taken as a username.
 
 ## Frontend
 

@@ -181,7 +181,8 @@ Update after a push: `sudo docker compose pull && sudo docker compose up -d`
 players a reconnect, not their game). If the rating formula changed
 (RATINGS.md), recompute the ladders once after updating, while nobody is
 mid-match: `sudo docker compose run --rm shengji replay-ratings`. It prints
-every rated match with the old and new numbers and is safe to run twice. Data lives in `~/shengji/data/`
+every rated match with the old and new numbers and is safe to run twice. To
+mark an account as a bot's: `sudo docker compose exec shengji /app/shengji mark-bot claude claude_1`. Data lives in `~/shengji/data/`
 (SQLite plus the room dump). Backup:
 `sudo docker compose exec shengji sqlite3 /data/shengji.db '.backup /data/backup.db'`,
 then copy `~/shengji/data/backup.db` off the machine.

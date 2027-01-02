@@ -412,8 +412,9 @@ fn issue_session(
 }
 
 fn username_exists(db: &Db, name: &str) -> bool {
-    db.with(|c| db::get_user_by_username(c, name))
-        .map(|u| u.is_some())
+    // A bot's shared page has a name too.
+    db.with(|c| db::accounts_for_page(c, name))
+        .map(|a| !a.is_empty())
         .unwrap_or(true)
 }
 

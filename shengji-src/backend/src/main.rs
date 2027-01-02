@@ -143,6 +143,20 @@ async fn main() -> Result<(), anyhow::Error> {
         return Ok(());
     }
 
+    // `shengji mark-bot NAME USER...`: these accounts belong to the bot NAME
+    // (DESIGN.md, "Bots"); `-` as NAME undoes it. Safe while the server runs.
+    if std::env::args().nth(1).as_deref() == Some("mark-bot") {
+        let args: Vec<String> = std::env::args().skip(2).collect();
+        let Some((bot, users)) = args.split_first().filter(|(_, users)| !users.is_empty()) else {
+            anyhow::bail!("usage: shengji mark-bot NAME USER...");
+        };
+        let bot = (bot != "-").then_some(bot.as_str());
+        let db = Db::open(&config.database_path)?;
+        db.transaction(|tx| db::set_bot(tx, users, bot))?;
+        println!("{}: {}", users.join(", "), bot.unwrap_or("not a bot"));
+        return Ok(());
+    }
+
     let db = Db::open(&config.database_path)?;
     let _ = db.with(|c| db::delete_expired_sessions(c));
     chat_log::init(db.clone());

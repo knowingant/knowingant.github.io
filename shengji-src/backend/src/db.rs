@@ -219,6 +219,16 @@ fn migrate(conn: &Connection) -> DbResult<()> {
             [],
         )?;
     }
+    // The bot an account belongs to (`shengji mark-bot`), e.g. "claude".
+    let has_bot = conn
+        .prepare("PRAGMA table_info(users)")?
+        .query_map([], |row| row.get::<_, String>(1))?
+        .collect::<Result<Vec<_>, _>>()?
+        .iter()
+        .any(|name| name == "bot");
+    if !has_bot {
+        conn.execute("ALTER TABLE users ADD COLUMN bot TEXT COLLATE NOCASE", [])?;
+    }
     conn.execute(
         "CREATE INDEX IF NOT EXISTS replays_match ON replays(match_key, played_at)",
         [],
@@ -334,6 +344,9 @@ pub struct User {
     #[serde(skip_serializing)]
     pub email: Option<String>,
     pub created_at: i64,
+    /// The bot this account belongs to, if it is not a person's.
+    #[serde(skip_serializing)]
+    pub bot: Option<String>,
 }
 
 fn row_to_user(row: &rusqlite::Row<'_>) -> rusqlite::Result<User> {
@@ -343,10 +356,11 @@ fn row_to_user(row: &rusqlite::Row<'_>) -> rusqlite::Result<User> {
         google_sub: row.get(2)?,
         email: row.get(3)?,
         created_at: row.get(4)?,
+        bot: row.get(5)?,
     })
 }
 
-const USER_COLS: &str = "id, username, google_sub, email, created_at";
+const USER_COLS: &str = "id, username, google_sub, email, created_at, bot";
 
 fn prefixed(cols: &str, prefix: &str) -> String {
     cols.split(", ")
@@ -411,6 +425,44 @@ pub fn get_user_by_google_sub(conn: &Connection, sub: &str) -> DbResult<Option<U
             row_to_user,
         )
         .optional()?)
+}
+
+/// The accounts of one bot, oldest first.
+pub fn bot_accounts(conn: &Connection, bot: &str) -> DbResult<Vec<User>> {
+    let mut stmt = conn.prepare(&format!(
+        "SELECT {USER_COLS} FROM users WHERE bot = ?1 ORDER BY created_at, id"
+    ))?;
+    let rows = stmt.query_map(params![bot], row_to_user)?;
+    Ok(rows.collect::<Result<Vec<_>, _>>()?)
+}
+
+/// The accounts behind a page: all of a bot's for its name or any of its
+/// accounts' names, otherwise the one account.
+pub fn accounts_for_page(conn: &Connection, name: &str) -> DbResult<Vec<User>> {
+    match get_user_by_username(conn, name)? {
+        Some(User { bot: Some(bot), .. }) => bot_accounts(conn, &bot),
+        Some(user) => Ok(vec![user]),
+        None => bot_accounts(conn, name),
+    }
+}
+
+/// Mark accounts as belonging to `bot`, or to a person again (`None`).
+pub fn set_bot(conn: &Connection, usernames: &[String], bot: Option<&str>) -> DbResult<()> {
+    if let Some(bot) = bot {
+        if get_user_by_username(conn, bot)?.is_some() {
+            return Err(DbError::UsernameTaken);
+        }
+    }
+    for name in usernames {
+        let changed = conn.execute(
+            "UPDATE users SET bot = ?2 WHERE username = ?1 COLLATE NOCASE",
+            params![name, bot],
+        )?;
+        if changed == 0 {
+            return Err(DbError::Other(format!("no such user: {name}")));
+        }
+    }
+    Ok(())
 }
 
 /// Look up several users by (exact, case-insensitive) username.
@@ -729,7 +781,7 @@ pub struct PerRoundRow {
 /// this is signed points per round; elsewhere it is net levels per round
 /// (climbed minus conceded).
 /// Players with fewer than `min_rounds` rounds are left out, so one lucky
-/// round cannot top the table.
+/// round cannot top the table. Rounds with a bot in them do not count.
 pub fn per_round_leaders(
     conn: &Connection,
     ddz: bool,
@@ -750,7 +802,7 @@ pub fn per_round_leaders(
         "SELECT u.username, COUNT(*), {total} \
          FROM round_players rp JOIN rounds r ON r.id = rp.round_id \
          JOIN users u ON u.id = rp.user_id \
-         WHERE r.mode {game} \
+         WHERE r.mode {game} AND {NO_BOT_IN_ROUND} \
          GROUP BY rp.user_id \
          HAVING COUNT(*) >= ?1 \
          ORDER BY CAST(({total}) AS REAL) / COUNT(*) DESC, \
@@ -904,17 +956,25 @@ pub struct MatchSummaryPlayer {
     pub rating_after: Option<f64>,
 }
 
+/// Account ids for an `IN (...)`.
+fn id_list(ids: &[i64]) -> String {
+    ids.iter()
+        .map(|id| id.to_string())
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
 /// Which matches [`list_matches`] returns. Every field narrows the list.
 #[derive(Clone, Debug, Default)]
 pub struct MatchFilter {
-    /// Only matches this account played in.
-    pub user_id: Option<i64>,
+    /// Only matches one of these accounts played in (empty: everyone's).
+    pub user_ids: Vec<i64>,
     /// Only matches of this ladder.
     pub mode: Option<RatingMode>,
     /// `Some(true)`: ratings were applied; `Some(false)`: they were not.
     pub rated: Option<bool>,
     /// Only matches the filtered user finished with this result
-    /// (`won` / `lost` / `drawn`); ignored without `user_id`.
+    /// (`won` / `lost` / `drawn`); ignored without `user_ids`.
     pub result: Option<String>,
 }
 
@@ -923,11 +983,10 @@ pub struct MatchFilter {
 fn match_filter_sql(filter: &MatchFilter) -> (String, Vec<Box<dyn rusqlite::ToSql>>) {
     let mut sql = String::new();
     let mut args: Vec<Box<dyn rusqlite::ToSql>> = Vec::new();
-    if let Some(uid) = filter.user_id {
-        args.push(Box::new(uid));
-        let n = args.len();
+    if !filter.user_ids.is_empty() {
         sql.push_str(&format!(
-            " AND EXISTS (SELECT 1 FROM match_players mp WHERE mp.match_id = m.id AND mp.user_id = ?{n}"
+            " AND EXISTS (SELECT 1 FROM match_players mp WHERE mp.match_id = m.id AND mp.user_id IN ({})",
+            id_list(&filter.user_ids)
         ));
         if let Some(result) = &filter.result {
             args.push(Box::new(result.clone()));
@@ -1032,16 +1091,16 @@ pub fn list_matches(
     Ok(out)
 }
 
-/// The most recent `limit` matches a user played, newest first.
-pub fn recent_matches_for_user(
+/// The most recent `limit` matches any of these accounts played, newest first.
+pub fn recent_matches(
     conn: &Connection,
-    user_id: i64,
+    user_ids: &[i64],
     limit: i64,
 ) -> DbResult<Vec<MatchSummary>> {
     list_matches(
         conn,
         &MatchFilter {
-            user_id: Some(user_id),
+            user_ids: user_ids.to_vec(),
             ..MatchFilter::default()
         },
         limit,
@@ -1240,6 +1299,12 @@ pub fn rounds_in_match(conn: &Connection, match_key: &str) -> DbResult<i64> {
 // Statistics
 // ---------------------------------------------------------------------------
 
+/// For a query over `rounds r` / `matches m`: nobody in it was a bot.
+const NO_BOT_IN_ROUND: &str = "NOT EXISTS (SELECT 1 FROM round_players bp \
+     JOIN users bu ON bu.id = bp.user_id WHERE bp.round_id = r.id AND bu.bot IS NOT NULL)";
+const NO_BOT_IN_MATCH: &str = "NOT EXISTS (SELECT 1 FROM match_players bp \
+     JOIN users bu ON bu.id = bp.user_id WHERE bp.match_id = m.id AND bu.bot IS NOT NULL)";
+
 /// Lifetime statistics of a user across all rounds and matches (rated or
 /// not) of one game: Fight the Landlord (`ddz`), or everything else. For Fight the Landlord
 /// `levels_gained` is the sum of round points, a win is first place and a
@@ -1264,7 +1329,53 @@ pub struct UserStats {
     pub rated_matches: i64,
 }
 
+/// A person's statistics. Games with a bot in them do not count.
 pub fn user_stats(conn: &Connection, user_id: i64, ddz: bool) -> DbResult<UserStats> {
+    stats(
+        conn,
+        &format!("(SELECT * FROM round_players WHERE user_id = {user_id})"),
+        &format!("(SELECT * FROM match_players WHERE user_id = {user_id})"),
+        NO_BOT_IN_ROUND,
+        NO_BOT_IN_MATCH,
+        ddz,
+    )
+}
+
+/// A bot's statistics over all of its accounts. Partners in Tractor count as
+/// one player; accounts on opposite sides count once each.
+pub fn bot_stats(conn: &Connection, user_ids: &[i64], ddz: bool) -> DbResult<UserStats> {
+    let ids = id_list(user_ids);
+    let (rounds_by, matches_by) = if ddz {
+        ("user_id", "user_id")
+    } else {
+        ("won", "side")
+    };
+    stats(
+        conn,
+        &format!(
+            "(SELECT round_id, won, MAX(is_defender) AS is_defender, \
+                     MAX(is_landlord) AS is_landlord, MAX(levels_gained) AS levels_gained \
+              FROM round_players WHERE user_id IN ({ids}) GROUP BY round_id, {rounds_by})"
+        ),
+        &format!(
+            "(SELECT match_id, MIN(result) AS result \
+              FROM match_players WHERE user_id IN ({ids}) GROUP BY match_id, {matches_by})"
+        ),
+        "1 = 1",
+        "1 = 1",
+        ddz,
+    )
+}
+
+/// `round_players` / `match_players`: subqueries with the rows to count.
+fn stats(
+    conn: &Connection,
+    round_players: &str,
+    match_players: &str,
+    round_ok: &str,
+    match_ok: &str,
+    ddz: bool,
+) -> DbResult<UserStats> {
     let game = if ddz { "= 'ddz'" } else { "<> 'ddz'" };
     let (
         rounds,
@@ -1283,10 +1394,10 @@ pub fn user_stats(conn: &Connection, user_id: i64, ddz: bool) -> DbResult<UserSt
                     COALESCE(SUM(CASE WHEN rp.is_landlord = 1 AND rp.won = 1 THEN 1 ELSE 0 END), 0), \
                     COALESCE(SUM(rp.levels_gained), 0), \
                     COALESCE(SUM(CASE WHEN rp.won = 0 THEN r.level_delta ELSE 0 END), 0) \
-             FROM round_players rp JOIN rounds r ON r.id = rp.round_id \
-             WHERE rp.user_id = ?1 AND r.mode {game}"
+             FROM {round_players} rp JOIN rounds r ON r.id = rp.round_id \
+             WHERE r.mode {game} AND {round_ok}"
         ),
-        params![user_id],
+        [],
         |r| {
             Ok((
                 r.get::<_, i64>(0)?,
@@ -1307,10 +1418,10 @@ pub fn user_stats(conn: &Connection, user_id: i64, ddz: bool) -> DbResult<UserSt
                 COALESCE(SUM(CASE WHEN mp.result = 'lost' THEN 1 ELSE 0 END), 0), \
                 COALESCE(SUM(CASE WHEN mp.result = 'drawn' THEN 1 ELSE 0 END), 0), \
                 COALESCE(SUM(m.rating_applied), 0) \
-             FROM match_players mp JOIN matches m ON m.id = mp.match_id \
-             WHERE mp.user_id = ?1 AND m.mode {game}"
+             FROM {match_players} mp JOIN matches m ON m.id = mp.match_id \
+             WHERE m.mode {game} AND {match_ok}"
         ),
-        params![user_id],
+        [],
         |r| {
             Ok((
                 r.get::<_, i64>(0)?,
@@ -1567,7 +1678,7 @@ mod tests {
         assert_eq!(second_page, vec![m1]);
         assert_eq!(count_matches(&conn, &all).unwrap(), 3);
         let user_a = MatchFilter {
-            user_id: Some(a.id),
+            user_ids: vec![a.id],
             ..all.clone()
         };
         assert_eq!(ids(&user_a, 10), vec![m2, m1]);
@@ -1765,7 +1876,7 @@ mod tests {
         assert_eq!(lb[0].1.to_view().rating, 1680);
         assert!(leaderboard(&conn, RatingMode::Team, 10).unwrap().is_empty());
 
-        let recent = recent_matches_for_user(&conn, b.id, 10).unwrap();
+        let recent = recent_matches(&conn, &[b.id], 10).unwrap();
         assert_eq!(recent.len(), 1);
         assert_eq!(recent[0].match_id, match_id);
         assert_eq!(recent[0].players.len(), 2);

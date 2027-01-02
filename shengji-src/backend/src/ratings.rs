@@ -322,6 +322,12 @@ pub fn apply_match(db: &Db, config: &Config, outcome: &MatchOutcome) -> DbResult
             }
         }
         if reason.is_none() {
+            reason = names
+                .iter()
+                .find(|n| accounts.get(*n).is_some_and(|a| a.bot.is_some()))
+                .map(|n| format!("{n} is a bot"));
+        }
+        if reason.is_none() {
             if let Some((a, b, _)) = db::shared_devices(tx, &ids, SHARED_DEVICE_WINDOW_SECS)?
                 .into_iter()
                 .next()
@@ -595,6 +601,12 @@ pub fn apply_ddz_match(
                     )))
                 }
             }
+        }
+        if reason.is_none() {
+            reason = names
+                .iter()
+                .find(|n| accounts.get(*n).is_some_and(|a| a.bot.is_some()))
+                .map(|n| format!("{n} is a bot"));
         }
         if reason.is_none() {
             if let Some((a, b, _)) = db::shared_devices(tx, &ids, SHARED_DEVICE_WINDOW_SECS)?
@@ -929,9 +941,10 @@ async fn per_round_leaderboard(
     })))
 }
 
-/// One match as the API shows it. With `me`, that player's own levels,
-/// result and rating movement are added at the top level.
-pub fn match_view(m: &db::MatchSummary, me: Option<&str>) -> Value {
+/// One match as the API shows it. With `me` (one account, or all of a bot's),
+/// that player's own levels, result and rating movement are added at the top
+/// level.
+pub fn match_view(m: &db::MatchSummary, me: &[String]) -> Value {
     let mut v = json!({
         "match_id": m.match_id,
         "mode": m.mode,
@@ -951,8 +964,8 @@ pub fn match_view(m: &db::MatchSummary, me: Option<&str>) -> Value {
             "rating_after": p.rating_after.map(|r| r.round() as i64),
         })).collect::<Vec<_>>(),
     });
-    if let Some(name) = me {
-        let mine = m.players.iter().find(|p| p.username == name);
+    if !me.is_empty() {
+        let mine = m.players.iter().find(|p| me.contains(&p.username));
         let (levels, result, before, after) = mine
             .map(|p| (p.levels, p.result.clone(), p.rating_before, p.rating_after))
             .unwrap_or((0, "drawn".to_string(), None, None));
@@ -1000,15 +1013,17 @@ async fn matches_list(
     Query(q): Query<MatchesQuery>,
 ) -> Result<Json<Value>, ApiError> {
     let mut filter = db::MatchFilter::default();
+    let mut me: Vec<String> = vec![];
     if let Some(name) = q.user.as_deref().filter(|s| !s.is_empty()) {
         if !valid_username(name) {
             return Err(ApiError::not_found("unknown user"));
         }
-        let user = state
-            .db
-            .with(|c| db::get_user_by_username(c, name))?
-            .ok_or_else(|| ApiError::not_found("unknown user"))?;
-        filter.user_id = Some(user.id);
+        let accounts = state.db.with(|c| db::accounts_for_page(c, name))?;
+        if accounts.is_empty() {
+            return Err(ApiError::not_found("unknown user"));
+        }
+        filter.user_ids = accounts.iter().map(|a| a.id).collect();
+        me = accounts.into_iter().map(|a| a.username).collect();
     }
     if let Some(mode) = q.mode.as_deref().filter(|s| !s.is_empty()) {
         filter.mode = Some(
@@ -1025,7 +1040,7 @@ async fn matches_list(
     match q.result.as_deref() {
         None | Some("") => {}
         Some(r @ ("won" | "lost" | "drawn")) => {
-            if filter.user_id.is_none() {
+            if filter.user_ids.is_empty() {
                 return Err(ApiError::bad_request("result needs a user"));
             }
             filter.result = Some(r.to_string());
@@ -1049,14 +1064,13 @@ async fn matches_list(
             .ok_or_else(|| ApiError::bad_request("limit must be a positive number"))?
             .min(MAX_MATCHES_LIMIT),
     };
-    let me = q.user.as_deref().filter(|s| !s.is_empty());
     let (rows, total) = state.db.with(|c| {
         Ok((
             db::list_matches(c, &filter, limit, (page - 1).saturating_mul(limit))?,
             db::count_matches(c, &filter)?,
         ))
     })?;
-    let matches: Vec<Value> = rows.iter().map(|m| match_view(m, me)).collect();
+    let matches: Vec<Value> = rows.iter().map(|m| match_view(m, &me)).collect();
     Ok(Json(json!({
         "matches": matches,
         "total": total,
@@ -1065,21 +1079,34 @@ async fn matches_list(
     })))
 }
 
-/// The account page payload (DESIGN.md, "Account pages").
-pub fn profile_view(db: &Db, config: &Config, user: &db::User) -> DbResult<Value> {
+/// The account page payload (DESIGN.md, "Account pages") for one account, or
+/// for all of a bot's accounts together.
+pub fn profile_view(db: &Db, config: &Config, accounts: &[db::User]) -> DbResult<Value> {
+    let Some(user) = accounts.first() else {
+        return Err(DbError::Other("no accounts".into()));
+    };
     let mut v = auth::user_view(db, config, user);
+    let ids: Vec<i64> = accounts.iter().map(|a| a.id).collect();
+    let names: Vec<String> = accounts.iter().map(|a| a.username.clone()).collect();
     let (stats, ddz_stats, recent) = db.with(|c| {
         Ok((
-            db::user_stats(c, user.id, false)?,
-            db::user_stats(c, user.id, true)?,
-            db::recent_matches_for_user(c, user.id, RECENT_MATCHES)?,
+            match &user.bot {
+                Some(_) => db::bot_stats(c, &ids, false)?,
+                None => db::user_stats(c, user.id, false)?,
+            },
+            match &user.bot {
+                Some(_) => db::bot_stats(c, &ids, true)?,
+                None => db::user_stats(c, user.id, true)?,
+            },
+            db::recent_matches(c, &ids, RECENT_MATCHES)?,
         ))
     })?;
-    let recent: Vec<Value> = recent
-        .iter()
-        .map(|m| match_view(m, Some(&user.username)))
-        .collect();
+    let recent: Vec<Value> = recent.iter().map(|m| match_view(m, &names)).collect();
     if let Some(obj) = v.as_object_mut() {
+        if let Some(bot) = &user.bot {
+            obj.insert("username".to_string(), json!(bot));
+            obj.insert("accounts".to_string(), json!(names));
+        }
         obj.insert("stats".to_string(), json!(stats));
         obj.insert("ddz_stats".to_string(), json!(ddz_stats));
         obj.insert("recent_matches".to_string(), json!(recent));
@@ -1095,11 +1122,11 @@ async fn user_profile(
     if !valid_username(&username) {
         return Err(ApiError::not_found("unknown user"));
     }
-    let user = state
-        .db
-        .with(|c| db::get_user_by_username(c, &username))?
-        .ok_or_else(|| ApiError::not_found("unknown user"))?;
-    Ok(Json(profile_view(&state.db, &state.config, &user)?))
+    let accounts = state.db.with(|c| db::accounts_for_page(c, &username))?;
+    if accounts.is_empty() {
+        return Err(ApiError::not_found("unknown user"));
+    }
+    Ok(Json(profile_view(&state.db, &state.config, &accounts)?))
 }
 
 #[cfg(test)]
@@ -1237,7 +1264,7 @@ mod tests {
             .with(|c| db::get_user_by_username(c, "bob"))
             .unwrap()
             .unwrap();
-        let profile = profile_view(&db, &cfg, &u).unwrap();
+        let profile = profile_view(&db, &cfg, std::slice::from_ref(&u)).unwrap();
         assert_eq!(profile["stats"]["matches_lost"], 1);
         assert_eq!(profile["recent_matches"][0]["delta"], -36);
         assert_eq!(profile["recent_matches"][0]["result"], "lost");
@@ -1283,7 +1310,7 @@ mod tests {
         assert_eq!(report[0].players[0].stored, Some((1, 2)));
         assert_eq!(report[0].players[0].replayed, (1500, 1536));
         assert_eq!(snapshot(&db), before);
-        let profile = profile_view(&db, &cfg, &alice).unwrap();
+        let profile = profile_view(&db, &cfg, std::slice::from_ref(&alice)).unwrap();
         // newest first: r3 (unrated), r2, r1
         assert_eq!(profile["recent_matches"][2]["delta"], 36);
         assert_eq!(profile["recent_matches"][0]["rating_applied"], false);
@@ -1425,6 +1452,105 @@ mod tests {
     }
 
     #[test]
+    fn games_with_a_bot_count_only_for_the_bot() {
+        let db = Db::open_in_memory().unwrap();
+        let cfg = config();
+        make_users(&db, &["alice", "bob", "c1", "c2"]);
+        let names = |v: &[&str]| v.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        db.with(|c| db::set_bot(c, &names(&["c1", "c2"]), Some("claude")))
+            .unwrap();
+        assert!(db
+            .with(|c| db::set_bot(c, &names(&["c1"]), Some("alice")))
+            .is_err());
+        assert!(db
+            .with(|c| db::set_bot(c, &names(&["nobody"]), Some("claude")))
+            .is_err());
+
+        // alice and bob beat c1 and c2 by 2 levels, then c1 and c2 win by 1;
+        // then a round between people only.
+        let round = |key: &str, seats: [&str; 4], first_side_won: bool, delta: usize| {
+            let seats = seats
+                .iter()
+                .enumerate()
+                .map(|(i, name)| {
+                    let won = (i % 2 == 0) == first_side_won;
+                    SeatRoundResult {
+                        name: name.to_string(),
+                        is_defending: i % 2 == 0,
+                        is_landlord: i == 0,
+                        won_game: won,
+                        ranks_up: if won { delta } else { 0 },
+                    }
+                })
+                .collect();
+            record_round(
+                &db,
+                &RoundOutcome {
+                    room: "room".into(),
+                    round_key: key.into(),
+                    match_key: "m".into(),
+                    player_mode: PlayerMode::Standard,
+                    landlord_won: first_side_won,
+                    level_delta: delta,
+                    non_landlords_points: 0,
+                    seats,
+                },
+            )
+            .unwrap()
+            .unwrap();
+        };
+        round("r1", ["alice", "c1", "bob", "c2"], true, 2);
+        round("r2", ["alice", "c1", "bob", "c2"], false, 1);
+        make_users(&db, &["dave", "erin"]);
+        round("r3", ["alice", "dave", "bob", "erin"], true, 3);
+
+        let stats = |name: &str| {
+            let accounts = db.with(|c| db::accounts_for_page(c, name)).unwrap();
+            profile_view(&db, &cfg, &accounts).unwrap()
+        };
+        let alice = stats("alice");
+        assert_eq!(alice["stats"]["rounds"], 1);
+        assert_eq!(alice["stats"]["levels_gained"], 3);
+        assert!(alice.get("accounts").is_none());
+        // Partners count once, whichever name was asked for.
+        for name in ["claude", "Claude", "c1", "c2"] {
+            let bot = stats(name);
+            assert_eq!(bot["username"], "claude");
+            assert_eq!(bot["accounts"], json!(["c1", "c2"]));
+            assert_eq!(bot["stats"]["rounds"], 2);
+            assert_eq!(bot["stats"]["rounds_won"], 1);
+            assert_eq!(bot["stats"]["levels_gained"], 1);
+            assert_eq!(bot["stats"]["levels_conceded"], 2);
+        }
+        let board = db.with(|c| db::per_round_leaders(c, false, 1, 10)).unwrap();
+        assert!(board.iter().all(|r| r.rounds == 1 && r.username != "c1"));
+        assert_eq!(board.len(), 4);
+
+        // A rated room with a bot in it: recorded, not rated.
+        db.with(|c| db::set_bot(c, &names(&["bob"]), Some("claude")))
+            .unwrap();
+        match apply_match(&db, &cfg, &outcome_1v1(true, "bot1")).unwrap() {
+            MatchResult::Recorded { reason, .. } => assert_eq!(reason, "bob is a bot"),
+            other => panic!("{:?}", other),
+        }
+        assert_eq!(stats("alice")["stats"]["matches"], 0);
+        assert_eq!(
+            stats("alice")["recent_matches"].as_array().unwrap().len(),
+            1
+        );
+        assert_eq!(stats("claude")["stats"]["matches"], 1);
+
+        // Unmarking brings everything back.
+        db.with(|c| db::set_bot(c, &names(&["bob", "c1", "c2"]), None))
+            .unwrap();
+        assert_eq!(stats("alice")["stats"]["rounds"], 3);
+        assert!(db
+            .with(|c| db::accounts_for_page(c, "claude"))
+            .unwrap()
+            .is_empty());
+    }
+
+    #[test]
     fn record_round_collapses_seats_and_is_idempotent() {
         let db = Db::open_in_memory().unwrap();
         make_users(&db, &["alice", "bob"]);
@@ -1533,7 +1659,7 @@ mod tests {
             .with(|c| db::get_user_by_username(c, "alice"))
             .unwrap()
             .unwrap();
-        let profile = profile_view(&db, &cfg, &alice).unwrap();
+        let profile = profile_view(&db, &cfg, std::slice::from_ref(&alice)).unwrap();
         assert_eq!(profile["ratings"]["ddz"]["rating"], 1524);
         assert_eq!(profile["ratings"]["team"]["matches"], 0);
         assert_eq!(profile["ddz_stats"]["matches"], 1);

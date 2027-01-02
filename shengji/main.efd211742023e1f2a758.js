@@ -4084,11 +4084,11 @@ var RatingChange = function (props) {
             delta < 0 ? "−" : "+",
             Math.abs(delta))));
 };
-/// One finished match. With `username`, that player is highlighted and their
-/// own result and rating movement are shown underneath.
+/// One finished match. With `username`, that player is highlighted (any of
+/// `accounts` on a bot's page).
 var Match = function (props) {
     var _a, _b;
-    var match = props.match, username = props.username;
+    var match = props.match, username = props.username, accounts = props.accounts;
     var ddz = match.mode === "ddz";
     var ratedLabel = !match.rated
         ? "unrated"
@@ -4115,7 +4115,9 @@ var Match = function (props) {
                 ((_b = match.replays) !== null && _b !== void 0 ? _b : []).map(function (id, i) { return (react.createElement(react.Fragment, { key: id },
                     i > 0 ? " " : null,
                     react.createElement("a", { href: "#replay/".concat(id) }, i + 1))); }))) : null),
-        react.createElement("ul", { className: "account-match-players" }, match.players.map(function (p) { return (react.createElement("li", { key: p.username, className: p.username === username ? "me" : undefined },
+        react.createElement("ul", { className: "account-match-players" }, match.players.map(function (p) { return (react.createElement("li", { key: p.username, className: p.username === username || (accounts === null || accounts === void 0 ? void 0 : accounts.includes(p.username))
+                ? "me"
+                : undefined },
             ddz ? (react.createElement(react.Fragment, null,
                 p.final_rank,
                 ".",
@@ -4188,13 +4190,16 @@ var AccountPage = function (props) {
             react.createElement("h3", null, "Ladders"),
             react.createElement(Ladders, { ratings: profile.ratings }),
             react.createElement("h3", null, "Statistics"),
-            react.createElement("p", { className: "auth-hint" }, "Every finished round and match counts here; the ladders above only count rated matches."),
+            react.createElement("p", { className: "auth-hint" },
+                "Every finished round and match counts here",
+                profile.accounts === undefined ? ", except games with Claude" : "",
+                "; the ladders above only count rated matches."),
             react.createElement(Stats, { stats: profile.stats }),
             profile.ddz_stats !== undefined && profile.ddz_stats.matches > 0 ? (react.createElement(react.Fragment, null,
                 react.createElement("h3", null, "Fight the Landlord"),
                 react.createElement(DdzStats, { stats: profile.ddz_stats }))) : null,
             react.createElement("h3", null, "Recent matches"),
-            profile.recent_matches.length === 0 ? (react.createElement("p", { className: "auth-hint" }, "No finished matches yet.")) : (react.createElement("ul", { className: "account-matches" }, profile.recent_matches.map(function (m) { return (react.createElement(Match, { key: m.match_id, match: m, username: profile.username })); }))),
+            profile.recent_matches.length === 0 ? (react.createElement("p", { className: "auth-hint" }, "No finished matches yet.")) : (react.createElement("ul", { className: "account-matches" }, profile.recent_matches.map(function (m) { return (react.createElement(Match, { key: m.match_id, match: m, username: profile.username, accounts: profile.accounts })); }))),
             react.createElement("p", null,
                 react.createElement("a", { href: matchesHref(profile.username) }, "All matches"))));
     }
@@ -13239,4 +13244,4 @@ var Timeout = function (props) {
 /******/ 	
 /******/ })()
 ;
-//# sourceMappingURL=main.9bc6a9a7bee301e977b6.js.map
+//# sourceMappingURL=main.efd211742023e1f2a758.js.map

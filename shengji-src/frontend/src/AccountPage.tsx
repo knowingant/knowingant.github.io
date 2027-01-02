@@ -172,13 +172,14 @@ const RatingChange = (props: {
   );
 };
 
-/// One finished match. With `username`, that player is highlighted and their
-/// own result and rating movement are shown underneath.
+/// One finished match. With `username`, that player is highlighted (any of
+/// `accounts` on a bot's page).
 export const Match = (props: {
   match: api.ListedMatch;
   username?: string;
+  accounts?: string[];
 }): JSX.Element => {
-  const { match, username } = props;
+  const { match, username, accounts } = props;
   const ddz = match.mode === "ddz";
   const ratedLabel = !match.rated
     ? "unrated"
@@ -218,7 +219,11 @@ export const Match = (props: {
         {match.players.map((p) => (
           <li
             key={p.username}
-            className={p.username === username ? "me" : undefined}
+            className={
+              p.username === username || accounts?.includes(p.username)
+                ? "me"
+                : undefined
+            }
           >
             {ddz ? (
               <>
@@ -306,8 +311,9 @@ const AccountPage = (props: IProps): JSX.Element => {
         <Ladders ratings={profile.ratings} />
         <h3>Statistics</h3>
         <p className="auth-hint">
-          Every finished round and match counts here; the ladders above only
-          count rated matches.
+          Every finished round and match counts here
+          {profile.accounts === undefined ? ", except games with Claude" : ""};
+          the ladders above only count rated matches.
         </p>
         <Stats stats={profile.stats} />
         {profile.ddz_stats !== undefined && profile.ddz_stats.matches > 0 ? (
@@ -322,7 +328,12 @@ const AccountPage = (props: IProps): JSX.Element => {
         ) : (
           <ul className="account-matches">
             {profile.recent_matches.map((m) => (
-              <Match key={m.match_id} match={m} username={profile.username} />
+              <Match
+                key={m.match_id}
+                match={m}
+                username={profile.username}
+                accounts={profile.accounts}
+              />
             ))}
           </ul>
         )}
